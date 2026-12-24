@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"net"
+	"reflect"
 	"sync"
 	"testing"
 
@@ -22,6 +23,7 @@ type fakeServer struct {
 	opened     []int64
 	closed     []int64
 	openStatus *rpc.Status // the answer to openSession, if not a success
+	login      *rpc.OpenSessionReq
 
 	handle func(req interface{}) (interface{}, error) // answers all requests but the ones on sessions
 }
@@ -104,9 +106,10 @@ func (f *fakeServer) setOpenStatus(status *rpc.Status) {
 	f.openStatus = status
 }
 
-func (f *fakeServer) OpenSession(_ context.Context, _ *rpc.OpenSessionReq) (*rpc.OpenSessionResp, error) {
+func (f *fakeServer) OpenSession(_ context.Context, req *rpc.OpenSessionReq) (*rpc.OpenSessionResp, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.login = req
 	if f.openStatus != nil {
 		return &rpc.OpenSessionResp{Status: f.openStatus}, nil
 	}
@@ -123,84 +126,168 @@ func (f *fakeServer) CloseSession(_ context.Context, req *rpc.CloseSessionReq) (
 	return ok(), nil
 }
 
-func (f *fakeServer) status(req interface{}) (*rpc.Status, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
+// answer has handle answer a request, and stores the response in what resp points to.
+func (f *fakeServer) answer(req, resp interface{}) error {
+	answer, err := f.handle(req)
+	if err == nil {
+		reflect.ValueOf(resp).Elem().Set(reflect.ValueOf(answer))
 	}
-	return resp.(*rpc.Status), nil
+	return err
 }
 
-func (f *fakeServer) GetReplicaNum(_ context.Context, req *rpc.GetReplicaNumReq) (*rpc.GetReplicaNumResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.GetReplicaNumResp), nil
+func (f *fakeServer) DeleteColumns(_ context.Context, req *rpc.DeleteColumnsReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) ExecuteSql(_ context.Context, req *rpc.ExecuteSqlReq) (*rpc.ExecuteSqlResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.ExecuteSqlResp), nil
+func (f *fakeServer) InsertColumnRecords(_ context.Context, req *rpc.InsertColumnRecordsReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) ExecuteStatement(_ context.Context, req *rpc.ExecuteStatementReq) (*rpc.ExecuteStatementResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.ExecuteStatementResp), nil
+func (f *fakeServer) InsertNonAlignedColumnRecords(_ context.Context, req *rpc.InsertNonAlignedColumnRecordsReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) FetchResults(_ context.Context, req *rpc.FetchResultsReq) (*rpc.FetchResultsResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.FetchResultsResp), nil
+func (f *fakeServer) InsertRowRecords(_ context.Context, req *rpc.InsertRowRecordsReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) QueryData(_ context.Context, req *rpc.QueryDataReq) (*rpc.QueryDataResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.QueryDataResp), nil
+func (f *fakeServer) InsertNonAlignedRowRecords(_ context.Context, req *rpc.InsertNonAlignedRowRecordsReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) LoadUDF(_ context.Context, req *rpc.LoadUDFReq) (*rpc.LoadUDFResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.LoadUDFResp), nil
+func (f *fakeServer) DeleteDataInColumns(_ context.Context, req *rpc.DeleteDataInColumnsReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) CommitTransformJob(_ context.Context, req *rpc.CommitTransformJobReq) (*rpc.CommitTransformJobResp, error) {
-	resp, err := f.handle(req)
-	if err != nil {
-		return nil, err
-	}
-	return resp.(*rpc.CommitTransformJobResp), nil
+func (f *fakeServer) QueryData(_ context.Context, req *rpc.QueryDataReq) (resp *rpc.QueryDataResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) InsertRowRecords(_ context.Context, req *rpc.InsertRowRecordsReq) (*rpc.Status, error) {
-	return f.status(req)
+func (f *fakeServer) AddStorageEngines(_ context.Context, req *rpc.AddStorageEnginesReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) InsertColumnRecords(_ context.Context, req *rpc.InsertColumnRecordsReq) (*rpc.Status, error) {
-	return f.status(req)
+func (f *fakeServer) RemoveStorageEngine(_ context.Context, req *rpc.RemoveStorageEngineReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) DeleteColumns(_ context.Context, req *rpc.DeleteColumnsReq) (*rpc.Status, error) {
-	return f.status(req)
+func (f *fakeServer) AggregateQuery(_ context.Context, req *rpc.AggregateQueryReq) (resp *rpc.AggregateQueryResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
-func (f *fakeServer) UpdateUser(_ context.Context, req *rpc.UpdateUserReq) (*rpc.Status, error) {
-	return f.status(req)
+func (f *fakeServer) LastQuery(_ context.Context, req *rpc.LastQueryReq) (resp *rpc.LastQueryResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) DownsampleQuery(_ context.Context, req *rpc.DownsampleQueryReq) (resp *rpc.DownsampleQueryResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) ShowColumns(_ context.Context, req *rpc.ShowColumnsReq) (resp *rpc.ShowColumnsResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) GetReplicaNum(_ context.Context, req *rpc.GetReplicaNumReq) (resp *rpc.GetReplicaNumResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) ExecuteSql(_ context.Context, req *rpc.ExecuteSqlReq) (resp *rpc.ExecuteSqlResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) UpdateUser(_ context.Context, req *rpc.UpdateUserReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) AddUser(_ context.Context, req *rpc.AddUserReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) DeleteUser(_ context.Context, req *rpc.DeleteUserReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) GetUser(_ context.Context, req *rpc.GetUserReq) (resp *rpc.GetUserResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) GetClusterInfo(_ context.Context, req *rpc.GetClusterInfoReq) (resp *rpc.GetClusterInfoResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) ExecuteStatement(_ context.Context, req *rpc.ExecuteStatementReq) (resp *rpc.ExecuteStatementResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) FetchResults(_ context.Context, req *rpc.FetchResultsReq) (resp *rpc.FetchResultsResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) LoadCSV(_ context.Context, req *rpc.LoadCSVReq) (resp *rpc.LoadCSVResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) LoadUDF(_ context.Context, req *rpc.LoadUDFReq) (resp *rpc.LoadUDFResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) CloseStatement(_ context.Context, req *rpc.CloseStatementReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) CommitTransformJob(_ context.Context, req *rpc.CommitTransformJobReq) (resp *rpc.CommitTransformJobResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) QueryTransformJobStatus(_ context.Context, req *rpc.QueryTransformJobStatusReq) (resp *rpc.QueryTransformJobStatusResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) ShowEligibleJob(_ context.Context, req *rpc.ShowEligibleJobReq) (resp *rpc.ShowEligibleJobResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) CancelTransformJob(_ context.Context, req *rpc.CancelTransformJobReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) CurveMatch(_ context.Context, req *rpc.CurveMatchReq) (resp *rpc.CurveMatchResp, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
+}
+
+func (f *fakeServer) UploadFileChunk(_ context.Context, req *rpc.UploadFileReq) (resp *rpc.Status, err error) {
+	err = f.answer(req, &resp)
+	return resp, err
 }
 
 func openSession(t *testing.T, server *fakeServer) *Session {

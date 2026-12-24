@@ -99,6 +99,6 @@ The integration tests need one, and are skipped unless its address is given:
 IGINX_TEST_ADDRESS=127.0.0.1:6888 go test -v -run Integration ./client
 ```
 
-They only change data, users, functions and storage engines whose names start with `gotest`. Those that use Python functions need the Python that is set by `pythonCMD` of IGinX to have the package `pemjax`. Those that share files with IGinX are skipped if it runs on another host.
+They only change data, users, functions and storage engines whose names start with `gotest`. Those that use Python functions need the Python that is set by `pythonCMD` of IGinX to have the package `pemjax`. Those that share files with IGinX are skipped if it runs on another host. For IGinX v0.9.0, also set `IGINX_TEST_VERSION=v0.9.0` to skip two that fail because of its bugs.
 
 All of them run for every pull request, see [test.yml](.github/workflows/test.yml). They use IGinX main and v0.9.0.

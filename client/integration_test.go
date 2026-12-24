@@ -61,6 +61,14 @@ func needSameHost(t *testing.T, session *Session) {
 	}
 }
 
+// needFix skips a test that a bug of IGinX v0.9.0, which later versions do not have, makes fail.
+func needFix(t *testing.T, bug string) {
+	t.Helper()
+	if os.Getenv("IGINX_TEST_VERSION") == "v0.9.0" {
+		t.Skip("bug of IGinX v0.9.0: " + bug)
+	}
+}
+
 func must(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
@@ -259,13 +267,18 @@ func TestIntegrationSQL(t *testing.T) {
 
 func TestIntegrationStream(t *testing.T) {
 	session, prefix := integrationSession(t)
-	dataSet, err := session.ExecuteQuery("INSERT INTO " + prefix + " (key, a) VALUES (1, 1), (2, 2), (3, 3), (4, 4), (5, 5);")
-	must(t, err)
-	equal(t, dataSet.HasMore(), false)
-	must(t, dataSet.Err())
+	insert := "INSERT INTO " + prefix + " (key, a) VALUES (1, 1), (2, 2), (3, 3), (4, 4), (5, 5);"
+	execute(t, session, insert)
+	t.Run("statement without rows", func(t *testing.T) {
+		needFix(t, "fails for statements that return no rows")
+		dataSet, err := session.ExecuteQuery(insert)
+		must(t, err)
+		equal(t, dataSet.HasMore(), false)
+		must(t, dataSet.Err())
+	})
 
 	for _, fetchSize := range []int32{1, 2, 5, 100} {
-		dataSet, err = session.ExecuteQueryWithFetchSize("SELECT a FROM "+prefix+";", fetchSize)
+		dataSet, err := session.ExecuteQueryWithFetchSize("SELECT a FROM "+prefix+";", fetchSize)
 		must(t, err)
 		equal(t, dataSet.GetColumnList(), []string{"key", prefix + ".a"})
 		equal(t, dataSet.GetDataTypeList(), []rpc.DataType{rpc.DataType_LONG, rpc.DataType_LONG})
@@ -277,7 +290,7 @@ func TestIntegrationStream(t *testing.T) {
 		must(t, dataSet.Close())
 	}
 
-	dataSet, err = session.ExecuteQuery("SELECT a FROM " + prefix + ` INTO OUTFILE "out.csv" AS CSV WITH HEADER;`)
+	dataSet, err := session.ExecuteQuery("SELECT a FROM " + prefix + ` INTO OUTFILE "out.csv" AS CSV WITH HEADER;`)
 	must(t, err)
 	if export := dataSet.GetExportCSV(); export == nil || export.ExportCsvPath != "out.csv" || !export.IsExportHeader {
 		t.Fatalf("unexpected export: %v", export)
@@ -319,7 +332,10 @@ func TestIntegrationUsers(t *testing.T) {
 	users, err := session.GetUsers(name)
 	must(t, err)
 	equal(t, users, []User{{Username: name, Type: rpc.UserType_OrdinaryUser, Auths: []rpc.AuthType{rpc.AuthType_Read}}})
-	equal(t, execute(t, session, "SHOW USER "+name+";").GetUsers(), users)
+	t.Run("SHOW USER", func(t *testing.T) {
+		needFix(t, "SHOW USER returns all users")
+		equal(t, execute(t, session, "SHOW USER "+name+";").GetUsers(), users)
+	})
 
 	login := func(password string) error {
 		user := NewSession(session.GetHost(), session.GetPort(), name, password)

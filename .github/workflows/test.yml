@@ -75,6 +75,8 @@ jobs:
       fail-fast: false
       matrix:
         iginx: [main, v0.9.0]
+    env:
+      IGINX_TEST_VERSION: ${{ matrix.iginx }} # tests skip what a bug of that version breaks
     services:
       zookeeper:
         image: zookeeper:3.8
@@ -107,9 +109,10 @@ jobs:
       - name: Build IGinX
         if: steps.cache.outputs.cache-hit != 'true'
         working-directory: iginx
-        # dependency installs pemja, which is not in Maven Central
+        # dependency installs pemja, which is not in Maven Central. optimizer adds itself to the
+        # server, and only the filesystem module of main depends on it.
         run: |
-          mvn -B -q package -pl dependency,core,dataSource/filesystem -am -DskipTests -P-format
+          mvn -B -q package -pl dependency,core,optimizer,dataSource/filesystem -am -DskipTests -P-format
           mv core/target/iginx-core-*/ ../server
       - name: Start IGinX
         id: start
@@ -132,7 +135,7 @@ jobs:
       - name: Test from another host
         # a container shares neither the address nor the files of IGinX, which are then uploaded
         run: |
-          docker run --rm --add-host iginx:host-gateway -e IGINX_TEST_ADDRESS=iginx:6888 \
+          docker run --rm --add-host iginx:host-gateway -e IGINX_TEST_ADDRESS=iginx:6888 -e IGINX_TEST_VERSION \
             -v "$PWD:/client:ro" -w /client golang:1.17 \
             go test -count=1 -timeout 10m -v -run Integration ./client
       - name: Run the examples

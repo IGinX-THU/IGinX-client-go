@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 	thrift "github.com/apache/thrift/lib/go/thrift"
-	"rpc"
+	"github.com/THUIGinX/IGinX-client-go/rpc"
 )
 
 var _ = rpc.GoUnusedProtection__
@@ -32,6 +32,8 @@ func Usage() {
   fmt.Fprintln(os.Stderr, "  Status deleteDataInColumns(DeleteDataInColumnsReq req)")
   fmt.Fprintln(os.Stderr, "  QueryDataResp queryData(QueryDataReq req)")
   fmt.Fprintln(os.Stderr, "  Status addStorageEngines(AddStorageEnginesReq req)")
+  fmt.Fprintln(os.Stderr, "  Status alterStorageEngine(AlterStorageEngineReq req)")
+  fmt.Fprintln(os.Stderr, "  Status removeStorageEngine(RemoveStorageEngineReq req)")
   fmt.Fprintln(os.Stderr, "  AggregateQueryResp aggregateQuery(AggregateQueryReq req)")
   fmt.Fprintln(os.Stderr, "  LastQueryResp lastQuery(LastQueryReq req)")
   fmt.Fprintln(os.Stderr, "  DownsampleQueryResp downsampleQuery(DownsampleQueryReq req)")
@@ -45,6 +47,8 @@ func Usage() {
   fmt.Fprintln(os.Stderr, "  GetClusterInfoResp getClusterInfo(GetClusterInfoReq req)")
   fmt.Fprintln(os.Stderr, "  ExecuteStatementResp executeStatement(ExecuteStatementReq req)")
   fmt.Fprintln(os.Stderr, "  FetchResultsResp fetchResults(FetchResultsReq req)")
+  fmt.Fprintln(os.Stderr, "  LoadCSVResp loadCSV(LoadCSVReq req)")
+  fmt.Fprintln(os.Stderr, "  LoadUDFResp loadUDF(LoadUDFReq req)")
   fmt.Fprintln(os.Stderr, "  Status closeStatement(CloseStatementReq req)")
   fmt.Fprintln(os.Stderr, "  CommitTransformJobResp commitTransformJob(CommitTransformJobReq req)")
   fmt.Fprintln(os.Stderr, "  QueryTransformJobStatusResp queryTransformJobStatus(QueryTransformJobStatusReq req)")
@@ -54,6 +58,11 @@ func Usage() {
   fmt.Fprintln(os.Stderr, "  Status dropTask(DropTaskReq req)")
   fmt.Fprintln(os.Stderr, "  GetRegisterTaskInfoResp getRegisterTaskInfo(GetRegisterTaskInfoReq req)")
   fmt.Fprintln(os.Stderr, "  CurveMatchResp curveMatch(CurveMatchReq req)")
+  fmt.Fprintln(os.Stderr, "  DebugInfoResp debugInfo(DebugInfoReq req)")
+  fmt.Fprintln(os.Stderr, "  ShowSessionIDResp showSessionID(ShowSessionIDReq req)")
+  fmt.Fprintln(os.Stderr, "  ShowRulesResp showRules(ShowRulesReq req)")
+  fmt.Fprintln(os.Stderr, "  Status setRules(SetRulesReq req)")
+  fmt.Fprintln(os.Stderr, "  Status uploadFileChunk(UploadFileReq req)")
   fmt.Fprintln(os.Stderr)
   os.Exit(0)
 }
@@ -181,19 +190,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "OpenSession requires 1 args")
       flag.Usage()
     }
-    arg339 := flag.Arg(1)
-    mbTrans340 := thrift.NewTMemoryBufferLen(len(arg339))
-    defer mbTrans340.Close()
-    _, err341 := mbTrans340.WriteString(arg339)
-    if err341 != nil {
+    arg443 := flag.Arg(1)
+    mbTrans444 := thrift.NewTMemoryBufferLen(len(arg443))
+    defer mbTrans444.Close()
+    _, err445 := mbTrans444.WriteString(arg443)
+    if err445 != nil {
       Usage()
       return
     }
-    factory342 := thrift.NewTJSONProtocolFactory()
-    jsProt343 := factory342.GetProtocol(mbTrans340)
+    factory446 := thrift.NewTJSONProtocolFactory()
+    jsProt447 := factory446.GetProtocol(mbTrans444)
     argvalue0 := rpc.NewOpenSessionReq()
-    err344 := argvalue0.Read(context.Background(), jsProt343)
-    if err344 != nil {
+    err448 := argvalue0.Read(context.Background(), jsProt447)
+    if err448 != nil {
       Usage()
       return
     }
@@ -206,19 +215,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "CloseSession requires 1 args")
       flag.Usage()
     }
-    arg345 := flag.Arg(1)
-    mbTrans346 := thrift.NewTMemoryBufferLen(len(arg345))
-    defer mbTrans346.Close()
-    _, err347 := mbTrans346.WriteString(arg345)
-    if err347 != nil {
+    arg449 := flag.Arg(1)
+    mbTrans450 := thrift.NewTMemoryBufferLen(len(arg449))
+    defer mbTrans450.Close()
+    _, err451 := mbTrans450.WriteString(arg449)
+    if err451 != nil {
       Usage()
       return
     }
-    factory348 := thrift.NewTJSONProtocolFactory()
-    jsProt349 := factory348.GetProtocol(mbTrans346)
+    factory452 := thrift.NewTJSONProtocolFactory()
+    jsProt453 := factory452.GetProtocol(mbTrans450)
     argvalue0 := rpc.NewCloseSessionReq()
-    err350 := argvalue0.Read(context.Background(), jsProt349)
-    if err350 != nil {
+    err454 := argvalue0.Read(context.Background(), jsProt453)
+    if err454 != nil {
       Usage()
       return
     }
@@ -231,19 +240,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "DeleteColumns requires 1 args")
       flag.Usage()
     }
-    arg351 := flag.Arg(1)
-    mbTrans352 := thrift.NewTMemoryBufferLen(len(arg351))
-    defer mbTrans352.Close()
-    _, err353 := mbTrans352.WriteString(arg351)
-    if err353 != nil {
+    arg455 := flag.Arg(1)
+    mbTrans456 := thrift.NewTMemoryBufferLen(len(arg455))
+    defer mbTrans456.Close()
+    _, err457 := mbTrans456.WriteString(arg455)
+    if err457 != nil {
       Usage()
       return
     }
-    factory354 := thrift.NewTJSONProtocolFactory()
-    jsProt355 := factory354.GetProtocol(mbTrans352)
+    factory458 := thrift.NewTJSONProtocolFactory()
+    jsProt459 := factory458.GetProtocol(mbTrans456)
     argvalue0 := rpc.NewDeleteColumnsReq()
-    err356 := argvalue0.Read(context.Background(), jsProt355)
-    if err356 != nil {
+    err460 := argvalue0.Read(context.Background(), jsProt459)
+    if err460 != nil {
       Usage()
       return
     }
@@ -256,19 +265,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "InsertColumnRecords requires 1 args")
       flag.Usage()
     }
-    arg357 := flag.Arg(1)
-    mbTrans358 := thrift.NewTMemoryBufferLen(len(arg357))
-    defer mbTrans358.Close()
-    _, err359 := mbTrans358.WriteString(arg357)
-    if err359 != nil {
+    arg461 := flag.Arg(1)
+    mbTrans462 := thrift.NewTMemoryBufferLen(len(arg461))
+    defer mbTrans462.Close()
+    _, err463 := mbTrans462.WriteString(arg461)
+    if err463 != nil {
       Usage()
       return
     }
-    factory360 := thrift.NewTJSONProtocolFactory()
-    jsProt361 := factory360.GetProtocol(mbTrans358)
+    factory464 := thrift.NewTJSONProtocolFactory()
+    jsProt465 := factory464.GetProtocol(mbTrans462)
     argvalue0 := rpc.NewInsertColumnRecordsReq()
-    err362 := argvalue0.Read(context.Background(), jsProt361)
-    if err362 != nil {
+    err466 := argvalue0.Read(context.Background(), jsProt465)
+    if err466 != nil {
       Usage()
       return
     }
@@ -281,19 +290,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "InsertNonAlignedColumnRecords requires 1 args")
       flag.Usage()
     }
-    arg363 := flag.Arg(1)
-    mbTrans364 := thrift.NewTMemoryBufferLen(len(arg363))
-    defer mbTrans364.Close()
-    _, err365 := mbTrans364.WriteString(arg363)
-    if err365 != nil {
+    arg467 := flag.Arg(1)
+    mbTrans468 := thrift.NewTMemoryBufferLen(len(arg467))
+    defer mbTrans468.Close()
+    _, err469 := mbTrans468.WriteString(arg467)
+    if err469 != nil {
       Usage()
       return
     }
-    factory366 := thrift.NewTJSONProtocolFactory()
-    jsProt367 := factory366.GetProtocol(mbTrans364)
+    factory470 := thrift.NewTJSONProtocolFactory()
+    jsProt471 := factory470.GetProtocol(mbTrans468)
     argvalue0 := rpc.NewInsertNonAlignedColumnRecordsReq()
-    err368 := argvalue0.Read(context.Background(), jsProt367)
-    if err368 != nil {
+    err472 := argvalue0.Read(context.Background(), jsProt471)
+    if err472 != nil {
       Usage()
       return
     }
@@ -306,19 +315,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "InsertRowRecords requires 1 args")
       flag.Usage()
     }
-    arg369 := flag.Arg(1)
-    mbTrans370 := thrift.NewTMemoryBufferLen(len(arg369))
-    defer mbTrans370.Close()
-    _, err371 := mbTrans370.WriteString(arg369)
-    if err371 != nil {
+    arg473 := flag.Arg(1)
+    mbTrans474 := thrift.NewTMemoryBufferLen(len(arg473))
+    defer mbTrans474.Close()
+    _, err475 := mbTrans474.WriteString(arg473)
+    if err475 != nil {
       Usage()
       return
     }
-    factory372 := thrift.NewTJSONProtocolFactory()
-    jsProt373 := factory372.GetProtocol(mbTrans370)
+    factory476 := thrift.NewTJSONProtocolFactory()
+    jsProt477 := factory476.GetProtocol(mbTrans474)
     argvalue0 := rpc.NewInsertRowRecordsReq()
-    err374 := argvalue0.Read(context.Background(), jsProt373)
-    if err374 != nil {
+    err478 := argvalue0.Read(context.Background(), jsProt477)
+    if err478 != nil {
       Usage()
       return
     }
@@ -331,19 +340,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "InsertNonAlignedRowRecords requires 1 args")
       flag.Usage()
     }
-    arg375 := flag.Arg(1)
-    mbTrans376 := thrift.NewTMemoryBufferLen(len(arg375))
-    defer mbTrans376.Close()
-    _, err377 := mbTrans376.WriteString(arg375)
-    if err377 != nil {
+    arg479 := flag.Arg(1)
+    mbTrans480 := thrift.NewTMemoryBufferLen(len(arg479))
+    defer mbTrans480.Close()
+    _, err481 := mbTrans480.WriteString(arg479)
+    if err481 != nil {
       Usage()
       return
     }
-    factory378 := thrift.NewTJSONProtocolFactory()
-    jsProt379 := factory378.GetProtocol(mbTrans376)
+    factory482 := thrift.NewTJSONProtocolFactory()
+    jsProt483 := factory482.GetProtocol(mbTrans480)
     argvalue0 := rpc.NewInsertNonAlignedRowRecordsReq()
-    err380 := argvalue0.Read(context.Background(), jsProt379)
-    if err380 != nil {
+    err484 := argvalue0.Read(context.Background(), jsProt483)
+    if err484 != nil {
       Usage()
       return
     }
@@ -356,19 +365,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "DeleteDataInColumns requires 1 args")
       flag.Usage()
     }
-    arg381 := flag.Arg(1)
-    mbTrans382 := thrift.NewTMemoryBufferLen(len(arg381))
-    defer mbTrans382.Close()
-    _, err383 := mbTrans382.WriteString(arg381)
-    if err383 != nil {
+    arg485 := flag.Arg(1)
+    mbTrans486 := thrift.NewTMemoryBufferLen(len(arg485))
+    defer mbTrans486.Close()
+    _, err487 := mbTrans486.WriteString(arg485)
+    if err487 != nil {
       Usage()
       return
     }
-    factory384 := thrift.NewTJSONProtocolFactory()
-    jsProt385 := factory384.GetProtocol(mbTrans382)
+    factory488 := thrift.NewTJSONProtocolFactory()
+    jsProt489 := factory488.GetProtocol(mbTrans486)
     argvalue0 := rpc.NewDeleteDataInColumnsReq()
-    err386 := argvalue0.Read(context.Background(), jsProt385)
-    if err386 != nil {
+    err490 := argvalue0.Read(context.Background(), jsProt489)
+    if err490 != nil {
       Usage()
       return
     }
@@ -381,19 +390,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "QueryData requires 1 args")
       flag.Usage()
     }
-    arg387 := flag.Arg(1)
-    mbTrans388 := thrift.NewTMemoryBufferLen(len(arg387))
-    defer mbTrans388.Close()
-    _, err389 := mbTrans388.WriteString(arg387)
-    if err389 != nil {
+    arg491 := flag.Arg(1)
+    mbTrans492 := thrift.NewTMemoryBufferLen(len(arg491))
+    defer mbTrans492.Close()
+    _, err493 := mbTrans492.WriteString(arg491)
+    if err493 != nil {
       Usage()
       return
     }
-    factory390 := thrift.NewTJSONProtocolFactory()
-    jsProt391 := factory390.GetProtocol(mbTrans388)
+    factory494 := thrift.NewTJSONProtocolFactory()
+    jsProt495 := factory494.GetProtocol(mbTrans492)
     argvalue0 := rpc.NewQueryDataReq()
-    err392 := argvalue0.Read(context.Background(), jsProt391)
-    if err392 != nil {
+    err496 := argvalue0.Read(context.Background(), jsProt495)
+    if err496 != nil {
       Usage()
       return
     }
@@ -406,19 +415,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "AddStorageEngines requires 1 args")
       flag.Usage()
     }
-    arg393 := flag.Arg(1)
-    mbTrans394 := thrift.NewTMemoryBufferLen(len(arg393))
-    defer mbTrans394.Close()
-    _, err395 := mbTrans394.WriteString(arg393)
-    if err395 != nil {
+    arg497 := flag.Arg(1)
+    mbTrans498 := thrift.NewTMemoryBufferLen(len(arg497))
+    defer mbTrans498.Close()
+    _, err499 := mbTrans498.WriteString(arg497)
+    if err499 != nil {
       Usage()
       return
     }
-    factory396 := thrift.NewTJSONProtocolFactory()
-    jsProt397 := factory396.GetProtocol(mbTrans394)
+    factory500 := thrift.NewTJSONProtocolFactory()
+    jsProt501 := factory500.GetProtocol(mbTrans498)
     argvalue0 := rpc.NewAddStorageEnginesReq()
-    err398 := argvalue0.Read(context.Background(), jsProt397)
-    if err398 != nil {
+    err502 := argvalue0.Read(context.Background(), jsProt501)
+    if err502 != nil {
       Usage()
       return
     }
@@ -426,24 +435,74 @@ func main() {
     fmt.Print(client.AddStorageEngines(context.Background(), value0))
     fmt.Print("\n")
     break
+  case "alterStorageEngine":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "AlterStorageEngine requires 1 args")
+      flag.Usage()
+    }
+    arg503 := flag.Arg(1)
+    mbTrans504 := thrift.NewTMemoryBufferLen(len(arg503))
+    defer mbTrans504.Close()
+    _, err505 := mbTrans504.WriteString(arg503)
+    if err505 != nil {
+      Usage()
+      return
+    }
+    factory506 := thrift.NewTJSONProtocolFactory()
+    jsProt507 := factory506.GetProtocol(mbTrans504)
+    argvalue0 := rpc.NewAlterStorageEngineReq()
+    err508 := argvalue0.Read(context.Background(), jsProt507)
+    if err508 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.AlterStorageEngine(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "removeStorageEngine":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "RemoveStorageEngine requires 1 args")
+      flag.Usage()
+    }
+    arg509 := flag.Arg(1)
+    mbTrans510 := thrift.NewTMemoryBufferLen(len(arg509))
+    defer mbTrans510.Close()
+    _, err511 := mbTrans510.WriteString(arg509)
+    if err511 != nil {
+      Usage()
+      return
+    }
+    factory512 := thrift.NewTJSONProtocolFactory()
+    jsProt513 := factory512.GetProtocol(mbTrans510)
+    argvalue0 := rpc.NewRemoveStorageEngineReq()
+    err514 := argvalue0.Read(context.Background(), jsProt513)
+    if err514 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.RemoveStorageEngine(context.Background(), value0))
+    fmt.Print("\n")
+    break
   case "aggregateQuery":
     if flag.NArg() - 1 != 1 {
       fmt.Fprintln(os.Stderr, "AggregateQuery requires 1 args")
       flag.Usage()
     }
-    arg399 := flag.Arg(1)
-    mbTrans400 := thrift.NewTMemoryBufferLen(len(arg399))
-    defer mbTrans400.Close()
-    _, err401 := mbTrans400.WriteString(arg399)
-    if err401 != nil {
+    arg515 := flag.Arg(1)
+    mbTrans516 := thrift.NewTMemoryBufferLen(len(arg515))
+    defer mbTrans516.Close()
+    _, err517 := mbTrans516.WriteString(arg515)
+    if err517 != nil {
       Usage()
       return
     }
-    factory402 := thrift.NewTJSONProtocolFactory()
-    jsProt403 := factory402.GetProtocol(mbTrans400)
+    factory518 := thrift.NewTJSONProtocolFactory()
+    jsProt519 := factory518.GetProtocol(mbTrans516)
     argvalue0 := rpc.NewAggregateQueryReq()
-    err404 := argvalue0.Read(context.Background(), jsProt403)
-    if err404 != nil {
+    err520 := argvalue0.Read(context.Background(), jsProt519)
+    if err520 != nil {
       Usage()
       return
     }
@@ -456,19 +515,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "LastQuery requires 1 args")
       flag.Usage()
     }
-    arg405 := flag.Arg(1)
-    mbTrans406 := thrift.NewTMemoryBufferLen(len(arg405))
-    defer mbTrans406.Close()
-    _, err407 := mbTrans406.WriteString(arg405)
-    if err407 != nil {
+    arg521 := flag.Arg(1)
+    mbTrans522 := thrift.NewTMemoryBufferLen(len(arg521))
+    defer mbTrans522.Close()
+    _, err523 := mbTrans522.WriteString(arg521)
+    if err523 != nil {
       Usage()
       return
     }
-    factory408 := thrift.NewTJSONProtocolFactory()
-    jsProt409 := factory408.GetProtocol(mbTrans406)
+    factory524 := thrift.NewTJSONProtocolFactory()
+    jsProt525 := factory524.GetProtocol(mbTrans522)
     argvalue0 := rpc.NewLastQueryReq()
-    err410 := argvalue0.Read(context.Background(), jsProt409)
-    if err410 != nil {
+    err526 := argvalue0.Read(context.Background(), jsProt525)
+    if err526 != nil {
       Usage()
       return
     }
@@ -481,19 +540,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "DownsampleQuery requires 1 args")
       flag.Usage()
     }
-    arg411 := flag.Arg(1)
-    mbTrans412 := thrift.NewTMemoryBufferLen(len(arg411))
-    defer mbTrans412.Close()
-    _, err413 := mbTrans412.WriteString(arg411)
-    if err413 != nil {
+    arg527 := flag.Arg(1)
+    mbTrans528 := thrift.NewTMemoryBufferLen(len(arg527))
+    defer mbTrans528.Close()
+    _, err529 := mbTrans528.WriteString(arg527)
+    if err529 != nil {
       Usage()
       return
     }
-    factory414 := thrift.NewTJSONProtocolFactory()
-    jsProt415 := factory414.GetProtocol(mbTrans412)
+    factory530 := thrift.NewTJSONProtocolFactory()
+    jsProt531 := factory530.GetProtocol(mbTrans528)
     argvalue0 := rpc.NewDownsampleQueryReq()
-    err416 := argvalue0.Read(context.Background(), jsProt415)
-    if err416 != nil {
+    err532 := argvalue0.Read(context.Background(), jsProt531)
+    if err532 != nil {
       Usage()
       return
     }
@@ -506,19 +565,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "ShowColumns requires 1 args")
       flag.Usage()
     }
-    arg417 := flag.Arg(1)
-    mbTrans418 := thrift.NewTMemoryBufferLen(len(arg417))
-    defer mbTrans418.Close()
-    _, err419 := mbTrans418.WriteString(arg417)
-    if err419 != nil {
+    arg533 := flag.Arg(1)
+    mbTrans534 := thrift.NewTMemoryBufferLen(len(arg533))
+    defer mbTrans534.Close()
+    _, err535 := mbTrans534.WriteString(arg533)
+    if err535 != nil {
       Usage()
       return
     }
-    factory420 := thrift.NewTJSONProtocolFactory()
-    jsProt421 := factory420.GetProtocol(mbTrans418)
+    factory536 := thrift.NewTJSONProtocolFactory()
+    jsProt537 := factory536.GetProtocol(mbTrans534)
     argvalue0 := rpc.NewShowColumnsReq()
-    err422 := argvalue0.Read(context.Background(), jsProt421)
-    if err422 != nil {
+    err538 := argvalue0.Read(context.Background(), jsProt537)
+    if err538 != nil {
       Usage()
       return
     }
@@ -531,19 +590,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "GetReplicaNum requires 1 args")
       flag.Usage()
     }
-    arg423 := flag.Arg(1)
-    mbTrans424 := thrift.NewTMemoryBufferLen(len(arg423))
-    defer mbTrans424.Close()
-    _, err425 := mbTrans424.WriteString(arg423)
-    if err425 != nil {
+    arg539 := flag.Arg(1)
+    mbTrans540 := thrift.NewTMemoryBufferLen(len(arg539))
+    defer mbTrans540.Close()
+    _, err541 := mbTrans540.WriteString(arg539)
+    if err541 != nil {
       Usage()
       return
     }
-    factory426 := thrift.NewTJSONProtocolFactory()
-    jsProt427 := factory426.GetProtocol(mbTrans424)
+    factory542 := thrift.NewTJSONProtocolFactory()
+    jsProt543 := factory542.GetProtocol(mbTrans540)
     argvalue0 := rpc.NewGetReplicaNumReq()
-    err428 := argvalue0.Read(context.Background(), jsProt427)
-    if err428 != nil {
+    err544 := argvalue0.Read(context.Background(), jsProt543)
+    if err544 != nil {
       Usage()
       return
     }
@@ -556,19 +615,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "ExecuteSql requires 1 args")
       flag.Usage()
     }
-    arg429 := flag.Arg(1)
-    mbTrans430 := thrift.NewTMemoryBufferLen(len(arg429))
-    defer mbTrans430.Close()
-    _, err431 := mbTrans430.WriteString(arg429)
-    if err431 != nil {
+    arg545 := flag.Arg(1)
+    mbTrans546 := thrift.NewTMemoryBufferLen(len(arg545))
+    defer mbTrans546.Close()
+    _, err547 := mbTrans546.WriteString(arg545)
+    if err547 != nil {
       Usage()
       return
     }
-    factory432 := thrift.NewTJSONProtocolFactory()
-    jsProt433 := factory432.GetProtocol(mbTrans430)
+    factory548 := thrift.NewTJSONProtocolFactory()
+    jsProt549 := factory548.GetProtocol(mbTrans546)
     argvalue0 := rpc.NewExecuteSqlReq()
-    err434 := argvalue0.Read(context.Background(), jsProt433)
-    if err434 != nil {
+    err550 := argvalue0.Read(context.Background(), jsProt549)
+    if err550 != nil {
       Usage()
       return
     }
@@ -581,19 +640,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "UpdateUser requires 1 args")
       flag.Usage()
     }
-    arg435 := flag.Arg(1)
-    mbTrans436 := thrift.NewTMemoryBufferLen(len(arg435))
-    defer mbTrans436.Close()
-    _, err437 := mbTrans436.WriteString(arg435)
-    if err437 != nil {
+    arg551 := flag.Arg(1)
+    mbTrans552 := thrift.NewTMemoryBufferLen(len(arg551))
+    defer mbTrans552.Close()
+    _, err553 := mbTrans552.WriteString(arg551)
+    if err553 != nil {
       Usage()
       return
     }
-    factory438 := thrift.NewTJSONProtocolFactory()
-    jsProt439 := factory438.GetProtocol(mbTrans436)
+    factory554 := thrift.NewTJSONProtocolFactory()
+    jsProt555 := factory554.GetProtocol(mbTrans552)
     argvalue0 := rpc.NewUpdateUserReq()
-    err440 := argvalue0.Read(context.Background(), jsProt439)
-    if err440 != nil {
+    err556 := argvalue0.Read(context.Background(), jsProt555)
+    if err556 != nil {
       Usage()
       return
     }
@@ -606,19 +665,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "AddUser requires 1 args")
       flag.Usage()
     }
-    arg441 := flag.Arg(1)
-    mbTrans442 := thrift.NewTMemoryBufferLen(len(arg441))
-    defer mbTrans442.Close()
-    _, err443 := mbTrans442.WriteString(arg441)
-    if err443 != nil {
+    arg557 := flag.Arg(1)
+    mbTrans558 := thrift.NewTMemoryBufferLen(len(arg557))
+    defer mbTrans558.Close()
+    _, err559 := mbTrans558.WriteString(arg557)
+    if err559 != nil {
       Usage()
       return
     }
-    factory444 := thrift.NewTJSONProtocolFactory()
-    jsProt445 := factory444.GetProtocol(mbTrans442)
+    factory560 := thrift.NewTJSONProtocolFactory()
+    jsProt561 := factory560.GetProtocol(mbTrans558)
     argvalue0 := rpc.NewAddUserReq()
-    err446 := argvalue0.Read(context.Background(), jsProt445)
-    if err446 != nil {
+    err562 := argvalue0.Read(context.Background(), jsProt561)
+    if err562 != nil {
       Usage()
       return
     }
@@ -631,19 +690,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "DeleteUser requires 1 args")
       flag.Usage()
     }
-    arg447 := flag.Arg(1)
-    mbTrans448 := thrift.NewTMemoryBufferLen(len(arg447))
-    defer mbTrans448.Close()
-    _, err449 := mbTrans448.WriteString(arg447)
-    if err449 != nil {
+    arg563 := flag.Arg(1)
+    mbTrans564 := thrift.NewTMemoryBufferLen(len(arg563))
+    defer mbTrans564.Close()
+    _, err565 := mbTrans564.WriteString(arg563)
+    if err565 != nil {
       Usage()
       return
     }
-    factory450 := thrift.NewTJSONProtocolFactory()
-    jsProt451 := factory450.GetProtocol(mbTrans448)
+    factory566 := thrift.NewTJSONProtocolFactory()
+    jsProt567 := factory566.GetProtocol(mbTrans564)
     argvalue0 := rpc.NewDeleteUserReq()
-    err452 := argvalue0.Read(context.Background(), jsProt451)
-    if err452 != nil {
+    err568 := argvalue0.Read(context.Background(), jsProt567)
+    if err568 != nil {
       Usage()
       return
     }
@@ -656,19 +715,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "GetUser requires 1 args")
       flag.Usage()
     }
-    arg453 := flag.Arg(1)
-    mbTrans454 := thrift.NewTMemoryBufferLen(len(arg453))
-    defer mbTrans454.Close()
-    _, err455 := mbTrans454.WriteString(arg453)
-    if err455 != nil {
+    arg569 := flag.Arg(1)
+    mbTrans570 := thrift.NewTMemoryBufferLen(len(arg569))
+    defer mbTrans570.Close()
+    _, err571 := mbTrans570.WriteString(arg569)
+    if err571 != nil {
       Usage()
       return
     }
-    factory456 := thrift.NewTJSONProtocolFactory()
-    jsProt457 := factory456.GetProtocol(mbTrans454)
+    factory572 := thrift.NewTJSONProtocolFactory()
+    jsProt573 := factory572.GetProtocol(mbTrans570)
     argvalue0 := rpc.NewGetUserReq()
-    err458 := argvalue0.Read(context.Background(), jsProt457)
-    if err458 != nil {
+    err574 := argvalue0.Read(context.Background(), jsProt573)
+    if err574 != nil {
       Usage()
       return
     }
@@ -681,19 +740,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "GetClusterInfo requires 1 args")
       flag.Usage()
     }
-    arg459 := flag.Arg(1)
-    mbTrans460 := thrift.NewTMemoryBufferLen(len(arg459))
-    defer mbTrans460.Close()
-    _, err461 := mbTrans460.WriteString(arg459)
-    if err461 != nil {
+    arg575 := flag.Arg(1)
+    mbTrans576 := thrift.NewTMemoryBufferLen(len(arg575))
+    defer mbTrans576.Close()
+    _, err577 := mbTrans576.WriteString(arg575)
+    if err577 != nil {
       Usage()
       return
     }
-    factory462 := thrift.NewTJSONProtocolFactory()
-    jsProt463 := factory462.GetProtocol(mbTrans460)
+    factory578 := thrift.NewTJSONProtocolFactory()
+    jsProt579 := factory578.GetProtocol(mbTrans576)
     argvalue0 := rpc.NewGetClusterInfoReq()
-    err464 := argvalue0.Read(context.Background(), jsProt463)
-    if err464 != nil {
+    err580 := argvalue0.Read(context.Background(), jsProt579)
+    if err580 != nil {
       Usage()
       return
     }
@@ -706,19 +765,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "ExecuteStatement requires 1 args")
       flag.Usage()
     }
-    arg465 := flag.Arg(1)
-    mbTrans466 := thrift.NewTMemoryBufferLen(len(arg465))
-    defer mbTrans466.Close()
-    _, err467 := mbTrans466.WriteString(arg465)
-    if err467 != nil {
+    arg581 := flag.Arg(1)
+    mbTrans582 := thrift.NewTMemoryBufferLen(len(arg581))
+    defer mbTrans582.Close()
+    _, err583 := mbTrans582.WriteString(arg581)
+    if err583 != nil {
       Usage()
       return
     }
-    factory468 := thrift.NewTJSONProtocolFactory()
-    jsProt469 := factory468.GetProtocol(mbTrans466)
+    factory584 := thrift.NewTJSONProtocolFactory()
+    jsProt585 := factory584.GetProtocol(mbTrans582)
     argvalue0 := rpc.NewExecuteStatementReq()
-    err470 := argvalue0.Read(context.Background(), jsProt469)
-    if err470 != nil {
+    err586 := argvalue0.Read(context.Background(), jsProt585)
+    if err586 != nil {
       Usage()
       return
     }
@@ -731,19 +790,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "FetchResults requires 1 args")
       flag.Usage()
     }
-    arg471 := flag.Arg(1)
-    mbTrans472 := thrift.NewTMemoryBufferLen(len(arg471))
-    defer mbTrans472.Close()
-    _, err473 := mbTrans472.WriteString(arg471)
-    if err473 != nil {
+    arg587 := flag.Arg(1)
+    mbTrans588 := thrift.NewTMemoryBufferLen(len(arg587))
+    defer mbTrans588.Close()
+    _, err589 := mbTrans588.WriteString(arg587)
+    if err589 != nil {
       Usage()
       return
     }
-    factory474 := thrift.NewTJSONProtocolFactory()
-    jsProt475 := factory474.GetProtocol(mbTrans472)
+    factory590 := thrift.NewTJSONProtocolFactory()
+    jsProt591 := factory590.GetProtocol(mbTrans588)
     argvalue0 := rpc.NewFetchResultsReq()
-    err476 := argvalue0.Read(context.Background(), jsProt475)
-    if err476 != nil {
+    err592 := argvalue0.Read(context.Background(), jsProt591)
+    if err592 != nil {
       Usage()
       return
     }
@@ -751,24 +810,74 @@ func main() {
     fmt.Print(client.FetchResults(context.Background(), value0))
     fmt.Print("\n")
     break
+  case "loadCSV":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "LoadCSV requires 1 args")
+      flag.Usage()
+    }
+    arg593 := flag.Arg(1)
+    mbTrans594 := thrift.NewTMemoryBufferLen(len(arg593))
+    defer mbTrans594.Close()
+    _, err595 := mbTrans594.WriteString(arg593)
+    if err595 != nil {
+      Usage()
+      return
+    }
+    factory596 := thrift.NewTJSONProtocolFactory()
+    jsProt597 := factory596.GetProtocol(mbTrans594)
+    argvalue0 := rpc.NewLoadCSVReq()
+    err598 := argvalue0.Read(context.Background(), jsProt597)
+    if err598 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.LoadCSV(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "loadUDF":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "LoadUDF requires 1 args")
+      flag.Usage()
+    }
+    arg599 := flag.Arg(1)
+    mbTrans600 := thrift.NewTMemoryBufferLen(len(arg599))
+    defer mbTrans600.Close()
+    _, err601 := mbTrans600.WriteString(arg599)
+    if err601 != nil {
+      Usage()
+      return
+    }
+    factory602 := thrift.NewTJSONProtocolFactory()
+    jsProt603 := factory602.GetProtocol(mbTrans600)
+    argvalue0 := rpc.NewLoadUDFReq()
+    err604 := argvalue0.Read(context.Background(), jsProt603)
+    if err604 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.LoadUDF(context.Background(), value0))
+    fmt.Print("\n")
+    break
   case "closeStatement":
     if flag.NArg() - 1 != 1 {
       fmt.Fprintln(os.Stderr, "CloseStatement requires 1 args")
       flag.Usage()
     }
-    arg477 := flag.Arg(1)
-    mbTrans478 := thrift.NewTMemoryBufferLen(len(arg477))
-    defer mbTrans478.Close()
-    _, err479 := mbTrans478.WriteString(arg477)
-    if err479 != nil {
+    arg605 := flag.Arg(1)
+    mbTrans606 := thrift.NewTMemoryBufferLen(len(arg605))
+    defer mbTrans606.Close()
+    _, err607 := mbTrans606.WriteString(arg605)
+    if err607 != nil {
       Usage()
       return
     }
-    factory480 := thrift.NewTJSONProtocolFactory()
-    jsProt481 := factory480.GetProtocol(mbTrans478)
+    factory608 := thrift.NewTJSONProtocolFactory()
+    jsProt609 := factory608.GetProtocol(mbTrans606)
     argvalue0 := rpc.NewCloseStatementReq()
-    err482 := argvalue0.Read(context.Background(), jsProt481)
-    if err482 != nil {
+    err610 := argvalue0.Read(context.Background(), jsProt609)
+    if err610 != nil {
       Usage()
       return
     }
@@ -781,19 +890,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "CommitTransformJob requires 1 args")
       flag.Usage()
     }
-    arg483 := flag.Arg(1)
-    mbTrans484 := thrift.NewTMemoryBufferLen(len(arg483))
-    defer mbTrans484.Close()
-    _, err485 := mbTrans484.WriteString(arg483)
-    if err485 != nil {
+    arg611 := flag.Arg(1)
+    mbTrans612 := thrift.NewTMemoryBufferLen(len(arg611))
+    defer mbTrans612.Close()
+    _, err613 := mbTrans612.WriteString(arg611)
+    if err613 != nil {
       Usage()
       return
     }
-    factory486 := thrift.NewTJSONProtocolFactory()
-    jsProt487 := factory486.GetProtocol(mbTrans484)
+    factory614 := thrift.NewTJSONProtocolFactory()
+    jsProt615 := factory614.GetProtocol(mbTrans612)
     argvalue0 := rpc.NewCommitTransformJobReq()
-    err488 := argvalue0.Read(context.Background(), jsProt487)
-    if err488 != nil {
+    err616 := argvalue0.Read(context.Background(), jsProt615)
+    if err616 != nil {
       Usage()
       return
     }
@@ -806,19 +915,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "QueryTransformJobStatus requires 1 args")
       flag.Usage()
     }
-    arg489 := flag.Arg(1)
-    mbTrans490 := thrift.NewTMemoryBufferLen(len(arg489))
-    defer mbTrans490.Close()
-    _, err491 := mbTrans490.WriteString(arg489)
-    if err491 != nil {
+    arg617 := flag.Arg(1)
+    mbTrans618 := thrift.NewTMemoryBufferLen(len(arg617))
+    defer mbTrans618.Close()
+    _, err619 := mbTrans618.WriteString(arg617)
+    if err619 != nil {
       Usage()
       return
     }
-    factory492 := thrift.NewTJSONProtocolFactory()
-    jsProt493 := factory492.GetProtocol(mbTrans490)
+    factory620 := thrift.NewTJSONProtocolFactory()
+    jsProt621 := factory620.GetProtocol(mbTrans618)
     argvalue0 := rpc.NewQueryTransformJobStatusReq()
-    err494 := argvalue0.Read(context.Background(), jsProt493)
-    if err494 != nil {
+    err622 := argvalue0.Read(context.Background(), jsProt621)
+    if err622 != nil {
       Usage()
       return
     }
@@ -831,19 +940,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "ShowEligibleJob requires 1 args")
       flag.Usage()
     }
-    arg495 := flag.Arg(1)
-    mbTrans496 := thrift.NewTMemoryBufferLen(len(arg495))
-    defer mbTrans496.Close()
-    _, err497 := mbTrans496.WriteString(arg495)
-    if err497 != nil {
+    arg623 := flag.Arg(1)
+    mbTrans624 := thrift.NewTMemoryBufferLen(len(arg623))
+    defer mbTrans624.Close()
+    _, err625 := mbTrans624.WriteString(arg623)
+    if err625 != nil {
       Usage()
       return
     }
-    factory498 := thrift.NewTJSONProtocolFactory()
-    jsProt499 := factory498.GetProtocol(mbTrans496)
+    factory626 := thrift.NewTJSONProtocolFactory()
+    jsProt627 := factory626.GetProtocol(mbTrans624)
     argvalue0 := rpc.NewShowEligibleJobReq()
-    err500 := argvalue0.Read(context.Background(), jsProt499)
-    if err500 != nil {
+    err628 := argvalue0.Read(context.Background(), jsProt627)
+    if err628 != nil {
       Usage()
       return
     }
@@ -856,19 +965,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "CancelTransformJob requires 1 args")
       flag.Usage()
     }
-    arg501 := flag.Arg(1)
-    mbTrans502 := thrift.NewTMemoryBufferLen(len(arg501))
-    defer mbTrans502.Close()
-    _, err503 := mbTrans502.WriteString(arg501)
-    if err503 != nil {
+    arg629 := flag.Arg(1)
+    mbTrans630 := thrift.NewTMemoryBufferLen(len(arg629))
+    defer mbTrans630.Close()
+    _, err631 := mbTrans630.WriteString(arg629)
+    if err631 != nil {
       Usage()
       return
     }
-    factory504 := thrift.NewTJSONProtocolFactory()
-    jsProt505 := factory504.GetProtocol(mbTrans502)
+    factory632 := thrift.NewTJSONProtocolFactory()
+    jsProt633 := factory632.GetProtocol(mbTrans630)
     argvalue0 := rpc.NewCancelTransformJobReq()
-    err506 := argvalue0.Read(context.Background(), jsProt505)
-    if err506 != nil {
+    err634 := argvalue0.Read(context.Background(), jsProt633)
+    if err634 != nil {
       Usage()
       return
     }
@@ -881,19 +990,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "RegisterTask requires 1 args")
       flag.Usage()
     }
-    arg507 := flag.Arg(1)
-    mbTrans508 := thrift.NewTMemoryBufferLen(len(arg507))
-    defer mbTrans508.Close()
-    _, err509 := mbTrans508.WriteString(arg507)
-    if err509 != nil {
+    arg635 := flag.Arg(1)
+    mbTrans636 := thrift.NewTMemoryBufferLen(len(arg635))
+    defer mbTrans636.Close()
+    _, err637 := mbTrans636.WriteString(arg635)
+    if err637 != nil {
       Usage()
       return
     }
-    factory510 := thrift.NewTJSONProtocolFactory()
-    jsProt511 := factory510.GetProtocol(mbTrans508)
+    factory638 := thrift.NewTJSONProtocolFactory()
+    jsProt639 := factory638.GetProtocol(mbTrans636)
     argvalue0 := rpc.NewRegisterTaskReq()
-    err512 := argvalue0.Read(context.Background(), jsProt511)
-    if err512 != nil {
+    err640 := argvalue0.Read(context.Background(), jsProt639)
+    if err640 != nil {
       Usage()
       return
     }
@@ -906,19 +1015,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "DropTask requires 1 args")
       flag.Usage()
     }
-    arg513 := flag.Arg(1)
-    mbTrans514 := thrift.NewTMemoryBufferLen(len(arg513))
-    defer mbTrans514.Close()
-    _, err515 := mbTrans514.WriteString(arg513)
-    if err515 != nil {
+    arg641 := flag.Arg(1)
+    mbTrans642 := thrift.NewTMemoryBufferLen(len(arg641))
+    defer mbTrans642.Close()
+    _, err643 := mbTrans642.WriteString(arg641)
+    if err643 != nil {
       Usage()
       return
     }
-    factory516 := thrift.NewTJSONProtocolFactory()
-    jsProt517 := factory516.GetProtocol(mbTrans514)
+    factory644 := thrift.NewTJSONProtocolFactory()
+    jsProt645 := factory644.GetProtocol(mbTrans642)
     argvalue0 := rpc.NewDropTaskReq()
-    err518 := argvalue0.Read(context.Background(), jsProt517)
-    if err518 != nil {
+    err646 := argvalue0.Read(context.Background(), jsProt645)
+    if err646 != nil {
       Usage()
       return
     }
@@ -931,19 +1040,19 @@ func main() {
       fmt.Fprintln(os.Stderr, "GetRegisterTaskInfo requires 1 args")
       flag.Usage()
     }
-    arg519 := flag.Arg(1)
-    mbTrans520 := thrift.NewTMemoryBufferLen(len(arg519))
-    defer mbTrans520.Close()
-    _, err521 := mbTrans520.WriteString(arg519)
-    if err521 != nil {
+    arg647 := flag.Arg(1)
+    mbTrans648 := thrift.NewTMemoryBufferLen(len(arg647))
+    defer mbTrans648.Close()
+    _, err649 := mbTrans648.WriteString(arg647)
+    if err649 != nil {
       Usage()
       return
     }
-    factory522 := thrift.NewTJSONProtocolFactory()
-    jsProt523 := factory522.GetProtocol(mbTrans520)
+    factory650 := thrift.NewTJSONProtocolFactory()
+    jsProt651 := factory650.GetProtocol(mbTrans648)
     argvalue0 := rpc.NewGetRegisterTaskInfoReq()
-    err524 := argvalue0.Read(context.Background(), jsProt523)
-    if err524 != nil {
+    err652 := argvalue0.Read(context.Background(), jsProt651)
+    if err652 != nil {
       Usage()
       return
     }
@@ -956,24 +1065,149 @@ func main() {
       fmt.Fprintln(os.Stderr, "CurveMatch requires 1 args")
       flag.Usage()
     }
-    arg525 := flag.Arg(1)
-    mbTrans526 := thrift.NewTMemoryBufferLen(len(arg525))
-    defer mbTrans526.Close()
-    _, err527 := mbTrans526.WriteString(arg525)
-    if err527 != nil {
+    arg653 := flag.Arg(1)
+    mbTrans654 := thrift.NewTMemoryBufferLen(len(arg653))
+    defer mbTrans654.Close()
+    _, err655 := mbTrans654.WriteString(arg653)
+    if err655 != nil {
       Usage()
       return
     }
-    factory528 := thrift.NewTJSONProtocolFactory()
-    jsProt529 := factory528.GetProtocol(mbTrans526)
+    factory656 := thrift.NewTJSONProtocolFactory()
+    jsProt657 := factory656.GetProtocol(mbTrans654)
     argvalue0 := rpc.NewCurveMatchReq()
-    err530 := argvalue0.Read(context.Background(), jsProt529)
-    if err530 != nil {
+    err658 := argvalue0.Read(context.Background(), jsProt657)
+    if err658 != nil {
       Usage()
       return
     }
     value0 := argvalue0
     fmt.Print(client.CurveMatch(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "debugInfo":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "DebugInfo requires 1 args")
+      flag.Usage()
+    }
+    arg659 := flag.Arg(1)
+    mbTrans660 := thrift.NewTMemoryBufferLen(len(arg659))
+    defer mbTrans660.Close()
+    _, err661 := mbTrans660.WriteString(arg659)
+    if err661 != nil {
+      Usage()
+      return
+    }
+    factory662 := thrift.NewTJSONProtocolFactory()
+    jsProt663 := factory662.GetProtocol(mbTrans660)
+    argvalue0 := rpc.NewDebugInfoReq()
+    err664 := argvalue0.Read(context.Background(), jsProt663)
+    if err664 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.DebugInfo(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "showSessionID":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "ShowSessionID requires 1 args")
+      flag.Usage()
+    }
+    arg665 := flag.Arg(1)
+    mbTrans666 := thrift.NewTMemoryBufferLen(len(arg665))
+    defer mbTrans666.Close()
+    _, err667 := mbTrans666.WriteString(arg665)
+    if err667 != nil {
+      Usage()
+      return
+    }
+    factory668 := thrift.NewTJSONProtocolFactory()
+    jsProt669 := factory668.GetProtocol(mbTrans666)
+    argvalue0 := rpc.NewShowSessionIDReq()
+    err670 := argvalue0.Read(context.Background(), jsProt669)
+    if err670 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.ShowSessionID(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "showRules":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "ShowRules requires 1 args")
+      flag.Usage()
+    }
+    arg671 := flag.Arg(1)
+    mbTrans672 := thrift.NewTMemoryBufferLen(len(arg671))
+    defer mbTrans672.Close()
+    _, err673 := mbTrans672.WriteString(arg671)
+    if err673 != nil {
+      Usage()
+      return
+    }
+    factory674 := thrift.NewTJSONProtocolFactory()
+    jsProt675 := factory674.GetProtocol(mbTrans672)
+    argvalue0 := rpc.NewShowRulesReq()
+    err676 := argvalue0.Read(context.Background(), jsProt675)
+    if err676 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.ShowRules(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "setRules":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "SetRules requires 1 args")
+      flag.Usage()
+    }
+    arg677 := flag.Arg(1)
+    mbTrans678 := thrift.NewTMemoryBufferLen(len(arg677))
+    defer mbTrans678.Close()
+    _, err679 := mbTrans678.WriteString(arg677)
+    if err679 != nil {
+      Usage()
+      return
+    }
+    factory680 := thrift.NewTJSONProtocolFactory()
+    jsProt681 := factory680.GetProtocol(mbTrans678)
+    argvalue0 := rpc.NewSetRulesReq()
+    err682 := argvalue0.Read(context.Background(), jsProt681)
+    if err682 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.SetRules(context.Background(), value0))
+    fmt.Print("\n")
+    break
+  case "uploadFileChunk":
+    if flag.NArg() - 1 != 1 {
+      fmt.Fprintln(os.Stderr, "UploadFileChunk requires 1 args")
+      flag.Usage()
+    }
+    arg683 := flag.Arg(1)
+    mbTrans684 := thrift.NewTMemoryBufferLen(len(arg683))
+    defer mbTrans684.Close()
+    _, err685 := mbTrans684.WriteString(arg683)
+    if err685 != nil {
+      Usage()
+      return
+    }
+    factory686 := thrift.NewTJSONProtocolFactory()
+    jsProt687 := factory686.GetProtocol(mbTrans684)
+    argvalue0 := rpc.NewUploadFileReq()
+    err688 := argvalue0.Read(context.Background(), jsProt687)
+    if err688 != nil {
+      Usage()
+      return
+    }
+    value0 := argvalue0
+    fmt.Print(client.UploadFileChunk(context.Background(), value0))
     fmt.Print("\n")
     break
   case "":

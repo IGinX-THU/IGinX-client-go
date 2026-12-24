@@ -3,11 +3,13 @@ package client
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"net"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/THUIGinX/IGinX-client-go/rpc"
 	"github.com/apache/thrift/lib/go/thrift"
@@ -17,16 +19,22 @@ const (
 	DefaultUsername = "root"
 	DefaultPassword = "root"
 
-	SuccessCode = 200
+	maxRedirects = 3
 )
 
+// Session is a connection to IGinX. It can be shared by goroutines, but runs one request at a
+// time: use a SessionPool to run requests in parallel.
 type Session struct {
+	// mu guards all the fields below, and the connection, which cannot be used concurrently.
+	mu sync.Mutex
+
 	host     string
 	port     string
 	username string
 	password string
 
 	isClose   bool
+	broken    bool // the connection failed, only Close is of use now
 	client    *rpc.IServiceClient
 	sessionId int64
 	transport thrift.TTransport
@@ -34,256 +42,336 @@ type Session struct {
 
 func NewSession(host, port, username, password string) *Session {
 	return &Session{
-		host:      host,
-		port:      port,
-		username:  username,
-		password:  password,
-		isClose:   true,
-		client:    nil,
-		sessionId: 0,
-		transport: nil,
+		host:     host,
+		port:     port,
+		username: username,
+		password: password,
+		isClose:  true,
 	}
 }
 
 func NewSessionWithDefaultUser(host, port string) *Session {
-	return &Session{
-		host:      host,
-		port:      port,
-		username:  DefaultUsername,
-		password:  DefaultPassword,
-		isClose:   true,
-		client:    nil,
-		sessionId: 0,
-		transport: nil,
-	}
+	return NewSession(host, port, DefaultUsername, DefaultPassword)
 }
 
 func (s *Session) Open() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if !s.isClose {
 		return nil
 	}
-
-	var err error
-	s.transport, err = thrift.NewTSocket(net.JoinHostPort(s.host, s.port))
-	if err != nil {
-		return err
-	}
-
-	if !s.transport.IsOpen() {
-		err = s.transport.Open()
-		if err != nil {
-			return err
-		}
-	}
-
-	protocolFactory := thrift.NewTBinaryProtocolFactoryDefault()
-	iprot := protocolFactory.GetProtocol(s.transport)
-	oprot := protocolFactory.GetProtocol(s.transport)
-	s.client = rpc.NewIServiceClient(thrift.NewTStandardClient(iprot, oprot))
-
-	req := rpc.OpenSessionReq{
-		Username: &s.username,
-		Password: &s.password,
-	}
-
-	resp, err := s.client.OpenSession(context.Background(), &req)
-	if err != nil {
-		return err
-	} else if resp == nil {
-		return errors.New("open session resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
-	if err != nil {
-		return err
-	}
-
-	s.sessionId = resp.GetSessionId()
-	s.isClose = false
-
-	return nil
+	return s.connect()
 }
 
 func (s *Session) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if s.isClose {
 		return nil
 	}
 
-	req := rpc.CloseSessionReq{
-		SessionId: s.sessionId,
+	defer s.disconnect()
+	if s.broken {
+		return nil
 	}
+	return s.logout()
+}
 
-	defer func() {
-		s.isClose = true
-		if s.transport.IsOpen() {
-			_ = s.transport.Close()
+// IsClosed tells whether the session has to be opened before it can be used.
+func (s *Session) IsClosed() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.isClose
+}
+
+// GetSessionId returns the id IGinX gave to the session when it was opened.
+func (s *Session) GetSessionId() int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.sessionId
+}
+
+// GetHost returns the host the session is connected to, which changes if IGinX redirects it.
+func (s *Session) GetHost() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.host
+}
+
+// GetPort returns the port the session is connected to, which changes if IGinX redirects it.
+func (s *Session) GetPort() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.port
+}
+
+func (s *Session) GetUsername() string {
+	return s.username
+}
+
+func (s *Session) GetPassword() string {
+	return s.password
+}
+
+// connect opens a connection and logs in, at the address IGinX redirects to if it does.
+func (s *Session) connect() error {
+	for redirects := 0; ; redirects++ {
+		status, err := s.login()
+		if err != nil {
+			s.disconnect()
+			return err
 		}
-	}()
+		if status.GetCode() != RedirectCode {
+			if err = verifyStatus(status); err != nil {
+				s.disconnect()
+				return err
+			}
+			s.isClose = false
+			s.broken = false
+			return nil
+		}
 
-	status, err := s.client.CloseSession(context.Background(), &req)
+		s.disconnect()
+		if redirects == maxRedirects {
+			return errors.New("too many redirects")
+		}
+		if err = s.setAddress(status.GetMessage()); err != nil {
+			return err
+		}
+	}
+}
+
+func (s *Session) login() (*rpc.Status, error) {
+	transport, err := thrift.NewTSocket(net.JoinHostPort(s.host, s.port))
+	if err != nil {
+		return nil, err
+	}
+	if err = transport.Open(); err != nil {
+		return nil, err
+	}
+	s.transport = transport
+
+	protocolFactory := thrift.NewTBinaryProtocolFactoryDefault()
+	iprot := protocolFactory.GetProtocol(transport)
+	oprot := protocolFactory.GetProtocol(transport)
+	s.client = rpc.NewIServiceClient(thrift.NewTStandardClient(iprot, oprot))
+
+	resp, err := s.client.OpenSession(context.Background(), &rpc.OpenSessionReq{
+		Username: &s.username,
+		Password: &s.password,
+	})
+	if err != nil {
+		return nil, err
+	}
+	s.sessionId = resp.GetSessionId()
+	return resp.GetStatus(), nil
+}
+
+func (s *Session) logout() error {
+	status, err := s.client.CloseSession(context.Background(), &rpc.CloseSessionReq{SessionId: s.sessionId})
 	if err != nil {
 		return err
 	}
+	return verifyStatus(status)
+}
 
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
+func (s *Session) disconnect() {
+	s.isClose = true
+	if s.transport != nil {
+		_ = s.transport.Close()
+		s.transport = nil
 	}
+}
 
+func (s *Session) setAddress(address string) error {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil {
+		return fmt.Errorf("unexpected redirect address %q: %w", address, err)
+	}
+	s.host, s.port = host, port
 	return nil
 }
 
+// execute runs a request, again on the IGinX it is redirected to if it is. The request has to use
+// the session id it is given, as a redirect changes it.
+func (s *Session) execute(request func(ctx context.Context, sessionId int64) (*rpc.Status, error)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.isClose {
+		return ErrSessionClosed
+	}
+	for redirects := 0; ; redirects++ {
+		status, err := request(context.Background(), s.sessionId)
+		if err != nil {
+			// an application exception is an answer of the server, anything else may have left
+			// a part of a message behind in the connection
+			var answer thrift.TApplicationException
+			s.broken = !errors.As(err, &answer)
+			return err
+		}
+		if status.GetCode() != RedirectCode {
+			return verifyStatus(status)
+		}
+
+		if redirects == maxRedirects {
+			return errors.New("too many redirects")
+		}
+		_ = s.logout()
+		s.disconnect()
+		if err = s.setAddress(status.GetMessage()); err != nil {
+			return err
+		}
+		if err = s.connect(); err != nil {
+			return err
+		}
+	}
+}
+
+// isUsable tells whether another request may succeed on the session.
+func (s *Session) isUsable() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.isClose && !s.broken
+}
+
+// isBroken tells whether the connection of the session failed, rather than being closed.
+func (s *Session) isBroken() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.broken
+}
+
+// abandon closes the connection without telling IGinX, which may not be there anymore.
+func (s *Session) abandon() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.disconnect()
+}
+
+// statusOf adapts the result of a request to what execute expects.
+func statusOf(resp interface{ GetStatus() *rpc.Status }, err error) (*rpc.Status, error) {
+	if err != nil {
+		return nil, err
+	}
+	return resp.GetStatus(), nil
+}
+
+// AddStorageEngine adds a storage engine, whose type is one of the names of rpc.StorageEngineType.
 func (s *Session) AddStorageEngine(ip, port, engineType string, extra map[string]string) error {
 	portInt32, err := strconv.ParseInt(port, 10, 32)
 	if err != nil {
 		return err
 	}
+	storageEngineType, err := rpc.StorageEngineTypeFromString(engineType)
+	if err != nil {
+		return fmt.Errorf("unknown storage engine type %q", engineType)
+	}
 
-	engine := rpc.StorageEngine{
+	return s.BatchAddStorageEngine([]*rpc.StorageEngine{{
 		IP:          ip,
 		Port:        int32(portInt32),
-		Type:        engineType,
+		Type:        storageEngineType,
 		ExtraParams: extra,
-	}
-	engines := []*rpc.StorageEngine{&engine}
-
-	return s.BatchAddStorageEngine(engines)
+	}})
 }
 
 func (s *Session) BatchAddStorageEngine(engines []*rpc.StorageEngine) error {
-	req := rpc.AddStorageEnginesReq{
-		SessionId:      s.sessionId,
-		StorageEngines: engines,
-	}
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.AddStorageEngines(ctx, &rpc.AddStorageEnginesReq{
+			SessionId:      sessionId,
+			StorageEngines: engines,
+		})
+	})
+}
 
-	status, err := s.client.AddStorageEngines(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+// RemoveStorageEngine removes storage engines from the IGinX the session is connected to, or from
+// all of the cluster.
+func (s *Session) RemoveStorageEngine(engines []*rpc.RemovedStorageEngineInfo, forAllIginx bool) error {
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.RemoveStorageEngine(ctx, &rpc.RemoveStorageEngineReq{
+			SessionId:                    sessionId,
+			RemovedStorageEngineInfoList: engines,
+			ForAllIginx:                  forAllIginx,
+		})
+	})
 }
 
 func (s *Session) GetReplicaNum() (int32, error) {
-	req := rpc.GetReplicaNumReq{
-		SessionId: s.sessionId,
-	}
-
-	resp, err := s.client.GetReplicaNum(context.Background(), &req)
-	if err != nil {
-		return 0, err
-	} else if resp == nil {
-		return 0, errors.New("get replica num resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+	var resp *rpc.GetReplicaNumResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.GetReplicaNum(ctx, &rpc.GetReplicaNumReq{SessionId: sessionId})
+		return statusOf(resp, err)
+	})
 	if err != nil {
 		return 0, err
 	}
-
 	return resp.GetReplicaNum(), nil
 }
 
 func (s *Session) GetClusterInfo() (*ClusterInfo, error) {
-	req := rpc.GetClusterInfoReq{
-		SessionId: s.sessionId,
-	}
-
-	resp, err := s.client.GetClusterInfo(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("get cluster info resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+	var resp *rpc.GetClusterInfoResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.GetClusterInfo(ctx, &rpc.GetClusterInfoReq{SessionId: sessionId})
+		return statusOf(resp, err)
+	})
 	if err != nil {
 		return nil, err
 	}
-
-	ret := NewClusterInfoWithResp(resp)
-	return ret, nil
+	return NewClusterInfoWithResp(resp), nil
 }
 
 func (s *Session) AddUser(username, password string, auths []rpc.AuthType) error {
-	req := rpc.AddUserReq{
-		SessionId: s.sessionId,
-		Username:  username,
-		Password:  password,
-		Auths:     auths,
-	}
-
-	status, err := s.client.AddUser(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.AddUser(ctx, &rpc.AddUserReq{
+			SessionId: sessionId,
+			Username:  username,
+			Password:  password,
+			Auths:     auths,
+		})
+	})
 }
 
 func (s *Session) DeleteUser(username string) error {
-	req := rpc.DeleteUserReq{
-		SessionId: s.sessionId,
-		Username:  username,
-	}
-
-	status, err := s.client.DeleteUser(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.DeleteUser(ctx, &rpc.DeleteUserReq{SessionId: sessionId, Username: username})
+	})
 }
 
+// UpdateUser changes the password and the permissions of a user. An empty password or nil auths
+// leave the current ones as they are.
 func (s *Session) UpdateUser(username, password string, auths []rpc.AuthType) error {
-	req := rpc.UpdateUserReq{
-		SessionId: s.sessionId,
-		Username:  username,
-		Password:  &password,
-		Auths:     auths,
-	}
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.UpdateUser(ctx, &rpc.UpdateUserReq{
+			SessionId: sessionId,
+			Username:  username,
+			Password:  optionalString(password),
+			Auths:     auths,
+		})
+	})
+}
 
-	status, err := s.client.UpdateUser(context.Background(), &req)
+// GetUsers returns the users with the given names, or all users if no name is given.
+func (s *Session) GetUsers(usernames ...string) ([]User, error) {
+	var resp *rpc.GetUserResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.GetUser(ctx, &rpc.GetUserReq{SessionId: sessionId, Usernames: usernames})
+		return statusOf(resp, err)
+	})
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return newUsers(resp.GetUsernames(), resp.GetUserTypes(), resp.GetAuths()), nil
 }
 
 func (s *Session) ListTimeSeries() ([]TimeSeries, error) {
-	req := rpc.ShowColumnsReq{
-		SessionId: s.sessionId,
-	}
-
-	resp, err := s.client.ShowColumns(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("show columns resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+	var resp *rpc.ShowColumnsResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.ShowColumns(ctx, &rpc.ShowColumnsReq{SessionId: sessionId})
+		return statusOf(resp, err)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -296,603 +384,174 @@ func (s *Session) ListTimeSeries() ([]TimeSeries, error) {
 	return ret, nil
 }
 
-func (s *Session) DeleteTimeSeries(path string) error {
-	paths := []string{path}
-	return s.BatchDeleteTimeSeries(paths)
+func (s *Session) DeleteTimeSeries(path string, options ...DeleteOption) error {
+	return s.BatchDeleteTimeSeries([]string{path}, options...)
 }
 
-func (s *Session) BatchDeleteTimeSeries(paths []string) error {
-	req := rpc.DeleteColumnsReq{
-		SessionId: s.sessionId,
-		Paths:     paths,
-	}
-
-	status, err := s.client.DeleteColumns(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (s *Session) InsertRowRecords(paths []string, timestamps []int64, valueList [][]interface{}, dataTypeList []rpc.DataType, tagsList []map[string]string) error {
-	if paths == nil || timestamps == nil || valueList == nil || dataTypeList == nil ||
-		len(paths) == 0 || len(timestamps) == 0 || len(valueList) == 0 || len(dataTypeList) == 0 {
-		return errors.New("invalid insert request")
-	}
-	if len(paths) != len(dataTypeList) {
-		return errors.New("the sizes of paths and dataTypeList should be equal")
-	}
-	if tagsList != nil && len(paths) != len(tagsList) {
-		return errors.New("the sizes of paths and tagsList should be equal")
-	}
-	if len(timestamps) != len(valueList) {
-		return errors.New("the sizes of timestamps and valuesList should be equal")
-	}
-
-	// 保证时间戳递增
-	timeIndex := make(map[int64]int, len(timestamps))
-	for i := range timestamps {
-		timeIndex[timestamps[i]] = i
-	}
-	sort.Slice(timestamps, func(i, j int) bool {
-		return timestamps[i] < timestamps[j]
+func (s *Session) BatchDeleteTimeSeries(paths []string, options ...DeleteOption) error {
+	opts := newDeleteOptions(nil, options)
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.DeleteColumns(ctx, &rpc.DeleteColumnsReq{
+			SessionId:  sessionId,
+			Paths:      paths,
+			TagsList:   opts.tagsList,
+			FilterType: opts.filterType,
+		})
 	})
-	var sortedValueList [][]interface{}
-	for _, index := range timestamps {
-		sortedValueList = append(sortedValueList, valueList[timeIndex[index]])
-	}
-	// 保证序列递增
-	pathIndex := make(map[string]int, len(paths))
-	for i := range paths {
-		pathIndex[paths[i]] = i
-	}
-	sort.Strings(paths)
-	// 重排数据类型
-	var sortedDataTypeList []rpc.DataType
-	for _, path := range paths {
-		sortedDataTypeList = append(sortedDataTypeList, dataTypeList[pathIndex[path]])
-	}
-	// 重排tagKV
-	var sortedTagsList []map[string]string
-	if tagsList != nil {
-		for _, path := range paths {
-			sortedTagsList = append(sortedTagsList, tagsList[pathIndex[path]])
-		}
-	}
-	// 重排数据
-	for i := range sortedValueList {
-		var tmpValues []interface{}
-		for _, path := range paths {
-			tmpValues = append(tmpValues, sortedValueList[i][pathIndex[path]])
-		}
-		sortedValueList[i] = tmpValues
-	}
-	// 压缩数据
-	var valueBufferList, bitmapBufferList [][]byte
-	for i := range sortedValueList {
-		rowValues := sortedValueList[i]
-		rowValuesBuffer, err := RowValuesToBytes(rowValues, sortedDataTypeList)
-		if err != nil {
-			return err
-		}
-		valueBufferList = append(valueBufferList, rowValuesBuffer)
-		bitmap := NewBitmap(len(rowValues))
-		for j := range rowValues {
-			if rowValues[j] != nil {
-				err = bitmap.Mark(j)
-				if err != nil {
-					return err
-				}
-			}
-		}
-		bitmapBufferList = append(bitmapBufferList, bitmap.GetBitmap())
-	}
-	timeBytes, err := TimestampsToBytes(timestamps)
-	if err != nil {
-		return err
-	}
-
-	req := rpc.InsertRowRecordsReq{
-		SessionId:    s.sessionId,
-		Paths:        paths,
-		Timestamps:   timeBytes,
-		ValuesList:   valueBufferList,
-		BitmapList:   bitmapBufferList,
-		DataTypeList: sortedDataTypeList,
-		TagsList:     sortedTagsList,
-	}
-
-	status, err := s.client.InsertRowRecords(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
 }
 
-func (s *Session) InsertNonAlignedRowRecords(paths []string, timestamps []int64, valueList [][]interface{}, dataTypeList []rpc.DataType, tagsList []map[string]string) error {
-	if paths == nil || timestamps == nil || valueList == nil || dataTypeList == nil ||
-		len(paths) == 0 || len(timestamps) == 0 || len(valueList) == 0 || len(dataTypeList) == 0 {
-		return errors.New("invalid insert request")
-	}
-	if len(paths) != len(dataTypeList) {
-		return errors.New("the sizes of paths and dataTypeList should be equal")
-	}
-	if tagsList != nil && len(paths) != len(tagsList) {
-		return errors.New("the sizes of paths and tagsList should be equal")
-	}
-	if len(timestamps) != len(valueList) {
-		return errors.New("the sizes of timestamps and valuesList should be equal")
-	}
+func (s *Session) DeleteData(path string, startTime, endTime int64, tagsList map[string][]string, options ...DeleteOption) error {
+	return s.BatchDeleteData([]string{path}, startTime, endTime, tagsList, options...)
+}
 
-	// 保证时间戳递增
-	timeIndex := make(map[int64]int, len(timestamps))
-	for i := range timestamps {
-		timeIndex[timestamps[i]] = i
-	}
-	sort.Slice(timestamps, func(i, j int) bool {
-		return timestamps[i] < timestamps[j]
+func (s *Session) BatchDeleteData(paths []string, startTime, endTime int64, tagsList map[string][]string, options ...DeleteOption) error {
+	opts := newDeleteOptions(tagsList, options)
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.DeleteDataInColumns(ctx, &rpc.DeleteDataInColumnsReq{
+			SessionId:  sessionId,
+			Paths:      paths,
+			StartKey:   startTime,
+			EndKey:     endTime,
+			TagsList:   opts.tagsList,
+			FilterType: opts.filterType,
+		})
 	})
-	var sortedValueList [][]interface{}
-	for _, index := range timestamps {
-		sortedValueList = append(sortedValueList, valueList[timeIndex[index]])
-	}
-	// 保证序列递增
-	pathIndex := make(map[string]int, len(paths))
-	for i := range paths {
-		pathIndex[paths[i]] = i
-	}
-	sort.Strings(paths)
-	// 重排数据类型
-	var sortedDataTypeList []rpc.DataType
-	for _, path := range paths {
-		sortedDataTypeList = append(sortedDataTypeList, dataTypeList[pathIndex[path]])
-	}
-	// 重排tagKV
-	var sortedTagsList []map[string]string
-	if tagsList != nil {
-		for _, path := range paths {
-			sortedTagsList = append(sortedTagsList, tagsList[pathIndex[path]])
-		}
-	}
-	// 重排数据
-	for i := range sortedValueList {
-		var tmpValues []interface{}
-		for _, path := range paths {
-			tmpValues = append(tmpValues, sortedValueList[i][pathIndex[path]])
-		}
-		sortedValueList[i] = tmpValues
-	}
-	// 压缩数据
-	var valueBufferList, bitmapBufferList [][]byte
-	for i := range sortedValueList {
-		rowValues := sortedValueList[i]
-		rowValuesBuffer, err := RowValuesToBytes(rowValues, sortedDataTypeList)
-		if err != nil {
-			return err
-		}
-		valueBufferList = append(valueBufferList, rowValuesBuffer)
-		bitmap := NewBitmap(len(rowValues))
-		for j := range rowValues {
-			if rowValues[j] != nil {
-				err = bitmap.Mark(j)
-				if err != nil {
-					return err
-				}
-			}
-		}
-		bitmapBufferList = append(bitmapBufferList, bitmap.GetBitmap())
-	}
-	timeBytes, err := TimestampsToBytes(timestamps)
-	if err != nil {
-		return err
-	}
-
-	req := rpc.InsertNonAlignedRowRecordsReq{
-		SessionId:    s.sessionId,
-		Paths:        paths,
-		Timestamps:   timeBytes,
-		ValuesList:   valueBufferList,
-		BitmapList:   bitmapBufferList,
-		DataTypeList: sortedDataTypeList,
-		TagsList:     sortedTagsList,
-	}
-
-	status, err := s.client.InsertNonAlignedRowRecords(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
 }
 
-func (s *Session) InsertColumnRecords(paths []string, timestamps []int64, valueList [][]interface{}, dataTypeList []rpc.DataType, tagsList []map[string]string) error {
-	if paths == nil || timestamps == nil || valueList == nil || dataTypeList == nil ||
-		len(paths) == 0 || len(timestamps) == 0 || len(valueList) == 0 || len(dataTypeList) == 0 {
-		return errors.New("invalid insert request")
-	}
-	if len(paths) != len(dataTypeList) {
-		return errors.New("the sizes of paths and dataTypeList should be equal")
-	}
-	if tagsList != nil && len(paths) != len(tagsList) {
-		return errors.New("the sizes of paths and tagsList should be equal")
-	}
-	if len(paths) != len(valueList) {
-		return errors.New("the sizes of paths and valuesList should be equal")
-	}
-
-	// 保证时间戳递增
-	timeIndex := make(map[int64]int, len(timestamps))
-	for i := range timestamps {
-		timeIndex[timestamps[i]] = i
-	}
-	sort.Slice(timestamps, func(i, j int) bool {
-		return timestamps[i] < timestamps[j]
+func (s *Session) Query(paths []string, startTime, endTime int64, tagList map[string][]string, options ...QueryOption) (*QueryDataSet, error) {
+	opts := newQueryOptions(tagList, options)
+	var resp *rpc.QueryDataResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.QueryData(ctx, &rpc.QueryDataReq{
+			SessionId:     sessionId,
+			Paths:         mergeAndSortPaths(paths),
+			StartKey:      startTime,
+			EndKey:        endTime,
+			TagsList:      opts.tagsList,
+			TimePrecision: opts.precision,
+			FilterType:    opts.filterType,
+		})
+		return statusOf(resp, err)
 	})
-	for i := range valueList {
-		var values []interface{}
-		for _, timestamp := range timestamps {
-			values = append(values, valueList[i][timeIndex[timestamp]])
-		}
-		valueList[i] = values
-	}
-	// 保证序列递增
-	pathIndex := make(map[string]int, len(paths))
-	for i := range paths {
-		pathIndex[paths[i]] = i
-	}
-	sort.Strings(paths)
-	// 重排数据和数据类型
-	var sortedValueList [][]interface{}
-	var sortedDataTypeList []rpc.DataType
-	for _, path := range paths {
-		sortedValueList = append(sortedValueList, valueList[pathIndex[path]])
-		sortedDataTypeList = append(sortedDataTypeList, dataTypeList[pathIndex[path]])
-	}
-	// 重排tagKV
-	var sortedTagsList []map[string]string
-	if tagsList != nil {
-		for i := range pathIndex {
-			sortedTagsList = append(sortedTagsList, tagsList[pathIndex[i]])
-		}
-	}
-	// 压缩数据
-	var valueBufferList, bitmapBufferList [][]byte
-	for i := range sortedValueList {
-		rowValues := sortedValueList[i]
-		rowValuesBuffer, err := ColumnValuesToBytes(rowValues, sortedDataTypeList[i])
-		if err != nil {
-			return err
-		}
-		valueBufferList = append(valueBufferList, rowValuesBuffer)
-		bitmap := NewBitmap(len(rowValues))
-		for j := range rowValues {
-			if rowValues[j] != nil {
-				err = bitmap.Mark(j)
-				if err != nil {
-					return err
-				}
-			}
-		}
-		bitmapBufferList = append(bitmapBufferList, bitmap.GetBitmap())
-	}
-	timeBytes, err := TimestampsToBytes(timestamps)
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	req := rpc.InsertColumnRecordsReq{
-		SessionId:    s.sessionId,
-		Paths:        paths,
-		Timestamps:   timeBytes,
-		ValuesList:   valueBufferList,
-		BitmapList:   bitmapBufferList,
-		DataTypeList: sortedDataTypeList,
-		TagsList:     sortedTagsList,
-	}
-
-	status, err := s.client.InsertColumnRecords(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return newQueryDataSet(resp.GetPaths(), resp.GetTagsList(), resp.GetDataTypeList(), resp.GetQueryDataSet()), nil
 }
 
-func (s *Session) InsertNonAlignedColumnRecords(paths []string, timestamps []int64, valueList [][]interface{}, dataTypeList []rpc.DataType, tagsList []map[string]string) error {
-	if paths == nil || timestamps == nil || valueList == nil || dataTypeList == nil ||
-		len(paths) == 0 || len(timestamps) == 0 || len(valueList) == 0 || len(dataTypeList) == 0 {
-		return errors.New("invalid insert request")
-	}
-	if len(paths) != len(dataTypeList) {
-		return errors.New("the sizes of paths and dataTypeList should be equal")
-	}
-	if tagsList != nil && len(paths) != len(tagsList) {
-		return errors.New("the sizes of paths and tagsList should be equal")
-	}
-	if len(paths) != len(valueList) {
-		return errors.New("the sizes of paths and valuesList should be equal")
-	}
-
-	// 保证时间戳递增
-	timeIndex := make(map[int64]int, len(timestamps))
-	for i := range timestamps {
-		timeIndex[timestamps[i]] = i
-	}
-	sort.Slice(timestamps, func(i, j int) bool {
-		return timestamps[i] < timestamps[j]
+func (s *Session) DownSampleQuery(paths []string, startTime, endTime int64, aggregateType rpc.AggregateType, precision int64, tagList map[string][]string, options ...QueryOption) (*QueryDataSet, error) {
+	opts := newQueryOptions(tagList, options)
+	var resp *rpc.DownsampleQueryResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.DownsampleQuery(ctx, &rpc.DownsampleQueryReq{
+			SessionId:     sessionId,
+			Paths:         mergeAndSortPaths(paths),
+			StartKey:      startTime,
+			EndKey:        endTime,
+			AggregateType: aggregateType,
+			Precision:     precision,
+			TagsList:      opts.tagsList,
+			TimePrecision: opts.precision,
+			FilterType:    opts.filterType,
+		})
+		return statusOf(resp, err)
 	})
-	for i := range valueList {
-		var values []interface{}
-		for _, timestamp := range timestamps {
-			values = append(values, valueList[i][timeIndex[timestamp]])
-		}
-		valueList[i] = values
-	}
-	// 保证序列递增
-	pathIndex := make(map[string]int, len(paths))
-	for i := range paths {
-		pathIndex[paths[i]] = i
-	}
-	sort.Strings(paths)
-	// 重排数据和数据类型
-	var sortedValueList [][]interface{}
-	var sortedDataTypeList []rpc.DataType
-	for _, path := range paths {
-		sortedValueList = append(sortedValueList, valueList[pathIndex[path]])
-		sortedDataTypeList = append(sortedDataTypeList, dataTypeList[pathIndex[path]])
-	}
-	// 重排tagKV
-	var sortedTagsList []map[string]string
-	if tagsList != nil {
-		for i := range pathIndex {
-			sortedTagsList = append(sortedTagsList, tagsList[pathIndex[i]])
-		}
-	}
-	// 压缩数据
-	var valueBufferList, bitmapBufferList [][]byte
-	for i := range sortedValueList {
-		rowValues := sortedValueList[i]
-		rowValuesBuffer, err := ColumnValuesToBytes(rowValues, sortedDataTypeList[i])
-		if err != nil {
-			return err
-		}
-		valueBufferList = append(valueBufferList, rowValuesBuffer)
-		bitmap := NewBitmap(len(rowValues))
-		for j := range rowValues {
-			if rowValues[j] != nil {
-				err = bitmap.Mark(j)
-				if err != nil {
-					return err
-				}
-			}
-		}
-		bitmapBufferList = append(bitmapBufferList, bitmap.GetBitmap())
-	}
-	timeBytes, err := TimestampsToBytes(timestamps)
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	req := rpc.InsertNonAlignedColumnRecordsReq{
-		SessionId:    s.sessionId,
-		Paths:        paths,
-		Timestamps:   timeBytes,
-		ValuesList:   valueBufferList,
-		BitmapList:   bitmapBufferList,
-		DataTypeList: sortedDataTypeList,
-		TagsList:     sortedTagsList,
-	}
-
-	status, err := s.client.InsertNonAlignedColumnRecords(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return newQueryDataSet(resp.GetPaths(), resp.GetTagsList(), resp.GetDataTypeList(), resp.GetQueryDataSet()), nil
 }
 
-func (s *Session) DeleteData(path string, startTime, endTime int64, tagsList map[string][]string) error {
-	paths := []string{path}
-	return s.BatchDeleteData(paths, startTime, endTime, tagsList)
+func (s *Session) AggregateQuery(paths []string, startTime, endTime int64, aggregateType rpc.AggregateType, tagList map[string][]string, options ...QueryOption) (*AggregateQueryDataSet, error) {
+	opts := newQueryOptions(tagList, options)
+	var resp *rpc.AggregateQueryResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.AggregateQuery(ctx, &rpc.AggregateQueryReq{
+			SessionId:     sessionId,
+			Paths:         mergeAndSortPaths(paths),
+			StartKey:      startTime,
+			EndKey:        endTime,
+			AggregateType: aggregateType,
+			TagsList:      opts.tagsList,
+			TimePrecision: opts.precision,
+			FilterType:    opts.filterType,
+		})
+		return statusOf(resp, err)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	types := resp.GetDataTypeList()
+	if len(resp.GetValuesList()) == 0 {
+		types = nil // nothing matched: there are types, but no values
+	}
+	return NewAggregateQueryDataSet(resp.GetPaths(), resp.GetKeys(), resp.GetValuesList(), types, aggregateType), nil
 }
 
-func (s *Session) BatchDeleteData(paths []string, startTime, endTime int64, tagsList map[string][]string) error {
-	req := rpc.DeleteDataInColumnsReq{
-		SessionId: s.sessionId,
-		Paths:     paths,
-		StartTime: startTime,
-		EndTime:   endTime,
-		TagsList:  tagsList,
-	}
-
-	status, err := s.client.DeleteDataInColumns(context.Background(), &req)
+func (s *Session) LastQuery(paths []string, startTime int64, tagList map[string][]string, options ...QueryOption) (*QueryDataSet, error) {
+	opts := newQueryOptions(tagList, options)
+	var resp *rpc.LastQueryResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.LastQuery(ctx, &rpc.LastQueryReq{
+			SessionId:     sessionId,
+			Paths:         mergeAndSortPaths(paths),
+			StartKey:      startTime,
+			TagsList:      opts.tagsList,
+			TimePrecision: opts.precision,
+			FilterType:    opts.filterType,
+		})
+		return statusOf(resp, err)
+	})
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return newQueryDataSet(resp.GetPaths(), resp.GetTagsList(), resp.GetDataTypeList(), resp.GetQueryDataSet()), nil
 }
 
-func (s *Session) Query(paths []string, startTime, endTime int64, tagList map[string][]string) (*QueryDataSet, error) {
-	req := rpc.QueryDataReq{
-		SessionId: s.sessionId,
-		Paths:     s.mergeAndSortPaths(paths),
-		StartTime: startTime,
-		EndTime:   endTime,
-		TagsList:  tagList,
-	}
-
-	resp, err := s.client.QueryData(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("query data resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
-	if err != nil {
-		return nil, err
-	}
-
-	rawDataSet := resp.GetQueryDataSet()
-	ret := NewQueryDataSet(
-		resp.GetPaths(),
-		resp.GetDataTypeList(),
-		rawDataSet.GetTimestamps(),
-		rawDataSet.GetValuesList(),
-		rawDataSet.GetBitmapList(),
-	)
-	return ret, nil
-}
-
-func (s *Session) DownSampleQuery(paths []string, startTime, endTime int64, aggregateType rpc.AggregateType, precision int64, tagList map[string][]string) (*QueryDataSet, error) {
-	req := rpc.DownsampleQueryReq{
-		SessionId:     s.sessionId,
-		Paths:         s.mergeAndSortPaths(paths),
-		StartTime:     startTime,
-		EndTime:       endTime,
-		AggregateType: aggregateType,
-		Precision:     precision,
-		TagsList:      tagList,
-	}
-
-	resp, err := s.client.DownsampleQuery(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("downsample query data resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+// CurveMatch finds the part of the given columns whose shape is the most similar to curveQuery, a
+// curve that has one point every curveUnit.
+func (s *Session) CurveMatch(paths []string, startTime, endTime int64, curveQuery []float64, curveUnit int64) (*CurveMatchResult, error) {
+	var resp *rpc.CurveMatchResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.CurveMatch(ctx, &rpc.CurveMatchReq{
+			SessionId:  sessionId,
+			Paths:      paths,
+			StartKey:   startTime,
+			EndKey:     endTime,
+			CurveQuery: curveQuery,
+			CurveUnit:  curveUnit,
+		})
+		return statusOf(resp, err)
+	})
 	if err != nil {
 		return nil, err
 	}
-
-	rawDataSet := resp.GetQueryDataSet()
-	ret := NewQueryDataSet(
-		resp.GetPaths(),
-		resp.GetDataTypeList(),
-		rawDataSet.GetTimestamps(),
-		rawDataSet.GetValuesList(),
-		rawDataSet.GetBitmapList(),
-	)
-	return ret, nil
-}
-
-func (s *Session) AggregateQuery(paths []string, startTime, endTime int64, aggregateType rpc.AggregateType, tagList map[string][]string) (*AggregateQueryDataSet, error) {
-	req := rpc.AggregateQueryReq{
-		SessionId:     s.sessionId,
-		Paths:         s.mergeAndSortPaths(paths),
-		StartTime:     startTime,
-		EndTime:       endTime,
-		AggregateType: aggregateType,
-		TagsList:      tagList,
-	}
-
-	resp, err := s.client.AggregateQuery(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("query data resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
-	if err != nil {
-		return nil, err
-	}
-
-	ret := NewAggregateQueryDataSet(
-		resp.GetPaths(),
-		resp.GetTimestamps(),
-		resp.GetValuesList(),
-		resp.GetDataTypeList(),
-		aggregateType,
-	)
-	return ret, nil
-}
-
-func (s *Session) LastQuery(paths []string, startTime int64, tagList map[string][]string) (*QueryDataSet, error) {
-	req := rpc.LastQueryReq{
-		SessionId: s.sessionId,
-		Paths:     s.mergeAndSortPaths(paths),
-		StartTime: startTime,
-		TagsList:  tagList,
-	}
-
-	resp, err := s.client.LastQuery(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("query data resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
-	if err != nil {
-		return nil, err
-	}
-
-	rawDataSet := resp.GetQueryDataSet()
-	ret := NewQueryDataSet(
-		resp.GetPaths(),
-		resp.GetDataTypeList(),
-		rawDataSet.GetTimestamps(),
-		rawDataSet.GetValuesList(),
-		rawDataSet.GetBitmapList(),
-	)
-	return ret, nil
+	return &CurveMatchResult{
+		MatchedTimestamp: resp.GetMatchedKey(),
+		MatchedPath:      resp.GetMatchedPath(),
+	}, nil
 }
 
 func (s *Session) ExecuteSQL(sql string) (*SQLDataSet, error) {
-	req := rpc.ExecuteSqlReq{
-		SessionId: s.sessionId,
-		Statement: sql,
-	}
-
-	resp, err := s.client.ExecuteSql(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("execute SQL resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+	resp, err := s.executeSQL(sql, nil)
 	if err != nil {
 		return nil, err
 	}
+	return NewSQLDataSet(resp), nil
+}
 
-	return NewSQLDataSet(resp), err
+func (s *Session) executeSQL(sql string, isRemote *bool) (*rpc.ExecuteSqlResp, error) {
+	var resp *rpc.ExecuteSqlResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.ExecuteSql(ctx, &rpc.ExecuteSqlReq{
+			SessionId:     sessionId,
+			Statement:     sql,
+			RemoteSession: isRemote,
+		})
+		return statusOf(resp, err)
+	})
+	return resp, err
 }
 
 func (s *Session) ExecuteQuery(statement string) (*StreamDataSet, error) {
@@ -900,86 +559,62 @@ func (s *Session) ExecuteQuery(statement string) (*StreamDataSet, error) {
 }
 
 func (s *Session) ExecuteQueryWithFetchSize(statement string, fetchSize int32) (*StreamDataSet, error) {
-	req := rpc.ExecuteStatementReq{
-		SessionId: s.sessionId,
-		Statement: statement,
-		FetchSize: &fetchSize,
-	}
-
-	resp, err := s.client.ExecuteStatement(context.Background(), &req)
-	if err != nil {
-		return nil, err
-	} else if resp == nil {
-		return nil, errors.New("execute statement resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+	var resp *rpc.ExecuteStatementResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.ExecuteStatement(ctx, &rpc.ExecuteStatementReq{
+			SessionId: sessionId,
+			Statement: statement,
+			FetchSize: &fetchSize,
+		})
+		return statusOf(resp, err)
+	})
 	if err != nil {
 		return nil, err
 	}
 
+	// a statement that returns no rows, such as an INSERT, has no data set
+	rows := resp.GetQueryDataSet()
+	if rows == nil {
+		rows = &rpc.QueryDataSetV2{}
+	}
 	ret := NewStreamDataSet(
 		s,
 		fetchSize,
 		resp.GetQueryId(),
 		resp.GetColumns(),
 		resp.GetDataTypeList(),
-		resp.GetQueryDataSet().GetValuesList(),
-		resp.GetQueryDataSet().GetBitmapList(),
+		rows.GetValuesList(),
+		rows.GetBitmapList(),
 	)
-
+	ret.warningMsg = resp.GetWarningMsg()
+	ret.exportStreamDir = resp.GetExportStreamDir()
+	ret.exportCSV = resp.GetExportCSV()
 	return ret, nil
 }
 
 func (s *Session) fetchResult(queryId int64, fetchSize int32) (*rpc.QueryDataSetV2, bool, error) {
-	req := rpc.FetchResultsReq{
-		SessionId: s.sessionId,
-		QueryId:   queryId,
-		FetchSize: &fetchSize,
-	}
-
-	resp, err := s.client.FetchResults(context.Background(), &req)
-	if err != nil {
-		return nil, false, err
-	} else if resp == nil {
-		return nil, false, errors.New("execute statement resp is nil")
-	}
-
-	err = s.verifyStatus(resp.GetStatus())
+	var resp *rpc.FetchResultsResp
+	err := s.execute(func(ctx context.Context, sessionId int64) (_ *rpc.Status, err error) {
+		resp, err = s.client.FetchResults(ctx, &rpc.FetchResultsReq{
+			SessionId: sessionId,
+			QueryId:   queryId,
+			FetchSize: &fetchSize,
+		})
+		return statusOf(resp, err)
+	})
 	if err != nil {
 		return nil, false, err
 	}
-
 	return resp.GetQueryDataSet(), resp.GetHasMoreResults(), nil
 }
 
 func (s *Session) closeQuery(queryId int64) error {
-	req := rpc.CloseStatementReq{
-		SessionId: s.sessionId,
-		QueryId:   queryId,
-	}
-
-	status, err := s.client.CloseStatement(context.Background(), &req)
-	if err != nil {
-		return err
-	}
-
-	err = s.verifyStatus(status)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return s.execute(func(ctx context.Context, sessionId int64) (*rpc.Status, error) {
+		return s.client.CloseStatement(ctx, &rpc.CloseStatementReq{SessionId: sessionId, QueryId: queryId})
+	})
 }
 
-func (s *Session) verifyStatus(status *rpc.Status) error {
-	if status.GetCode() != SuccessCode {
-		return errors.New("error occurs: " + status.GetMessage())
-	}
-	return nil
-}
-
-func (s *Session) mergeAndSortPaths(paths []string) []string {
+func mergeAndSortPaths(paths []string) []string {
 	for _, path := range paths {
 		if path == "*" {
 			return []string{"*"}
@@ -992,10 +627,6 @@ func (s *Session) mergeAndSortPaths(paths []string) []string {
 		if index != -1 {
 			prefixes = append(prefixes, path[0:index])
 		}
-	}
-	if len(prefixes) == 0 {
-		sort.Strings(paths)
-		return paths
 	}
 
 	var mergedPaths []string
@@ -1017,4 +648,12 @@ func (s *Session) mergeAndSortPaths(paths []string) []string {
 
 	sort.Strings(mergedPaths)
 	return mergedPaths
+}
+
+// optionalString leaves a field of a request unset if there is no value for it.
+func optionalString(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
 }

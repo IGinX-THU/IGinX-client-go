@@ -84,6 +84,80 @@ func (p * DataType) Value() (driver.Value, error) {
   }
 return int64(*p), nil
 }
+type StorageEngineType int64
+const (
+  StorageEngineType_unknown StorageEngineType = 0
+  StorageEngineType_iotdb12 StorageEngineType = 1
+  StorageEngineType_influxdb StorageEngineType = 2
+  StorageEngineType_filesystem StorageEngineType = 3
+  StorageEngineType_relational StorageEngineType = 4
+  StorageEngineType_mongodb StorageEngineType = 5
+  StorageEngineType_redis StorageEngineType = 6
+  StorageEngineType_vectordb StorageEngineType = 7
+  StorageEngineType_neo4j StorageEngineType = 8
+)
+
+func (p StorageEngineType) String() string {
+  switch p {
+  case StorageEngineType_unknown: return "unknown"
+  case StorageEngineType_iotdb12: return "iotdb12"
+  case StorageEngineType_influxdb: return "influxdb"
+  case StorageEngineType_filesystem: return "filesystem"
+  case StorageEngineType_relational: return "relational"
+  case StorageEngineType_mongodb: return "mongodb"
+  case StorageEngineType_redis: return "redis"
+  case StorageEngineType_vectordb: return "vectordb"
+  case StorageEngineType_neo4j: return "neo4j"
+  }
+  return "<UNSET>"
+}
+
+func StorageEngineTypeFromString(s string) (StorageEngineType, error) {
+  switch s {
+  case "unknown": return StorageEngineType_unknown, nil 
+  case "iotdb12": return StorageEngineType_iotdb12, nil 
+  case "influxdb": return StorageEngineType_influxdb, nil 
+  case "filesystem": return StorageEngineType_filesystem, nil 
+  case "relational": return StorageEngineType_relational, nil 
+  case "mongodb": return StorageEngineType_mongodb, nil 
+  case "redis": return StorageEngineType_redis, nil 
+  case "vectordb": return StorageEngineType_vectordb, nil 
+  case "neo4j": return StorageEngineType_neo4j, nil 
+  }
+  return StorageEngineType(0), fmt.Errorf("not a valid StorageEngineType string")
+}
+
+
+func StorageEngineTypePtr(v StorageEngineType) *StorageEngineType { return &v }
+
+func (p StorageEngineType) MarshalText() ([]byte, error) {
+return []byte(p.String()), nil
+}
+
+func (p *StorageEngineType) UnmarshalText(text []byte) error {
+q, err := StorageEngineTypeFromString(string(text))
+if (err != nil) {
+return err
+}
+*p = q
+return nil
+}
+
+func (p *StorageEngineType) Scan(value interface{}) error {
+v, ok := value.(int64)
+if !ok {
+return errors.New("Scan value is not int64")
+}
+*p = StorageEngineType(v)
+return nil
+}
+
+func (p * StorageEngineType) Value() (driver.Value, error) {
+  if p == nil {
+    return nil, nil
+  }
+return int64(*p), nil
+}
 type AggregateType int64
 const (
   AggregateType_MAX AggregateType = 0
@@ -166,18 +240,34 @@ const (
   SqlType_Query SqlType = 3
   SqlType_GetReplicaNum SqlType = 4
   SqlType_AddStorageEngines SqlType = 5
-  SqlType_CountPoints SqlType = 6
-  SqlType_ClearData SqlType = 7
-  SqlType_DeleteTimeSeries SqlType = 8
-  SqlType_ShowTimeSeries SqlType = 9
-  SqlType_ShowClusterInfo SqlType = 10
-  SqlType_ShowRegisterTask SqlType = 11
-  SqlType_RegisterTask SqlType = 12
-  SqlType_DropTask SqlType = 13
-  SqlType_CommitTransformJob SqlType = 14
-  SqlType_ShowJobStatus SqlType = 15
-  SqlType_CancelJob SqlType = 16
-  SqlType_ShowEligibleJob SqlType = 17
+  SqlType_AlterStorageEngine SqlType = 6
+  SqlType_CountPoints SqlType = 7
+  SqlType_ClearData SqlType = 8
+  SqlType_DeleteColumns SqlType = 9
+  SqlType_ShowColumns SqlType = 10
+  SqlType_ShowClusterInfo SqlType = 11
+  SqlType_ShowRegisterTask SqlType = 12
+  SqlType_RegisterTask SqlType = 13
+  SqlType_DropTask SqlType = 14
+  SqlType_CommitTransformJob SqlType = 15
+  SqlType_ShowJobStatus SqlType = 16
+  SqlType_CancelJob SqlType = 17
+  SqlType_ShowEligibleJob SqlType = 18
+  SqlType_RemoveStorageEngine SqlType = 19
+  SqlType_SetConfig SqlType = 20
+  SqlType_ShowConfig SqlType = 21
+  SqlType_Compact SqlType = 22
+  SqlType_ExportCsv SqlType = 23
+  SqlType_ExportStream SqlType = 24
+  SqlType_LoadCsv SqlType = 25
+  SqlType_ShowSessionID SqlType = 26
+  SqlType_ShowRules SqlType = 27
+  SqlType_SetRules SqlType = 28
+  SqlType_CreateUser SqlType = 29
+  SqlType_GrantUser SqlType = 30
+  SqlType_ChangeUserPassword SqlType = 31
+  SqlType_DropUser SqlType = 32
+  SqlType_ShowUser SqlType = 33
 )
 
 func (p SqlType) String() string {
@@ -188,10 +278,11 @@ func (p SqlType) String() string {
   case SqlType_Query: return "Query"
   case SqlType_GetReplicaNum: return "GetReplicaNum"
   case SqlType_AddStorageEngines: return "AddStorageEngines"
+  case SqlType_AlterStorageEngine: return "AlterStorageEngine"
   case SqlType_CountPoints: return "CountPoints"
   case SqlType_ClearData: return "ClearData"
-  case SqlType_DeleteTimeSeries: return "DeleteTimeSeries"
-  case SqlType_ShowTimeSeries: return "ShowTimeSeries"
+  case SqlType_DeleteColumns: return "DeleteColumns"
+  case SqlType_ShowColumns: return "ShowColumns"
   case SqlType_ShowClusterInfo: return "ShowClusterInfo"
   case SqlType_ShowRegisterTask: return "ShowRegisterTask"
   case SqlType_RegisterTask: return "RegisterTask"
@@ -200,6 +291,21 @@ func (p SqlType) String() string {
   case SqlType_ShowJobStatus: return "ShowJobStatus"
   case SqlType_CancelJob: return "CancelJob"
   case SqlType_ShowEligibleJob: return "ShowEligibleJob"
+  case SqlType_RemoveStorageEngine: return "RemoveStorageEngine"
+  case SqlType_SetConfig: return "SetConfig"
+  case SqlType_ShowConfig: return "ShowConfig"
+  case SqlType_Compact: return "Compact"
+  case SqlType_ExportCsv: return "ExportCsv"
+  case SqlType_ExportStream: return "ExportStream"
+  case SqlType_LoadCsv: return "LoadCsv"
+  case SqlType_ShowSessionID: return "ShowSessionID"
+  case SqlType_ShowRules: return "ShowRules"
+  case SqlType_SetRules: return "SetRules"
+  case SqlType_CreateUser: return "CreateUser"
+  case SqlType_GrantUser: return "GrantUser"
+  case SqlType_ChangeUserPassword: return "ChangeUserPassword"
+  case SqlType_DropUser: return "DropUser"
+  case SqlType_ShowUser: return "ShowUser"
   }
   return "<UNSET>"
 }
@@ -212,10 +318,11 @@ func SqlTypeFromString(s string) (SqlType, error) {
   case "Query": return SqlType_Query, nil 
   case "GetReplicaNum": return SqlType_GetReplicaNum, nil 
   case "AddStorageEngines": return SqlType_AddStorageEngines, nil 
+  case "AlterStorageEngine": return SqlType_AlterStorageEngine, nil 
   case "CountPoints": return SqlType_CountPoints, nil 
   case "ClearData": return SqlType_ClearData, nil 
-  case "DeleteTimeSeries": return SqlType_DeleteTimeSeries, nil 
-  case "ShowTimeSeries": return SqlType_ShowTimeSeries, nil 
+  case "DeleteColumns": return SqlType_DeleteColumns, nil 
+  case "ShowColumns": return SqlType_ShowColumns, nil 
   case "ShowClusterInfo": return SqlType_ShowClusterInfo, nil 
   case "ShowRegisterTask": return SqlType_ShowRegisterTask, nil 
   case "RegisterTask": return SqlType_RegisterTask, nil 
@@ -224,6 +331,21 @@ func SqlTypeFromString(s string) (SqlType, error) {
   case "ShowJobStatus": return SqlType_ShowJobStatus, nil 
   case "CancelJob": return SqlType_CancelJob, nil 
   case "ShowEligibleJob": return SqlType_ShowEligibleJob, nil 
+  case "RemoveStorageEngine": return SqlType_RemoveStorageEngine, nil 
+  case "SetConfig": return SqlType_SetConfig, nil 
+  case "ShowConfig": return SqlType_ShowConfig, nil 
+  case "Compact": return SqlType_Compact, nil 
+  case "ExportCsv": return SqlType_ExportCsv, nil 
+  case "ExportStream": return SqlType_ExportStream, nil 
+  case "LoadCsv": return SqlType_LoadCsv, nil 
+  case "ShowSessionID": return SqlType_ShowSessionID, nil 
+  case "ShowRules": return SqlType_ShowRules, nil 
+  case "SetRules": return SqlType_SetRules, nil 
+  case "CreateUser": return SqlType_CreateUser, nil 
+  case "GrantUser": return SqlType_GrantUser, nil 
+  case "ChangeUserPassword": return SqlType_ChangeUserPassword, nil 
+  case "DropUser": return SqlType_DropUser, nil 
+  case "ShowUser": return SqlType_ShowUser, nil 
   }
   return SqlType(0), fmt.Errorf("not a valid SqlType string")
 }
@@ -373,25 +495,25 @@ return int64(*p), nil
 }
 type ExportType int64
 const (
-  ExportType_Log ExportType = 0
-  ExportType_File ExportType = 1
-  ExportType_IginX ExportType = 2
+  ExportType_LOG ExportType = 0
+  ExportType_FILE ExportType = 1
+  ExportType_IGINX ExportType = 2
 )
 
 func (p ExportType) String() string {
   switch p {
-  case ExportType_Log: return "Log"
-  case ExportType_File: return "File"
-  case ExportType_IginX: return "IginX"
+  case ExportType_LOG: return "LOG"
+  case ExportType_FILE: return "FILE"
+  case ExportType_IGINX: return "IGINX"
   }
   return "<UNSET>"
 }
 
 func ExportTypeFromString(s string) (ExportType, error) {
   switch s {
-  case "Log": return ExportType_Log, nil 
-  case "File": return ExportType_File, nil 
-  case "IginX": return ExportType_IginX, nil 
+  case "LOG": return ExportType_LOG, nil 
+  case "FILE": return ExportType_FILE, nil 
+  case "IGINX": return ExportType_IGINX, nil 
   }
   return ExportType(0), fmt.Errorf("not a valid ExportType string")
 }
@@ -429,22 +551,22 @@ return int64(*p), nil
 }
 type TaskType int64
 const (
-  TaskType_IginX TaskType = 0
-  TaskType_Python TaskType = 1
+  TaskType_SQL TaskType = 0
+  TaskType_PYTHON TaskType = 1
 )
 
 func (p TaskType) String() string {
   switch p {
-  case TaskType_IginX: return "IginX"
-  case TaskType_Python: return "Python"
+  case TaskType_SQL: return "SQL"
+  case TaskType_PYTHON: return "PYTHON"
   }
   return "<UNSET>"
 }
 
 func TaskTypeFromString(s string) (TaskType, error) {
   switch s {
-  case "IginX": return TaskType_IginX, nil 
-  case "Python": return TaskType_Python, nil 
+  case "SQL": return TaskType_SQL, nil 
+  case "PYTHON": return TaskType_PYTHON, nil 
   }
   return TaskType(0), fmt.Errorf("not a valid TaskType string")
 }
@@ -482,22 +604,22 @@ return int64(*p), nil
 }
 type DataFlowType int64
 const (
-  DataFlowType_Batch DataFlowType = 0
-  DataFlowType_Stream DataFlowType = 1
+  DataFlowType_BATCH DataFlowType = 0
+  DataFlowType_STREAM DataFlowType = 1
 )
 
 func (p DataFlowType) String() string {
   switch p {
-  case DataFlowType_Batch: return "Batch"
-  case DataFlowType_Stream: return "Stream"
+  case DataFlowType_BATCH: return "BATCH"
+  case DataFlowType_STREAM: return "STREAM"
   }
   return "<UNSET>"
 }
 
 func DataFlowTypeFromString(s string) (DataFlowType, error) {
   switch s {
-  case "Batch": return DataFlowType_Batch, nil 
-  case "Stream": return DataFlowType_Stream, nil 
+  case "BATCH": return DataFlowType_BATCH, nil 
+  case "STREAM": return DataFlowType_STREAM, nil 
   }
   return DataFlowType(0), fmt.Errorf("not a valid DataFlowType string")
 }
@@ -538,11 +660,14 @@ const (
   JobState_JOB_UNKNOWN JobState = 0
   JobState_JOB_FINISHED JobState = 1
   JobState_JOB_CREATED JobState = 2
-  JobState_JOB_RUNNING JobState = 3
-  JobState_JOB_FAILING JobState = 4
-  JobState_JOB_FAILED JobState = 5
-  JobState_JOB_CLOSING JobState = 6
-  JobState_JOB_CLOSED JobState = 7
+  JobState_JOB_IDLE JobState = 3
+  JobState_JOB_RUNNING JobState = 4
+  JobState_JOB_PARTIALLY_FAILING JobState = 5
+  JobState_JOB_PARTIALLY_FAILED JobState = 6
+  JobState_JOB_FAILING JobState = 7
+  JobState_JOB_FAILED JobState = 8
+  JobState_JOB_CLOSING JobState = 9
+  JobState_JOB_CLOSED JobState = 10
 )
 
 func (p JobState) String() string {
@@ -550,7 +675,10 @@ func (p JobState) String() string {
   case JobState_JOB_UNKNOWN: return "JOB_UNKNOWN"
   case JobState_JOB_FINISHED: return "JOB_FINISHED"
   case JobState_JOB_CREATED: return "JOB_CREATED"
+  case JobState_JOB_IDLE: return "JOB_IDLE"
   case JobState_JOB_RUNNING: return "JOB_RUNNING"
+  case JobState_JOB_PARTIALLY_FAILING: return "JOB_PARTIALLY_FAILING"
+  case JobState_JOB_PARTIALLY_FAILED: return "JOB_PARTIALLY_FAILED"
   case JobState_JOB_FAILING: return "JOB_FAILING"
   case JobState_JOB_FAILED: return "JOB_FAILED"
   case JobState_JOB_CLOSING: return "JOB_CLOSING"
@@ -564,7 +692,10 @@ func JobStateFromString(s string) (JobState, error) {
   case "JOB_UNKNOWN": return JobState_JOB_UNKNOWN, nil 
   case "JOB_FINISHED": return JobState_JOB_FINISHED, nil 
   case "JOB_CREATED": return JobState_JOB_CREATED, nil 
+  case "JOB_IDLE": return JobState_JOB_IDLE, nil 
   case "JOB_RUNNING": return JobState_JOB_RUNNING, nil 
+  case "JOB_PARTIALLY_FAILING": return JobState_JOB_PARTIALLY_FAILING, nil 
+  case "JOB_PARTIALLY_FAILED": return JobState_JOB_PARTIALLY_FAILED, nil 
   case "JOB_FAILING": return JobState_JOB_FAILING, nil 
   case "JOB_FAILED": return JobState_JOB_FAILED, nil 
   case "JOB_CLOSING": return JobState_JOB_CLOSING, nil 
@@ -658,6 +789,198 @@ return nil
 }
 
 func (p * UDFType) Value() (driver.Value, error) {
+  if p == nil {
+    return nil, nil
+  }
+return int64(*p), nil
+}
+type TimePrecision int64
+const (
+  TimePrecision_YEAR TimePrecision = 0
+  TimePrecision_MONTH TimePrecision = 1
+  TimePrecision_WEEK TimePrecision = 2
+  TimePrecision_DAY TimePrecision = 3
+  TimePrecision_HOUR TimePrecision = 4
+  TimePrecision_MIN TimePrecision = 5
+  TimePrecision_S TimePrecision = 6
+  TimePrecision_MS TimePrecision = 7
+  TimePrecision_US TimePrecision = 8
+  TimePrecision_NS TimePrecision = 9
+)
+
+func (p TimePrecision) String() string {
+  switch p {
+  case TimePrecision_YEAR: return "YEAR"
+  case TimePrecision_MONTH: return "MONTH"
+  case TimePrecision_WEEK: return "WEEK"
+  case TimePrecision_DAY: return "DAY"
+  case TimePrecision_HOUR: return "HOUR"
+  case TimePrecision_MIN: return "MIN"
+  case TimePrecision_S: return "S"
+  case TimePrecision_MS: return "MS"
+  case TimePrecision_US: return "US"
+  case TimePrecision_NS: return "NS"
+  }
+  return "<UNSET>"
+}
+
+func TimePrecisionFromString(s string) (TimePrecision, error) {
+  switch s {
+  case "YEAR": return TimePrecision_YEAR, nil 
+  case "MONTH": return TimePrecision_MONTH, nil 
+  case "WEEK": return TimePrecision_WEEK, nil 
+  case "DAY": return TimePrecision_DAY, nil 
+  case "HOUR": return TimePrecision_HOUR, nil 
+  case "MIN": return TimePrecision_MIN, nil 
+  case "S": return TimePrecision_S, nil 
+  case "MS": return TimePrecision_MS, nil 
+  case "US": return TimePrecision_US, nil 
+  case "NS": return TimePrecision_NS, nil 
+  }
+  return TimePrecision(0), fmt.Errorf("not a valid TimePrecision string")
+}
+
+
+func TimePrecisionPtr(v TimePrecision) *TimePrecision { return &v }
+
+func (p TimePrecision) MarshalText() ([]byte, error) {
+return []byte(p.String()), nil
+}
+
+func (p *TimePrecision) UnmarshalText(text []byte) error {
+q, err := TimePrecisionFromString(string(text))
+if (err != nil) {
+return err
+}
+*p = q
+return nil
+}
+
+func (p *TimePrecision) Scan(value interface{}) error {
+v, ok := value.(int64)
+if !ok {
+return errors.New("Scan value is not int64")
+}
+*p = TimePrecision(v)
+return nil
+}
+
+func (p * TimePrecision) Value() (driver.Value, error) {
+  if p == nil {
+    return nil, nil
+  }
+return int64(*p), nil
+}
+type TagFilterType int64
+const (
+  TagFilterType_Base TagFilterType = 0
+  TagFilterType_And TagFilterType = 1
+  TagFilterType_Or TagFilterType = 2
+  TagFilterType_BasePrecise TagFilterType = 3
+  TagFilterType_Precise TagFilterType = 4
+  TagFilterType_WithoutTag TagFilterType = 5
+)
+
+func (p TagFilterType) String() string {
+  switch p {
+  case TagFilterType_Base: return "Base"
+  case TagFilterType_And: return "And"
+  case TagFilterType_Or: return "Or"
+  case TagFilterType_BasePrecise: return "BasePrecise"
+  case TagFilterType_Precise: return "Precise"
+  case TagFilterType_WithoutTag: return "WithoutTag"
+  }
+  return "<UNSET>"
+}
+
+func TagFilterTypeFromString(s string) (TagFilterType, error) {
+  switch s {
+  case "Base": return TagFilterType_Base, nil 
+  case "And": return TagFilterType_And, nil 
+  case "Or": return TagFilterType_Or, nil 
+  case "BasePrecise": return TagFilterType_BasePrecise, nil 
+  case "Precise": return TagFilterType_Precise, nil 
+  case "WithoutTag": return TagFilterType_WithoutTag, nil 
+  }
+  return TagFilterType(0), fmt.Errorf("not a valid TagFilterType string")
+}
+
+
+func TagFilterTypePtr(v TagFilterType) *TagFilterType { return &v }
+
+func (p TagFilterType) MarshalText() ([]byte, error) {
+return []byte(p.String()), nil
+}
+
+func (p *TagFilterType) UnmarshalText(text []byte) error {
+q, err := TagFilterTypeFromString(string(text))
+if (err != nil) {
+return err
+}
+*p = q
+return nil
+}
+
+func (p *TagFilterType) Scan(value interface{}) error {
+v, ok := value.(int64)
+if !ok {
+return errors.New("Scan value is not int64")
+}
+*p = TagFilterType(v)
+return nil
+}
+
+func (p * TagFilterType) Value() (driver.Value, error) {
+  if p == nil {
+    return nil, nil
+  }
+return int64(*p), nil
+}
+type DebugInfoType int64
+const (
+  DebugInfoType_GET_META DebugInfoType = 0
+)
+
+func (p DebugInfoType) String() string {
+  switch p {
+  case DebugInfoType_GET_META: return "GET_META"
+  }
+  return "<UNSET>"
+}
+
+func DebugInfoTypeFromString(s string) (DebugInfoType, error) {
+  switch s {
+  case "GET_META": return DebugInfoType_GET_META, nil 
+  }
+  return DebugInfoType(0), fmt.Errorf("not a valid DebugInfoType string")
+}
+
+
+func DebugInfoTypePtr(v DebugInfoType) *DebugInfoType { return &v }
+
+func (p DebugInfoType) MarshalText() ([]byte, error) {
+return []byte(p.String()), nil
+}
+
+func (p *DebugInfoType) UnmarshalText(text []byte) error {
+q, err := DebugInfoTypeFromString(string(text))
+if (err != nil) {
+return err
+}
+*p = q
+return nil
+}
+
+func (p *DebugInfoType) Scan(value interface{}) error {
+v, ok := value.(int64)
+if !ok {
+return errors.New("Scan value is not int64")
+}
+*p = DebugInfoType(v)
+return nil
+}
+
+func (p * DebugInfoType) Value() (driver.Value, error) {
   if p == nil {
     return nil, nil
   }
@@ -886,6 +1209,154 @@ func (p *Status) String() string {
     return "<nil>"
   }
   return fmt.Sprintf("Status(%+v)", *p)
+}
+
+// Attributes:
+//  - Name
+//  - ClassPath
+type UDFClassPair struct {
+  Name string `thrift:"name,1,required" db:"name" json:"name"`
+  ClassPath string `thrift:"classPath,2,required" db:"classPath" json:"classPath"`
+}
+
+func NewUDFClassPair() *UDFClassPair {
+  return &UDFClassPair{}
+}
+
+
+func (p *UDFClassPair) GetName() string {
+  return p.Name
+}
+
+func (p *UDFClassPair) GetClassPath() string {
+  return p.ClassPath
+}
+func (p *UDFClassPair) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetName bool = false;
+  var issetClassPath bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetName = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetClassPath = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetName{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"));
+  }
+  if !issetClassPath{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ClassPath is not set"));
+  }
+  return nil
+}
+
+func (p *UDFClassPair)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.Name = v
+}
+  return nil
+}
+
+func (p *UDFClassPair)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.ClassPath = v
+}
+  return nil
+}
+
+func (p *UDFClassPair) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "UDFClassPair"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *UDFClassPair) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:name: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.name (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:name: ", p), err) }
+  return err
+}
+
+func (p *UDFClassPair) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "classPath", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:classPath: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.ClassPath)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.classPath (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:classPath: ", p), err) }
+  return err
+}
+
+func (p *UDFClassPair) Equals(other *UDFClassPair) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.Name != other.Name { return false }
+  if p.ClassPath != other.ClassPath { return false }
+  return true
+}
+
+func (p *UDFClassPair) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("UDFClassPair(%+v)", *p)
 }
 
 // Attributes:
@@ -1327,9 +1798,13 @@ func (p *CloseSessionReq) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
+//  - TagsList
+//  - FilterType
 type DeleteColumnsReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
+  TagsList []map[string][]string `thrift:"tagsList,3" db:"tagsList" json:"tagsList,omitempty"`
+  FilterType *TagFilterType `thrift:"filterType,4" db:"filterType" json:"filterType,omitempty"`
 }
 
 func NewDeleteColumnsReq() *DeleteColumnsReq {
@@ -1344,6 +1819,26 @@ func (p *DeleteColumnsReq) GetSessionId() int64 {
 func (p *DeleteColumnsReq) GetPaths() []string {
   return p.Paths
 }
+var DeleteColumnsReq_TagsList_DEFAULT []map[string][]string
+
+func (p *DeleteColumnsReq) GetTagsList() []map[string][]string {
+  return p.TagsList
+}
+var DeleteColumnsReq_FilterType_DEFAULT TagFilterType
+func (p *DeleteColumnsReq) GetFilterType() TagFilterType {
+  if !p.IsSetFilterType() {
+    return DeleteColumnsReq_FilterType_DEFAULT
+  }
+return *p.FilterType
+}
+func (p *DeleteColumnsReq) IsSetTagsList() bool {
+  return p.TagsList != nil
+}
+
+func (p *DeleteColumnsReq) IsSetFilterType() bool {
+  return p.FilterType != nil
+}
+
 func (p *DeleteColumnsReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if _, err := iprot.ReadStructBegin(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
@@ -1376,6 +1871,26 @@ func (p *DeleteColumnsReq) Read(ctx context.Context, iprot thrift.TProtocol) err
           return err
         }
         issetPaths = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -1433,12 +1948,76 @@ var _elem2 string
   return nil
 }
 
+func (p *DeleteColumnsReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]map[string][]string, 0, size)
+  p.TagsList =  tSlice
+  for i := 0; i < size; i ++ {
+    _, _, size, err := iprot.ReadMapBegin(ctx)
+    if err != nil {
+      return thrift.PrependError("error reading map begin: ", err)
+    }
+    tMap := make(map[string][]string, size)
+    _elem3 :=  tMap
+    for i := 0; i < size; i ++ {
+var _key4 string
+      if v, err := iprot.ReadString(ctx); err != nil {
+      return thrift.PrependError("error reading field 0: ", err)
+} else {
+      _key4 = v
+}
+      _, size, err := iprot.ReadListBegin(ctx)
+      if err != nil {
+        return thrift.PrependError("error reading list begin: ", err)
+      }
+      tSlice := make([]string, 0, size)
+      _val5 :=  tSlice
+      for i := 0; i < size; i ++ {
+var _elem6 string
+        if v, err := iprot.ReadString(ctx); err != nil {
+        return thrift.PrependError("error reading field 0: ", err)
+} else {
+        _elem6 = v
+}
+        _val5 = append(_val5, _elem6)
+      }
+      if err := iprot.ReadListEnd(ctx); err != nil {
+        return thrift.PrependError("error reading list end: ", err)
+      }
+      _elem3[_key4] = _val5
+    }
+    if err := iprot.ReadMapEnd(ctx); err != nil {
+      return thrift.PrependError("error reading map end: ", err)
+    }
+    p.TagsList = append(p.TagsList, _elem3)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *DeleteColumnsReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  temp := TagFilterType(v)
+  p.FilterType = &temp
+}
+  return nil
+}
+
 func (p *DeleteColumnsReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "DeleteColumnsReq"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
   if p != nil {
     if err := p.writeField1(ctx, oprot); err != nil { return err }
     if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -1475,6 +2054,56 @@ func (p *DeleteColumnsReq) writeField2(ctx context.Context, oprot thrift.TProtoc
   return err
 }
 
+func (p *DeleteColumnsReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTagsList() {
+    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.LIST, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:tagsList: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.MAP, len(p.TagsList)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.TagsList {
+      if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(v)); err != nil {
+        return thrift.PrependError("error writing map begin: ", err)
+      }
+      for k, v := range v {
+        if err := oprot.WriteString(ctx, string(k)); err != nil {
+        return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
+          return thrift.PrependError("error writing list begin: ", err)
+        }
+        for _, v := range v {
+          if err := oprot.WriteString(ctx, string(v)); err != nil {
+          return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        }
+        if err := oprot.WriteListEnd(ctx); err != nil {
+          return thrift.PrependError("error writing list end: ", err)
+        }
+      }
+      if err := oprot.WriteMapEnd(ctx); err != nil {
+        return thrift.PrependError("error writing map end: ", err)
+      }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:tagsList: ", p), err) }
+  }
+  return err
+}
+
+func (p *DeleteColumnsReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetFilterType() {
+    if err := oprot.WriteFieldBegin(ctx, "filterType", thrift.I32, 4); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:filterType: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.FilterType)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.filterType (4) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 4:filterType: ", p), err) }
+  }
+  return err
+}
+
 func (p *DeleteColumnsReq) Equals(other *DeleteColumnsReq) bool {
   if p == other {
     return true
@@ -1484,8 +2113,27 @@ func (p *DeleteColumnsReq) Equals(other *DeleteColumnsReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src3 := other.Paths[i]
-    if _tgt != _src3 { return false }
+    _src7 := other.Paths[i]
+    if _tgt != _src7 { return false }
+  }
+  if len(p.TagsList) != len(other.TagsList) { return false }
+  for i, _tgt := range p.TagsList {
+    _src8 := other.TagsList[i]
+    if len(_tgt) != len(_src8) { return false }
+    for k, _tgt := range _tgt {
+      _src9 := _src8[k]
+      if len(_tgt) != len(_src9) { return false }
+      for i, _tgt := range _tgt {
+        _src10 := _src9[i]
+        if _tgt != _src10 { return false }
+      }
+    }
+  }
+  if p.FilterType != other.FilterType {
+    if p.FilterType == nil || other.FilterType == nil {
+      return false
+    }
+    if (*p.FilterType) != (*other.FilterType) { return false }
   }
   return true
 }
@@ -1500,19 +2148,21 @@ func (p *DeleteColumnsReq) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 //  - BitmapList
 //  - DataTypeList
 //  - TagsList
+//  - TimePrecision
 type InsertColumnRecordsReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  Timestamps []byte `thrift:"timestamps,3,required" db:"timestamps" json:"timestamps"`
+  Keys []byte `thrift:"keys,3,required" db:"keys" json:"keys"`
   ValuesList [][]byte `thrift:"valuesList,4,required" db:"valuesList" json:"valuesList"`
   BitmapList [][]byte `thrift:"bitmapList,5,required" db:"bitmapList" json:"bitmapList"`
   DataTypeList []DataType `thrift:"dataTypeList,6,required" db:"dataTypeList" json:"dataTypeList"`
   TagsList []map[string]string `thrift:"tagsList,7" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,8" db:"timePrecision" json:"timePrecision,omitempty"`
 }
 
 func NewInsertColumnRecordsReq() *InsertColumnRecordsReq {
@@ -1528,8 +2178,8 @@ func (p *InsertColumnRecordsReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *InsertColumnRecordsReq) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *InsertColumnRecordsReq) GetKeys() []byte {
+  return p.Keys
 }
 
 func (p *InsertColumnRecordsReq) GetValuesList() [][]byte {
@@ -1548,8 +2198,19 @@ var InsertColumnRecordsReq_TagsList_DEFAULT []map[string]string
 func (p *InsertColumnRecordsReq) GetTagsList() []map[string]string {
   return p.TagsList
 }
+var InsertColumnRecordsReq_TimePrecision_DEFAULT TimePrecision
+func (p *InsertColumnRecordsReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return InsertColumnRecordsReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
 func (p *InsertColumnRecordsReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *InsertColumnRecordsReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
 }
 
 func (p *InsertColumnRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -1559,7 +2220,7 @@ func (p *InsertColumnRecordsReq) Read(ctx context.Context, iprot thrift.TProtoco
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetTimestamps bool = false;
+  var issetKeys bool = false;
   var issetValuesList bool = false;
   var issetBitmapList bool = false;
   var issetDataTypeList bool = false;
@@ -1598,7 +2259,7 @@ func (p *InsertColumnRecordsReq) Read(ctx context.Context, iprot thrift.TProtoco
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetTimestamps = true
+        issetKeys = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -1647,6 +2308,16 @@ func (p *InsertColumnRecordsReq) Read(ctx context.Context, iprot thrift.TProtoco
           return err
         }
       }
+    case 8:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField8(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -1665,8 +2336,8 @@ func (p *InsertColumnRecordsReq) Read(ctx context.Context, iprot thrift.TProtoco
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetTimestamps{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Timestamps is not set"));
+  if !issetKeys{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Keys is not set"));
   }
   if !issetValuesList{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ValuesList is not set"));
@@ -1697,13 +2368,13 @@ func (p *InsertColumnRecordsReq)  ReadField2(ctx context.Context, iprot thrift.T
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem4 string
+var _elem11 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem4 = v
+    _elem11 = v
 }
-    p.Paths = append(p.Paths, _elem4)
+    p.Paths = append(p.Paths, _elem11)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -1715,7 +2386,7 @@ func (p *InsertColumnRecordsReq)  ReadField3(ctx context.Context, iprot thrift.T
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -1728,13 +2399,13 @@ func (p *InsertColumnRecordsReq)  ReadField4(ctx context.Context, iprot thrift.T
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem5 []byte
+var _elem12 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem5 = v
+    _elem12 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem5)
+    p.ValuesList = append(p.ValuesList, _elem12)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -1750,13 +2421,13 @@ func (p *InsertColumnRecordsReq)  ReadField5(ctx context.Context, iprot thrift.T
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem6 []byte
+var _elem13 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem6 = v
+    _elem13 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem6)
+    p.BitmapList = append(p.BitmapList, _elem13)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -1772,14 +2443,14 @@ func (p *InsertColumnRecordsReq)  ReadField6(ctx context.Context, iprot thrift.T
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem7 DataType
+var _elem14 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem7 = temp
+    _elem14 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem7)
+    p.DataTypeList = append(p.DataTypeList, _elem14)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -1800,30 +2471,40 @@ func (p *InsertColumnRecordsReq)  ReadField7(ctx context.Context, iprot thrift.T
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem8 :=  tMap
+    _elem15 :=  tMap
     for i := 0; i < size; i ++ {
-var _key9 string
+var _key16 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key9 = v
+      _key16 = v
 }
-var _val10 string
+var _val17 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val10 = v
+      _val17 = v
 }
-      _elem8[_key9] = _val10
+      _elem15[_key16] = _val17
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem8)
+    p.TagsList = append(p.TagsList, _elem15)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *InsertColumnRecordsReq)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
   return nil
 }
 
@@ -1838,6 +2519,7 @@ func (p *InsertColumnRecordsReq) Write(ctx context.Context, oprot thrift.TProtoc
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
     if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -1875,12 +2557,12 @@ func (p *InsertColumnRecordsReq) writeField2(ctx context.Context, oprot thrift.T
 }
 
 func (p *InsertColumnRecordsReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:timestamps: ", p), err) }
-  if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.timestamps (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:keys: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.keys (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:timestamps: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:keys: ", p), err) }
   return err
 }
 
@@ -1968,6 +2650,18 @@ func (p *InsertColumnRecordsReq) writeField7(ctx context.Context, oprot thrift.T
   return err
 }
 
+func (p *InsertColumnRecordsReq) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:timePrecision: ", p), err) }
+  }
+  return err
+}
+
 func (p *InsertColumnRecordsReq) Equals(other *InsertColumnRecordsReq) bool {
   if p == other {
     return true
@@ -1977,33 +2671,39 @@ func (p *InsertColumnRecordsReq) Equals(other *InsertColumnRecordsReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src11 := other.Paths[i]
-    if _tgt != _src11 { return false }
+    _src18 := other.Paths[i]
+    if _tgt != _src18 { return false }
   }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src12 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src12) != 0 { return false }
+    _src19 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src19) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src13 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src13) != 0 { return false }
+    _src20 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src20) != 0 { return false }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src14 := other.DataTypeList[i]
-    if _tgt != _src14 { return false }
+    _src21 := other.DataTypeList[i]
+    if _tgt != _src21 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src15 := other.TagsList[i]
-    if len(_tgt) != len(_src15) { return false }
+    _src22 := other.TagsList[i]
+    if len(_tgt) != len(_src22) { return false }
     for k, _tgt := range _tgt {
-      _src16 := _src15[k]
-      if _tgt != _src16 { return false }
+      _src23 := _src22[k]
+      if _tgt != _src23 { return false }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
   }
   return true
 }
@@ -2018,19 +2718,21 @@ func (p *InsertColumnRecordsReq) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 //  - BitmapList
 //  - DataTypeList
 //  - TagsList
+//  - TimePrecision
 type InsertNonAlignedColumnRecordsReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  Timestamps []byte `thrift:"timestamps,3,required" db:"timestamps" json:"timestamps"`
+  Keys []byte `thrift:"keys,3,required" db:"keys" json:"keys"`
   ValuesList [][]byte `thrift:"valuesList,4,required" db:"valuesList" json:"valuesList"`
   BitmapList [][]byte `thrift:"bitmapList,5,required" db:"bitmapList" json:"bitmapList"`
   DataTypeList []DataType `thrift:"dataTypeList,6,required" db:"dataTypeList" json:"dataTypeList"`
   TagsList []map[string]string `thrift:"tagsList,7" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,8" db:"timePrecision" json:"timePrecision,omitempty"`
 }
 
 func NewInsertNonAlignedColumnRecordsReq() *InsertNonAlignedColumnRecordsReq {
@@ -2046,8 +2748,8 @@ func (p *InsertNonAlignedColumnRecordsReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *InsertNonAlignedColumnRecordsReq) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *InsertNonAlignedColumnRecordsReq) GetKeys() []byte {
+  return p.Keys
 }
 
 func (p *InsertNonAlignedColumnRecordsReq) GetValuesList() [][]byte {
@@ -2066,8 +2768,19 @@ var InsertNonAlignedColumnRecordsReq_TagsList_DEFAULT []map[string]string
 func (p *InsertNonAlignedColumnRecordsReq) GetTagsList() []map[string]string {
   return p.TagsList
 }
+var InsertNonAlignedColumnRecordsReq_TimePrecision_DEFAULT TimePrecision
+func (p *InsertNonAlignedColumnRecordsReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return InsertNonAlignedColumnRecordsReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
 func (p *InsertNonAlignedColumnRecordsReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *InsertNonAlignedColumnRecordsReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
 }
 
 func (p *InsertNonAlignedColumnRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -2077,7 +2790,7 @@ func (p *InsertNonAlignedColumnRecordsReq) Read(ctx context.Context, iprot thrif
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetTimestamps bool = false;
+  var issetKeys bool = false;
   var issetValuesList bool = false;
   var issetBitmapList bool = false;
   var issetDataTypeList bool = false;
@@ -2116,7 +2829,7 @@ func (p *InsertNonAlignedColumnRecordsReq) Read(ctx context.Context, iprot thrif
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetTimestamps = true
+        issetKeys = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -2165,6 +2878,16 @@ func (p *InsertNonAlignedColumnRecordsReq) Read(ctx context.Context, iprot thrif
           return err
         }
       }
+    case 8:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField8(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -2183,8 +2906,8 @@ func (p *InsertNonAlignedColumnRecordsReq) Read(ctx context.Context, iprot thrif
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetTimestamps{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Timestamps is not set"));
+  if !issetKeys{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Keys is not set"));
   }
   if !issetValuesList{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ValuesList is not set"));
@@ -2215,13 +2938,13 @@ func (p *InsertNonAlignedColumnRecordsReq)  ReadField2(ctx context.Context, ipro
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem17 string
+var _elem24 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem17 = v
+    _elem24 = v
 }
-    p.Paths = append(p.Paths, _elem17)
+    p.Paths = append(p.Paths, _elem24)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2233,7 +2956,7 @@ func (p *InsertNonAlignedColumnRecordsReq)  ReadField3(ctx context.Context, ipro
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -2246,13 +2969,13 @@ func (p *InsertNonAlignedColumnRecordsReq)  ReadField4(ctx context.Context, ipro
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem18 []byte
+var _elem25 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem18 = v
+    _elem25 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem18)
+    p.ValuesList = append(p.ValuesList, _elem25)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2268,13 +2991,13 @@ func (p *InsertNonAlignedColumnRecordsReq)  ReadField5(ctx context.Context, ipro
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem19 []byte
+var _elem26 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem19 = v
+    _elem26 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem19)
+    p.BitmapList = append(p.BitmapList, _elem26)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2290,14 +3013,14 @@ func (p *InsertNonAlignedColumnRecordsReq)  ReadField6(ctx context.Context, ipro
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem20 DataType
+var _elem27 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem20 = temp
+    _elem27 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem20)
+    p.DataTypeList = append(p.DataTypeList, _elem27)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2318,30 +3041,40 @@ func (p *InsertNonAlignedColumnRecordsReq)  ReadField7(ctx context.Context, ipro
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem21 :=  tMap
+    _elem28 :=  tMap
     for i := 0; i < size; i ++ {
-var _key22 string
+var _key29 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key22 = v
+      _key29 = v
 }
-var _val23 string
+var _val30 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val23 = v
+      _val30 = v
 }
-      _elem21[_key22] = _val23
+      _elem28[_key29] = _val30
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem21)
+    p.TagsList = append(p.TagsList, _elem28)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *InsertNonAlignedColumnRecordsReq)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
   return nil
 }
 
@@ -2356,6 +3089,7 @@ func (p *InsertNonAlignedColumnRecordsReq) Write(ctx context.Context, oprot thri
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
     if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -2393,12 +3127,12 @@ func (p *InsertNonAlignedColumnRecordsReq) writeField2(ctx context.Context, opro
 }
 
 func (p *InsertNonAlignedColumnRecordsReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:timestamps: ", p), err) }
-  if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.timestamps (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:keys: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.keys (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:timestamps: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:keys: ", p), err) }
   return err
 }
 
@@ -2486,6 +3220,18 @@ func (p *InsertNonAlignedColumnRecordsReq) writeField7(ctx context.Context, opro
   return err
 }
 
+func (p *InsertNonAlignedColumnRecordsReq) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:timePrecision: ", p), err) }
+  }
+  return err
+}
+
 func (p *InsertNonAlignedColumnRecordsReq) Equals(other *InsertNonAlignedColumnRecordsReq) bool {
   if p == other {
     return true
@@ -2495,33 +3241,39 @@ func (p *InsertNonAlignedColumnRecordsReq) Equals(other *InsertNonAlignedColumnR
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src24 := other.Paths[i]
-    if _tgt != _src24 { return false }
+    _src31 := other.Paths[i]
+    if _tgt != _src31 { return false }
   }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src25 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src25) != 0 { return false }
+    _src32 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src32) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src26 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src26) != 0 { return false }
+    _src33 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src33) != 0 { return false }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src27 := other.DataTypeList[i]
-    if _tgt != _src27 { return false }
+    _src34 := other.DataTypeList[i]
+    if _tgt != _src34 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src28 := other.TagsList[i]
-    if len(_tgt) != len(_src28) { return false }
+    _src35 := other.TagsList[i]
+    if len(_tgt) != len(_src35) { return false }
     for k, _tgt := range _tgt {
-      _src29 := _src28[k]
-      if _tgt != _src29 { return false }
+      _src36 := _src35[k]
+      if _tgt != _src36 { return false }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
   }
   return true
 }
@@ -2536,19 +3288,21 @@ func (p *InsertNonAlignedColumnRecordsReq) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 //  - BitmapList
 //  - DataTypeList
 //  - TagsList
+//  - TimePrecision
 type InsertRowRecordsReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  Timestamps []byte `thrift:"timestamps,3,required" db:"timestamps" json:"timestamps"`
+  Keys []byte `thrift:"keys,3,required" db:"keys" json:"keys"`
   ValuesList [][]byte `thrift:"valuesList,4,required" db:"valuesList" json:"valuesList"`
   BitmapList [][]byte `thrift:"bitmapList,5,required" db:"bitmapList" json:"bitmapList"`
   DataTypeList []DataType `thrift:"dataTypeList,6,required" db:"dataTypeList" json:"dataTypeList"`
   TagsList []map[string]string `thrift:"tagsList,7" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,8" db:"timePrecision" json:"timePrecision,omitempty"`
 }
 
 func NewInsertRowRecordsReq() *InsertRowRecordsReq {
@@ -2564,8 +3318,8 @@ func (p *InsertRowRecordsReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *InsertRowRecordsReq) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *InsertRowRecordsReq) GetKeys() []byte {
+  return p.Keys
 }
 
 func (p *InsertRowRecordsReq) GetValuesList() [][]byte {
@@ -2584,8 +3338,19 @@ var InsertRowRecordsReq_TagsList_DEFAULT []map[string]string
 func (p *InsertRowRecordsReq) GetTagsList() []map[string]string {
   return p.TagsList
 }
+var InsertRowRecordsReq_TimePrecision_DEFAULT TimePrecision
+func (p *InsertRowRecordsReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return InsertRowRecordsReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
 func (p *InsertRowRecordsReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *InsertRowRecordsReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
 }
 
 func (p *InsertRowRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -2595,7 +3360,7 @@ func (p *InsertRowRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) 
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetTimestamps bool = false;
+  var issetKeys bool = false;
   var issetValuesList bool = false;
   var issetBitmapList bool = false;
   var issetDataTypeList bool = false;
@@ -2634,7 +3399,7 @@ func (p *InsertRowRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) 
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetTimestamps = true
+        issetKeys = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -2683,6 +3448,16 @@ func (p *InsertRowRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) 
           return err
         }
       }
+    case 8:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField8(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -2701,8 +3476,8 @@ func (p *InsertRowRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) 
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetTimestamps{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Timestamps is not set"));
+  if !issetKeys{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Keys is not set"));
   }
   if !issetValuesList{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ValuesList is not set"));
@@ -2733,13 +3508,13 @@ func (p *InsertRowRecordsReq)  ReadField2(ctx context.Context, iprot thrift.TPro
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem30 string
+var _elem37 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem30 = v
+    _elem37 = v
 }
-    p.Paths = append(p.Paths, _elem30)
+    p.Paths = append(p.Paths, _elem37)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2751,7 +3526,7 @@ func (p *InsertRowRecordsReq)  ReadField3(ctx context.Context, iprot thrift.TPro
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -2764,13 +3539,13 @@ func (p *InsertRowRecordsReq)  ReadField4(ctx context.Context, iprot thrift.TPro
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem31 []byte
+var _elem38 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem31 = v
+    _elem38 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem31)
+    p.ValuesList = append(p.ValuesList, _elem38)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2786,13 +3561,13 @@ func (p *InsertRowRecordsReq)  ReadField5(ctx context.Context, iprot thrift.TPro
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem32 []byte
+var _elem39 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem32 = v
+    _elem39 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem32)
+    p.BitmapList = append(p.BitmapList, _elem39)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2808,14 +3583,14 @@ func (p *InsertRowRecordsReq)  ReadField6(ctx context.Context, iprot thrift.TPro
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem33 DataType
+var _elem40 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem33 = temp
+    _elem40 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem33)
+    p.DataTypeList = append(p.DataTypeList, _elem40)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -2836,30 +3611,40 @@ func (p *InsertRowRecordsReq)  ReadField7(ctx context.Context, iprot thrift.TPro
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem34 :=  tMap
+    _elem41 :=  tMap
     for i := 0; i < size; i ++ {
-var _key35 string
+var _key42 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key35 = v
+      _key42 = v
 }
-var _val36 string
+var _val43 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val36 = v
+      _val43 = v
 }
-      _elem34[_key35] = _val36
+      _elem41[_key42] = _val43
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem34)
+    p.TagsList = append(p.TagsList, _elem41)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *InsertRowRecordsReq)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
   return nil
 }
 
@@ -2874,6 +3659,7 @@ func (p *InsertRowRecordsReq) Write(ctx context.Context, oprot thrift.TProtocol)
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
     if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -2911,12 +3697,12 @@ func (p *InsertRowRecordsReq) writeField2(ctx context.Context, oprot thrift.TPro
 }
 
 func (p *InsertRowRecordsReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:timestamps: ", p), err) }
-  if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.timestamps (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:keys: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.keys (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:timestamps: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:keys: ", p), err) }
   return err
 }
 
@@ -3004,6 +3790,18 @@ func (p *InsertRowRecordsReq) writeField7(ctx context.Context, oprot thrift.TPro
   return err
 }
 
+func (p *InsertRowRecordsReq) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:timePrecision: ", p), err) }
+  }
+  return err
+}
+
 func (p *InsertRowRecordsReq) Equals(other *InsertRowRecordsReq) bool {
   if p == other {
     return true
@@ -3013,33 +3811,39 @@ func (p *InsertRowRecordsReq) Equals(other *InsertRowRecordsReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src37 := other.Paths[i]
-    if _tgt != _src37 { return false }
+    _src44 := other.Paths[i]
+    if _tgt != _src44 { return false }
   }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src38 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src38) != 0 { return false }
+    _src45 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src45) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src39 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src39) != 0 { return false }
+    _src46 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src46) != 0 { return false }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src40 := other.DataTypeList[i]
-    if _tgt != _src40 { return false }
+    _src47 := other.DataTypeList[i]
+    if _tgt != _src47 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src41 := other.TagsList[i]
-    if len(_tgt) != len(_src41) { return false }
+    _src48 := other.TagsList[i]
+    if len(_tgt) != len(_src48) { return false }
     for k, _tgt := range _tgt {
-      _src42 := _src41[k]
-      if _tgt != _src42 { return false }
+      _src49 := _src48[k]
+      if _tgt != _src49 { return false }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
   }
   return true
 }
@@ -3054,19 +3858,21 @@ func (p *InsertRowRecordsReq) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 //  - BitmapList
 //  - DataTypeList
 //  - TagsList
+//  - TimePrecision
 type InsertNonAlignedRowRecordsReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  Timestamps []byte `thrift:"timestamps,3,required" db:"timestamps" json:"timestamps"`
+  Keys []byte `thrift:"keys,3,required" db:"keys" json:"keys"`
   ValuesList [][]byte `thrift:"valuesList,4,required" db:"valuesList" json:"valuesList"`
   BitmapList [][]byte `thrift:"bitmapList,5,required" db:"bitmapList" json:"bitmapList"`
   DataTypeList []DataType `thrift:"dataTypeList,6,required" db:"dataTypeList" json:"dataTypeList"`
   TagsList []map[string]string `thrift:"tagsList,7" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,8" db:"timePrecision" json:"timePrecision,omitempty"`
 }
 
 func NewInsertNonAlignedRowRecordsReq() *InsertNonAlignedRowRecordsReq {
@@ -3082,8 +3888,8 @@ func (p *InsertNonAlignedRowRecordsReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *InsertNonAlignedRowRecordsReq) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *InsertNonAlignedRowRecordsReq) GetKeys() []byte {
+  return p.Keys
 }
 
 func (p *InsertNonAlignedRowRecordsReq) GetValuesList() [][]byte {
@@ -3102,8 +3908,19 @@ var InsertNonAlignedRowRecordsReq_TagsList_DEFAULT []map[string]string
 func (p *InsertNonAlignedRowRecordsReq) GetTagsList() []map[string]string {
   return p.TagsList
 }
+var InsertNonAlignedRowRecordsReq_TimePrecision_DEFAULT TimePrecision
+func (p *InsertNonAlignedRowRecordsReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return InsertNonAlignedRowRecordsReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
 func (p *InsertNonAlignedRowRecordsReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *InsertNonAlignedRowRecordsReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
 }
 
 func (p *InsertNonAlignedRowRecordsReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -3113,7 +3930,7 @@ func (p *InsertNonAlignedRowRecordsReq) Read(ctx context.Context, iprot thrift.T
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetTimestamps bool = false;
+  var issetKeys bool = false;
   var issetValuesList bool = false;
   var issetBitmapList bool = false;
   var issetDataTypeList bool = false;
@@ -3152,7 +3969,7 @@ func (p *InsertNonAlignedRowRecordsReq) Read(ctx context.Context, iprot thrift.T
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetTimestamps = true
+        issetKeys = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -3201,6 +4018,16 @@ func (p *InsertNonAlignedRowRecordsReq) Read(ctx context.Context, iprot thrift.T
           return err
         }
       }
+    case 8:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField8(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -3219,8 +4046,8 @@ func (p *InsertNonAlignedRowRecordsReq) Read(ctx context.Context, iprot thrift.T
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetTimestamps{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Timestamps is not set"));
+  if !issetKeys{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Keys is not set"));
   }
   if !issetValuesList{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ValuesList is not set"));
@@ -3251,13 +4078,13 @@ func (p *InsertNonAlignedRowRecordsReq)  ReadField2(ctx context.Context, iprot t
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem43 string
+var _elem50 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem43 = v
+    _elem50 = v
 }
-    p.Paths = append(p.Paths, _elem43)
+    p.Paths = append(p.Paths, _elem50)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -3269,7 +4096,7 @@ func (p *InsertNonAlignedRowRecordsReq)  ReadField3(ctx context.Context, iprot t
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -3282,13 +4109,13 @@ func (p *InsertNonAlignedRowRecordsReq)  ReadField4(ctx context.Context, iprot t
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem44 []byte
+var _elem51 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem44 = v
+    _elem51 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem44)
+    p.ValuesList = append(p.ValuesList, _elem51)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -3304,13 +4131,13 @@ func (p *InsertNonAlignedRowRecordsReq)  ReadField5(ctx context.Context, iprot t
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem45 []byte
+var _elem52 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem45 = v
+    _elem52 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem45)
+    p.BitmapList = append(p.BitmapList, _elem52)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -3326,14 +4153,14 @@ func (p *InsertNonAlignedRowRecordsReq)  ReadField6(ctx context.Context, iprot t
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem46 DataType
+var _elem53 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem46 = temp
+    _elem53 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem46)
+    p.DataTypeList = append(p.DataTypeList, _elem53)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -3354,30 +4181,40 @@ func (p *InsertNonAlignedRowRecordsReq)  ReadField7(ctx context.Context, iprot t
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem47 :=  tMap
+    _elem54 :=  tMap
     for i := 0; i < size; i ++ {
-var _key48 string
+var _key55 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key48 = v
+      _key55 = v
 }
-var _val49 string
+var _val56 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val49 = v
+      _val56 = v
 }
-      _elem47[_key48] = _val49
+      _elem54[_key55] = _val56
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem47)
+    p.TagsList = append(p.TagsList, _elem54)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *InsertNonAlignedRowRecordsReq)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
   return nil
 }
 
@@ -3392,6 +4229,7 @@ func (p *InsertNonAlignedRowRecordsReq) Write(ctx context.Context, oprot thrift.
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
     if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -3429,12 +4267,12 @@ func (p *InsertNonAlignedRowRecordsReq) writeField2(ctx context.Context, oprot t
 }
 
 func (p *InsertNonAlignedRowRecordsReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:timestamps: ", p), err) }
-  if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.timestamps (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:keys: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.keys (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:timestamps: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:keys: ", p), err) }
   return err
 }
 
@@ -3522,6 +4360,18 @@ func (p *InsertNonAlignedRowRecordsReq) writeField7(ctx context.Context, oprot t
   return err
 }
 
+func (p *InsertNonAlignedRowRecordsReq) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:timePrecision: ", p), err) }
+  }
+  return err
+}
+
 func (p *InsertNonAlignedRowRecordsReq) Equals(other *InsertNonAlignedRowRecordsReq) bool {
   if p == other {
     return true
@@ -3531,33 +4381,39 @@ func (p *InsertNonAlignedRowRecordsReq) Equals(other *InsertNonAlignedRowRecords
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src50 := other.Paths[i]
-    if _tgt != _src50 { return false }
+    _src57 := other.Paths[i]
+    if _tgt != _src57 { return false }
   }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src51 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src51) != 0 { return false }
+    _src58 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src58) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src52 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src52) != 0 { return false }
+    _src59 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src59) != 0 { return false }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src53 := other.DataTypeList[i]
-    if _tgt != _src53 { return false }
+    _src60 := other.DataTypeList[i]
+    if _tgt != _src60 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src54 := other.TagsList[i]
-    if len(_tgt) != len(_src54) { return false }
+    _src61 := other.TagsList[i]
+    if len(_tgt) != len(_src61) { return false }
     for k, _tgt := range _tgt {
-      _src55 := _src54[k]
-      if _tgt != _src55 { return false }
+      _src62 := _src61[k]
+      if _tgt != _src62 { return false }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
   }
   return true
 }
@@ -3572,15 +4428,19 @@ func (p *InsertNonAlignedRowRecordsReq) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - StartTime
-//  - EndTime
+//  - StartKey
+//  - EndKey
 //  - TagsList
+//  - FilterType
+//  - TimePrecision
 type DeleteDataInColumnsReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  StartTime int64 `thrift:"startTime,3,required" db:"startTime" json:"startTime"`
-  EndTime int64 `thrift:"endTime,4,required" db:"endTime" json:"endTime"`
-  TagsList map[string][]string `thrift:"tagsList,5" db:"tagsList" json:"tagsList,omitempty"`
+  StartKey int64 `thrift:"startKey,3,required" db:"startKey" json:"startKey"`
+  EndKey int64 `thrift:"endKey,4,required" db:"endKey" json:"endKey"`
+  TagsList []map[string][]string `thrift:"tagsList,5" db:"tagsList" json:"tagsList,omitempty"`
+  FilterType *TagFilterType `thrift:"filterType,6" db:"filterType" json:"filterType,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,7" db:"timePrecision" json:"timePrecision,omitempty"`
 }
 
 func NewDeleteDataInColumnsReq() *DeleteDataInColumnsReq {
@@ -3596,20 +4456,42 @@ func (p *DeleteDataInColumnsReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *DeleteDataInColumnsReq) GetStartTime() int64 {
-  return p.StartTime
+func (p *DeleteDataInColumnsReq) GetStartKey() int64 {
+  return p.StartKey
 }
 
-func (p *DeleteDataInColumnsReq) GetEndTime() int64 {
-  return p.EndTime
+func (p *DeleteDataInColumnsReq) GetEndKey() int64 {
+  return p.EndKey
 }
-var DeleteDataInColumnsReq_TagsList_DEFAULT map[string][]string
+var DeleteDataInColumnsReq_TagsList_DEFAULT []map[string][]string
 
-func (p *DeleteDataInColumnsReq) GetTagsList() map[string][]string {
+func (p *DeleteDataInColumnsReq) GetTagsList() []map[string][]string {
   return p.TagsList
+}
+var DeleteDataInColumnsReq_FilterType_DEFAULT TagFilterType
+func (p *DeleteDataInColumnsReq) GetFilterType() TagFilterType {
+  if !p.IsSetFilterType() {
+    return DeleteDataInColumnsReq_FilterType_DEFAULT
+  }
+return *p.FilterType
+}
+var DeleteDataInColumnsReq_TimePrecision_DEFAULT TimePrecision
+func (p *DeleteDataInColumnsReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return DeleteDataInColumnsReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
 }
 func (p *DeleteDataInColumnsReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *DeleteDataInColumnsReq) IsSetFilterType() bool {
+  return p.FilterType != nil
+}
+
+func (p *DeleteDataInColumnsReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
 }
 
 func (p *DeleteDataInColumnsReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -3619,8 +4501,8 @@ func (p *DeleteDataInColumnsReq) Read(ctx context.Context, iprot thrift.TProtoco
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetStartTime bool = false;
-  var issetEndTime bool = false;
+  var issetStartKey bool = false;
+  var issetEndKey bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -3656,7 +4538,7 @@ func (p *DeleteDataInColumnsReq) Read(ctx context.Context, iprot thrift.TProtoco
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetStartTime = true
+        issetStartKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -3667,15 +4549,35 @@ func (p *DeleteDataInColumnsReq) Read(ctx context.Context, iprot thrift.TProtoco
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetEndTime = true
+        issetEndKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
         }
       }
     case 5:
-      if fieldTypeId == thrift.MAP {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 7:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField7(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -3701,11 +4603,11 @@ func (p *DeleteDataInColumnsReq) Read(ctx context.Context, iprot thrift.TProtoco
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetStartTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTime is not set"));
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
   }
-  if !issetEndTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndTime is not set"));
+  if !issetEndKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndKey is not set"));
   }
   return nil
 }
@@ -3727,13 +4629,13 @@ func (p *DeleteDataInColumnsReq)  ReadField2(ctx context.Context, iprot thrift.T
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem56 string
+var _elem63 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem56 = v
+    _elem63 = v
 }
-    p.Paths = append(p.Paths, _elem56)
+    p.Paths = append(p.Paths, _elem63)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -3745,7 +4647,7 @@ func (p *DeleteDataInColumnsReq)  ReadField3(ctx context.Context, iprot thrift.T
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.StartTime = v
+  p.StartKey = v
 }
   return nil
 }
@@ -3754,48 +4656,80 @@ func (p *DeleteDataInColumnsReq)  ReadField4(ctx context.Context, iprot thrift.T
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 4: ", err)
 } else {
-  p.EndTime = v
+  p.EndKey = v
 }
   return nil
 }
 
 func (p *DeleteDataInColumnsReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
-  _, _, size, err := iprot.ReadMapBegin(ctx)
+  _, size, err := iprot.ReadListBegin(ctx)
   if err != nil {
-    return thrift.PrependError("error reading map begin: ", err)
+    return thrift.PrependError("error reading list begin: ", err)
   }
-  tMap := make(map[string][]string, size)
-  p.TagsList =  tMap
+  tSlice := make([]map[string][]string, 0, size)
+  p.TagsList =  tSlice
   for i := 0; i < size; i ++ {
-var _key57 string
-    if v, err := iprot.ReadString(ctx); err != nil {
-    return thrift.PrependError("error reading field 0: ", err)
-} else {
-    _key57 = v
-}
-    _, size, err := iprot.ReadListBegin(ctx)
+    _, _, size, err := iprot.ReadMapBegin(ctx)
     if err != nil {
-      return thrift.PrependError("error reading list begin: ", err)
+      return thrift.PrependError("error reading map begin: ", err)
     }
-    tSlice := make([]string, 0, size)
-    _val58 :=  tSlice
+    tMap := make(map[string][]string, size)
+    _elem64 :=  tMap
     for i := 0; i < size; i ++ {
-var _elem59 string
+var _key65 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _elem59 = v
+      _key65 = v
 }
-      _val58 = append(_val58, _elem59)
+      _, size, err := iprot.ReadListBegin(ctx)
+      if err != nil {
+        return thrift.PrependError("error reading list begin: ", err)
+      }
+      tSlice := make([]string, 0, size)
+      _val66 :=  tSlice
+      for i := 0; i < size; i ++ {
+var _elem67 string
+        if v, err := iprot.ReadString(ctx); err != nil {
+        return thrift.PrependError("error reading field 0: ", err)
+} else {
+        _elem67 = v
+}
+        _val66 = append(_val66, _elem67)
+      }
+      if err := iprot.ReadListEnd(ctx); err != nil {
+        return thrift.PrependError("error reading list end: ", err)
+      }
+      _elem64[_key65] = _val66
     }
-    if err := iprot.ReadListEnd(ctx); err != nil {
-      return thrift.PrependError("error reading list end: ", err)
+    if err := iprot.ReadMapEnd(ctx); err != nil {
+      return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList[_key57] = _val58
+    p.TagsList = append(p.TagsList, _elem64)
   }
-  if err := iprot.ReadMapEnd(ctx); err != nil {
-    return thrift.PrependError("error reading map end: ", err)
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *DeleteDataInColumnsReq)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  temp := TagFilterType(v)
+  p.FilterType = &temp
+}
+  return nil
+}
+
+func (p *DeleteDataInColumnsReq)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 7: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
   return nil
 }
 
@@ -3808,6 +4742,8 @@ func (p *DeleteDataInColumnsReq) Write(ctx context.Context, oprot thrift.TProtoc
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
     if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
+    if err := p.writeField7(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -3845,51 +4781,83 @@ func (p *DeleteDataInColumnsReq) writeField2(ctx context.Context, oprot thrift.T
 }
 
 func (p *DeleteDataInColumnsReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "startTime", thrift.I64, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.StartTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.startTime (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startKey: ", p), err) }
   return err
 }
 
 func (p *DeleteDataInColumnsReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "endTime", thrift.I64, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.EndTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.endTime (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "endKey", thrift.I64, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EndKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endKey (4) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endKey: ", p), err) }
   return err
 }
 
 func (p *DeleteDataInColumnsReq) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
   if p.IsSetTagsList() {
-    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.MAP, 5); err != nil {
+    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.LIST, 5); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:tagsList: ", p), err) }
-    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(p.TagsList)); err != nil {
-      return thrift.PrependError("error writing map begin: ", err)
+    if err := oprot.WriteListBegin(ctx, thrift.MAP, len(p.TagsList)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
     }
-    for k, v := range p.TagsList {
-      if err := oprot.WriteString(ctx, string(k)); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
-      if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
-        return thrift.PrependError("error writing list begin: ", err)
+    for _, v := range p.TagsList {
+      if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(v)); err != nil {
+        return thrift.PrependError("error writing map begin: ", err)
       }
-      for _, v := range v {
-        if err := oprot.WriteString(ctx, string(v)); err != nil {
+      for k, v := range v {
+        if err := oprot.WriteString(ctx, string(k)); err != nil {
         return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
+          return thrift.PrependError("error writing list begin: ", err)
+        }
+        for _, v := range v {
+          if err := oprot.WriteString(ctx, string(v)); err != nil {
+          return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        }
+        if err := oprot.WriteListEnd(ctx); err != nil {
+          return thrift.PrependError("error writing list end: ", err)
+        }
       }
-      if err := oprot.WriteListEnd(ctx); err != nil {
-        return thrift.PrependError("error writing list end: ", err)
+      if err := oprot.WriteMapEnd(ctx); err != nil {
+        return thrift.PrependError("error writing map end: ", err)
       }
     }
-    if err := oprot.WriteMapEnd(ctx); err != nil {
-      return thrift.PrependError("error writing map end: ", err)
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
     }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field end error 5:tagsList: ", p), err) }
+  }
+  return err
+}
+
+func (p *DeleteDataInColumnsReq) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetFilterType() {
+    if err := oprot.WriteFieldBegin(ctx, "filterType", thrift.I32, 6); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:filterType: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.FilterType)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.filterType (6) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 6:filterType: ", p), err) }
+  }
+  return err
+}
+
+func (p *DeleteDataInColumnsReq) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 7); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (7) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:timePrecision: ", p), err) }
   }
   return err
 }
@@ -3903,19 +4871,35 @@ func (p *DeleteDataInColumnsReq) Equals(other *DeleteDataInColumnsReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src60 := other.Paths[i]
-    if _tgt != _src60 { return false }
+    _src68 := other.Paths[i]
+    if _tgt != _src68 { return false }
   }
-  if p.StartTime != other.StartTime { return false }
-  if p.EndTime != other.EndTime { return false }
+  if p.StartKey != other.StartKey { return false }
+  if p.EndKey != other.EndKey { return false }
   if len(p.TagsList) != len(other.TagsList) { return false }
-  for k, _tgt := range p.TagsList {
-    _src61 := other.TagsList[k]
-    if len(_tgt) != len(_src61) { return false }
-    for i, _tgt := range _tgt {
-      _src62 := _src61[i]
-      if _tgt != _src62 { return false }
+  for i, _tgt := range p.TagsList {
+    _src69 := other.TagsList[i]
+    if len(_tgt) != len(_src69) { return false }
+    for k, _tgt := range _tgt {
+      _src70 := _src69[k]
+      if len(_tgt) != len(_src70) { return false }
+      for i, _tgt := range _tgt {
+        _src71 := _src70[i]
+        if _tgt != _src71 { return false }
+      }
     }
+  }
+  if p.FilterType != other.FilterType {
+    if p.FilterType == nil || other.FilterType == nil {
+      return false
+    }
+    if (*p.FilterType) != (*other.FilterType) { return false }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
   }
   return true
 }
@@ -3928,11 +4912,11 @@ func (p *DeleteDataInColumnsReq) String() string {
 }
 
 // Attributes:
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 //  - BitmapList
 type QueryDataSet struct {
-  Timestamps []byte `thrift:"timestamps,1,required" db:"timestamps" json:"timestamps"`
+  Keys []byte `thrift:"keys,1,required" db:"keys" json:"keys"`
   ValuesList [][]byte `thrift:"valuesList,2,required" db:"valuesList" json:"valuesList"`
   BitmapList [][]byte `thrift:"bitmapList,3,required" db:"bitmapList" json:"bitmapList"`
 }
@@ -3942,8 +4926,8 @@ func NewQueryDataSet() *QueryDataSet {
 }
 
 
-func (p *QueryDataSet) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *QueryDataSet) GetKeys() []byte {
+  return p.Keys
 }
 
 func (p *QueryDataSet) GetValuesList() [][]byte {
@@ -3958,7 +4942,7 @@ func (p *QueryDataSet) Read(ctx context.Context, iprot thrift.TProtocol) error {
     return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
   }
 
-  var issetTimestamps bool = false;
+  var issetKeys bool = false;
   var issetValuesList bool = false;
   var issetBitmapList bool = false;
 
@@ -3974,7 +4958,7 @@ func (p *QueryDataSet) Read(ctx context.Context, iprot thrift.TProtocol) error {
         if err := p.ReadField1(ctx, iprot); err != nil {
           return err
         }
-        issetTimestamps = true
+        issetKeys = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -4014,8 +4998,8 @@ func (p *QueryDataSet) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if err := iprot.ReadStructEnd(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
   }
-  if !issetTimestamps{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Timestamps is not set"));
+  if !issetKeys{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Keys is not set"));
   }
   if !issetValuesList{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ValuesList is not set"));
@@ -4030,7 +5014,7 @@ func (p *QueryDataSet)  ReadField1(ctx context.Context, iprot thrift.TProtocol) 
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 1: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -4043,13 +5027,13 @@ func (p *QueryDataSet)  ReadField2(ctx context.Context, iprot thrift.TProtocol) 
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem63 []byte
+var _elem72 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem63 = v
+    _elem72 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem63)
+    p.ValuesList = append(p.ValuesList, _elem72)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -4065,13 +5049,13 @@ func (p *QueryDataSet)  ReadField3(ctx context.Context, iprot thrift.TProtocol) 
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem64 []byte
+var _elem73 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem64 = v
+    _elem73 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem64)
+    p.BitmapList = append(p.BitmapList, _elem73)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -4095,12 +5079,12 @@ func (p *QueryDataSet) Write(ctx context.Context, oprot thrift.TProtocol) error 
 }
 
 func (p *QueryDataSet) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 1); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:timestamps: ", p), err) }
-  if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.timestamps (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:keys: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.keys (1) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:timestamps: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:keys: ", p), err) }
   return err
 }
 
@@ -4146,16 +5130,16 @@ func (p *QueryDataSet) Equals(other *QueryDataSet) bool {
   } else if p == nil || other == nil {
     return false
   }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src65 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src65) != 0 { return false }
+    _src74 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src74) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src66 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src66) != 0 { return false }
+    _src75 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src75) != 0 { return false }
   }
   return true
 }
@@ -4170,15 +5154,19 @@ func (p *QueryDataSet) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - StartTime
-//  - EndTime
+//  - StartKey
+//  - EndKey
 //  - TagsList
+//  - TimePrecision
+//  - FilterType
 type QueryDataReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  StartTime int64 `thrift:"startTime,3,required" db:"startTime" json:"startTime"`
-  EndTime int64 `thrift:"endTime,4,required" db:"endTime" json:"endTime"`
-  TagsList map[string][]string `thrift:"tagsList,5" db:"tagsList" json:"tagsList,omitempty"`
+  StartKey int64 `thrift:"startKey,3,required" db:"startKey" json:"startKey"`
+  EndKey int64 `thrift:"endKey,4,required" db:"endKey" json:"endKey"`
+  TagsList []map[string][]string `thrift:"tagsList,5" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,6" db:"timePrecision" json:"timePrecision,omitempty"`
+  FilterType *TagFilterType `thrift:"filterType,7" db:"filterType" json:"filterType,omitempty"`
 }
 
 func NewQueryDataReq() *QueryDataReq {
@@ -4194,20 +5182,42 @@ func (p *QueryDataReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *QueryDataReq) GetStartTime() int64 {
-  return p.StartTime
+func (p *QueryDataReq) GetStartKey() int64 {
+  return p.StartKey
 }
 
-func (p *QueryDataReq) GetEndTime() int64 {
-  return p.EndTime
+func (p *QueryDataReq) GetEndKey() int64 {
+  return p.EndKey
 }
-var QueryDataReq_TagsList_DEFAULT map[string][]string
+var QueryDataReq_TagsList_DEFAULT []map[string][]string
 
-func (p *QueryDataReq) GetTagsList() map[string][]string {
+func (p *QueryDataReq) GetTagsList() []map[string][]string {
   return p.TagsList
+}
+var QueryDataReq_TimePrecision_DEFAULT TimePrecision
+func (p *QueryDataReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return QueryDataReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
+var QueryDataReq_FilterType_DEFAULT TagFilterType
+func (p *QueryDataReq) GetFilterType() TagFilterType {
+  if !p.IsSetFilterType() {
+    return QueryDataReq_FilterType_DEFAULT
+  }
+return *p.FilterType
 }
 func (p *QueryDataReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *QueryDataReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
+}
+
+func (p *QueryDataReq) IsSetFilterType() bool {
+  return p.FilterType != nil
 }
 
 func (p *QueryDataReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -4217,8 +5227,8 @@ func (p *QueryDataReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetStartTime bool = false;
-  var issetEndTime bool = false;
+  var issetStartKey bool = false;
+  var issetEndKey bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -4254,7 +5264,7 @@ func (p *QueryDataReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetStartTime = true
+        issetStartKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -4265,15 +5275,35 @@ func (p *QueryDataReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetEndTime = true
+        issetEndKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
         }
       }
     case 5:
-      if fieldTypeId == thrift.MAP {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 7:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField7(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -4299,11 +5329,11 @@ func (p *QueryDataReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetStartTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTime is not set"));
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
   }
-  if !issetEndTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndTime is not set"));
+  if !issetEndKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndKey is not set"));
   }
   return nil
 }
@@ -4325,13 +5355,13 @@ func (p *QueryDataReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) 
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem67 string
+var _elem76 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem67 = v
+    _elem76 = v
 }
-    p.Paths = append(p.Paths, _elem67)
+    p.Paths = append(p.Paths, _elem76)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -4343,7 +5373,7 @@ func (p *QueryDataReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) 
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.StartTime = v
+  p.StartKey = v
 }
   return nil
 }
@@ -4352,48 +5382,80 @@ func (p *QueryDataReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) 
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 4: ", err)
 } else {
-  p.EndTime = v
+  p.EndKey = v
 }
   return nil
 }
 
 func (p *QueryDataReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
-  _, _, size, err := iprot.ReadMapBegin(ctx)
+  _, size, err := iprot.ReadListBegin(ctx)
   if err != nil {
-    return thrift.PrependError("error reading map begin: ", err)
+    return thrift.PrependError("error reading list begin: ", err)
   }
-  tMap := make(map[string][]string, size)
-  p.TagsList =  tMap
+  tSlice := make([]map[string][]string, 0, size)
+  p.TagsList =  tSlice
   for i := 0; i < size; i ++ {
-var _key68 string
-    if v, err := iprot.ReadString(ctx); err != nil {
-    return thrift.PrependError("error reading field 0: ", err)
-} else {
-    _key68 = v
-}
-    _, size, err := iprot.ReadListBegin(ctx)
+    _, _, size, err := iprot.ReadMapBegin(ctx)
     if err != nil {
-      return thrift.PrependError("error reading list begin: ", err)
+      return thrift.PrependError("error reading map begin: ", err)
     }
-    tSlice := make([]string, 0, size)
-    _val69 :=  tSlice
+    tMap := make(map[string][]string, size)
+    _elem77 :=  tMap
     for i := 0; i < size; i ++ {
-var _elem70 string
+var _key78 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _elem70 = v
+      _key78 = v
 }
-      _val69 = append(_val69, _elem70)
+      _, size, err := iprot.ReadListBegin(ctx)
+      if err != nil {
+        return thrift.PrependError("error reading list begin: ", err)
+      }
+      tSlice := make([]string, 0, size)
+      _val79 :=  tSlice
+      for i := 0; i < size; i ++ {
+var _elem80 string
+        if v, err := iprot.ReadString(ctx); err != nil {
+        return thrift.PrependError("error reading field 0: ", err)
+} else {
+        _elem80 = v
+}
+        _val79 = append(_val79, _elem80)
+      }
+      if err := iprot.ReadListEnd(ctx); err != nil {
+        return thrift.PrependError("error reading list end: ", err)
+      }
+      _elem77[_key78] = _val79
     }
-    if err := iprot.ReadListEnd(ctx); err != nil {
-      return thrift.PrependError("error reading list end: ", err)
+    if err := iprot.ReadMapEnd(ctx); err != nil {
+      return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList[_key68] = _val69
+    p.TagsList = append(p.TagsList, _elem77)
   }
-  if err := iprot.ReadMapEnd(ctx); err != nil {
-    return thrift.PrependError("error reading map end: ", err)
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *QueryDataReq)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
+  return nil
+}
+
+func (p *QueryDataReq)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 7: ", err)
+} else {
+  temp := TagFilterType(v)
+  p.FilterType = &temp
+}
   return nil
 }
 
@@ -4406,6 +5468,8 @@ func (p *QueryDataReq) Write(ctx context.Context, oprot thrift.TProtocol) error 
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
     if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
+    if err := p.writeField7(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -4443,51 +5507,83 @@ func (p *QueryDataReq) writeField2(ctx context.Context, oprot thrift.TProtocol) 
 }
 
 func (p *QueryDataReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "startTime", thrift.I64, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.StartTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.startTime (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startKey: ", p), err) }
   return err
 }
 
 func (p *QueryDataReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "endTime", thrift.I64, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.EndTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.endTime (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "endKey", thrift.I64, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EndKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endKey (4) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endKey: ", p), err) }
   return err
 }
 
 func (p *QueryDataReq) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
   if p.IsSetTagsList() {
-    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.MAP, 5); err != nil {
+    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.LIST, 5); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:tagsList: ", p), err) }
-    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(p.TagsList)); err != nil {
-      return thrift.PrependError("error writing map begin: ", err)
+    if err := oprot.WriteListBegin(ctx, thrift.MAP, len(p.TagsList)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
     }
-    for k, v := range p.TagsList {
-      if err := oprot.WriteString(ctx, string(k)); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
-      if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
-        return thrift.PrependError("error writing list begin: ", err)
+    for _, v := range p.TagsList {
+      if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(v)); err != nil {
+        return thrift.PrependError("error writing map begin: ", err)
       }
-      for _, v := range v {
-        if err := oprot.WriteString(ctx, string(v)); err != nil {
+      for k, v := range v {
+        if err := oprot.WriteString(ctx, string(k)); err != nil {
         return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
+          return thrift.PrependError("error writing list begin: ", err)
+        }
+        for _, v := range v {
+          if err := oprot.WriteString(ctx, string(v)); err != nil {
+          return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        }
+        if err := oprot.WriteListEnd(ctx); err != nil {
+          return thrift.PrependError("error writing list end: ", err)
+        }
       }
-      if err := oprot.WriteListEnd(ctx); err != nil {
-        return thrift.PrependError("error writing list end: ", err)
+      if err := oprot.WriteMapEnd(ctx); err != nil {
+        return thrift.PrependError("error writing map end: ", err)
       }
     }
-    if err := oprot.WriteMapEnd(ctx); err != nil {
-      return thrift.PrependError("error writing map end: ", err)
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
     }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field end error 5:tagsList: ", p), err) }
+  }
+  return err
+}
+
+func (p *QueryDataReq) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 6); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (6) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 6:timePrecision: ", p), err) }
+  }
+  return err
+}
+
+func (p *QueryDataReq) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetFilterType() {
+    if err := oprot.WriteFieldBegin(ctx, "filterType", thrift.I32, 7); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:filterType: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.FilterType)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.filterType (7) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:filterType: ", p), err) }
   }
   return err
 }
@@ -4501,19 +5597,35 @@ func (p *QueryDataReq) Equals(other *QueryDataReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src71 := other.Paths[i]
-    if _tgt != _src71 { return false }
+    _src81 := other.Paths[i]
+    if _tgt != _src81 { return false }
   }
-  if p.StartTime != other.StartTime { return false }
-  if p.EndTime != other.EndTime { return false }
+  if p.StartKey != other.StartKey { return false }
+  if p.EndKey != other.EndKey { return false }
   if len(p.TagsList) != len(other.TagsList) { return false }
-  for k, _tgt := range p.TagsList {
-    _src72 := other.TagsList[k]
-    if len(_tgt) != len(_src72) { return false }
-    for i, _tgt := range _tgt {
-      _src73 := _src72[i]
-      if _tgt != _src73 { return false }
+  for i, _tgt := range p.TagsList {
+    _src82 := other.TagsList[i]
+    if len(_tgt) != len(_src82) { return false }
+    for k, _tgt := range _tgt {
+      _src83 := _src82[k]
+      if len(_tgt) != len(_src83) { return false }
+      for i, _tgt := range _tgt {
+        _src84 := _src83[i]
+        if _tgt != _src84 { return false }
+      }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
+  }
+  if p.FilterType != other.FilterType {
+    if p.FilterType == nil || other.FilterType == nil {
+      return false
+    }
+    if (*p.FilterType) != (*other.FilterType) { return false }
   }
   return true
 }
@@ -4691,13 +5803,13 @@ func (p *QueryDataResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem74 string
+var _elem85 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem74 = v
+    _elem85 = v
 }
-    p.Paths = append(p.Paths, _elem74)
+    p.Paths = append(p.Paths, _elem85)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -4718,26 +5830,26 @@ func (p *QueryDataResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol)
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem75 :=  tMap
+    _elem86 :=  tMap
     for i := 0; i < size; i ++ {
-var _key76 string
+var _key87 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key76 = v
+      _key87 = v
 }
-var _val77 string
+var _val88 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val77 = v
+      _val88 = v
 }
-      _elem75[_key76] = _val77
+      _elem86[_key87] = _val88
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem75)
+    p.TagsList = append(p.TagsList, _elem86)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -4753,14 +5865,14 @@ func (p *QueryDataResp)  ReadField4(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem78 DataType
+var _elem89 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem78 = temp
+    _elem89 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem78)
+    p.DataTypeList = append(p.DataTypeList, _elem89)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -4896,22 +6008,22 @@ func (p *QueryDataResp) Equals(other *QueryDataResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src79 := other.Paths[i]
-    if _tgt != _src79 { return false }
+    _src90 := other.Paths[i]
+    if _tgt != _src90 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src80 := other.TagsList[i]
-    if len(_tgt) != len(_src80) { return false }
+    _src91 := other.TagsList[i]
+    if len(_tgt) != len(_src91) { return false }
     for k, _tgt := range _tgt {
-      _src81 := _src80[k]
-      if _tgt != _src81 { return false }
+      _src92 := _src91[k]
+      if _tgt != _src92 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src82 := other.DataTypeList[i]
-    if _tgt != _src82 { return false }
+    _src93 := other.DataTypeList[i]
+    if _tgt != _src93 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
   return true
@@ -5019,11 +6131,11 @@ func (p *AddStorageEnginesReq)  ReadField2(ctx context.Context, iprot thrift.TPr
   tSlice := make([]*StorageEngine, 0, size)
   p.StorageEngines =  tSlice
   for i := 0; i < size; i ++ {
-    _elem83 := &StorageEngine{}
-    if err := _elem83.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem83), err)
+    _elem94 := &StorageEngine{}
+    if err := _elem94.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem94), err)
     }
-    p.StorageEngines = append(p.StorageEngines, _elem83)
+    p.StorageEngines = append(p.StorageEngines, _elem94)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -5083,8 +6195,8 @@ func (p *AddStorageEnginesReq) Equals(other *AddStorageEnginesReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.StorageEngines) != len(other.StorageEngines) { return false }
   for i, _tgt := range p.StorageEngines {
-    _src84 := other.StorageEngines[i]
-    if !_tgt.Equals(_src84) { return false }
+    _src95 := other.StorageEngines[i]
+    if !_tgt.Equals(_src95) { return false }
   }
   return true
 }
@@ -5097,6 +6209,229 @@ func (p *AddStorageEnginesReq) String() string {
 }
 
 // Attributes:
+//  - SessionId
+//  - EngineId
+//  - NewParams_
+type AlterStorageEngineReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+  EngineId int64 `thrift:"engineId,2,required" db:"engineId" json:"engineId"`
+  NewParams_ map[string]string `thrift:"newParams,3,required" db:"newParams" json:"newParams"`
+}
+
+func NewAlterStorageEngineReq() *AlterStorageEngineReq {
+  return &AlterStorageEngineReq{}
+}
+
+
+func (p *AlterStorageEngineReq) GetSessionId() int64 {
+  return p.SessionId
+}
+
+func (p *AlterStorageEngineReq) GetEngineId() int64 {
+  return p.EngineId
+}
+
+func (p *AlterStorageEngineReq) GetNewParams_() map[string]string {
+  return p.NewParams_
+}
+func (p *AlterStorageEngineReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+  var issetEngineId bool = false;
+  var issetNewParams_ bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetEngineId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.MAP {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetNewParams_ = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  if !issetEngineId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EngineId is not set"));
+  }
+  if !issetNewParams_{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field NewParams_ is not set"));
+  }
+  return nil
+}
+
+func (p *AlterStorageEngineReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *AlterStorageEngineReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.EngineId = v
+}
+  return nil
+}
+
+func (p *AlterStorageEngineReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  _, _, size, err := iprot.ReadMapBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading map begin: ", err)
+  }
+  tMap := make(map[string]string, size)
+  p.NewParams_ =  tMap
+  for i := 0; i < size; i ++ {
+var _key96 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _key96 = v
+}
+var _val97 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _val97 = v
+}
+    p.NewParams_[_key96] = _val97
+  }
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
+  }
+  return nil
+}
+
+func (p *AlterStorageEngineReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "AlterStorageEngineReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *AlterStorageEngineReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *AlterStorageEngineReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "engineId", thrift.I64, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:engineId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EngineId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.engineId (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:engineId: ", p), err) }
+  return err
+}
+
+func (p *AlterStorageEngineReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "newParams", thrift.MAP, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:newParams: ", p), err) }
+  if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.STRING, len(p.NewParams_)); err != nil {
+    return thrift.PrependError("error writing map begin: ", err)
+  }
+  for k, v := range p.NewParams_ {
+    if err := oprot.WriteString(ctx, string(k)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    if err := oprot.WriteString(ctx, string(v)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+  }
+  if err := oprot.WriteMapEnd(ctx); err != nil {
+    return thrift.PrependError("error writing map end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:newParams: ", p), err) }
+  return err
+}
+
+func (p *AlterStorageEngineReq) Equals(other *AlterStorageEngineReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  if p.EngineId != other.EngineId { return false }
+  if len(p.NewParams_) != len(other.NewParams_) { return false }
+  for k, _tgt := range p.NewParams_ {
+    _src98 := other.NewParams_[k]
+    if _tgt != _src98 { return false }
+  }
+  return true
+}
+
+func (p *AlterStorageEngineReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("AlterStorageEngineReq(%+v)", *p)
+}
+
+// Attributes:
 //  - IP
 //  - Port
 //  - Type
@@ -5104,7 +6439,7 @@ func (p *AddStorageEnginesReq) String() string {
 type StorageEngine struct {
   IP string `thrift:"ip,1,required" db:"ip" json:"ip"`
   Port int32 `thrift:"port,2,required" db:"port" json:"port"`
-  Type string `thrift:"type,3,required" db:"type" json:"type"`
+  Type StorageEngineType `thrift:"type,3,required" db:"type" json:"type"`
   ExtraParams map[string]string `thrift:"extraParams,4,required" db:"extraParams" json:"extraParams"`
 }
 
@@ -5121,7 +6456,7 @@ func (p *StorageEngine) GetPort() int32 {
   return p.Port
 }
 
-func (p *StorageEngine) GetType() string {
+func (p *StorageEngine) GetType() StorageEngineType {
   return p.Type
 }
 
@@ -5168,7 +6503,7 @@ func (p *StorageEngine) Read(ctx context.Context, iprot thrift.TProtocol) error 
         }
       }
     case 3:
-      if fieldTypeId == thrift.STRING {
+      if fieldTypeId == thrift.I32 {
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
@@ -5235,10 +6570,11 @@ func (p *StorageEngine)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
 }
 
 func (p *StorageEngine)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadString(ctx); err != nil {
+  if v, err := iprot.ReadI32(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.Type = v
+  temp := StorageEngineType(v)
+  p.Type = temp
 }
   return nil
 }
@@ -5251,19 +6587,19 @@ func (p *StorageEngine)  ReadField4(ctx context.Context, iprot thrift.TProtocol)
   tMap := make(map[string]string, size)
   p.ExtraParams =  tMap
   for i := 0; i < size; i ++ {
-var _key85 string
+var _key99 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _key85 = v
+    _key99 = v
 }
-var _val86 string
+var _val100 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _val86 = v
+    _val100 = v
 }
-    p.ExtraParams[_key85] = _val86
+    p.ExtraParams[_key99] = _val100
   }
   if err := iprot.ReadMapEnd(ctx); err != nil {
     return thrift.PrependError("error reading map end: ", err)
@@ -5308,9 +6644,9 @@ func (p *StorageEngine) writeField2(ctx context.Context, oprot thrift.TProtocol)
 }
 
 func (p *StorageEngine) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "type", thrift.STRING, 3); err != nil {
+  if err := oprot.WriteFieldBegin(ctx, "type", thrift.I32, 3); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:type: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.Type)); err != nil {
+  if err := oprot.WriteI32(ctx, int32(p.Type)); err != nil {
   return thrift.PrependError(fmt.Sprintf("%T.type (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write field end error 3:type: ", p), err) }
@@ -5348,8 +6684,8 @@ func (p *StorageEngine) Equals(other *StorageEngine) bool {
   if p.Type != other.Type { return false }
   if len(p.ExtraParams) != len(other.ExtraParams) { return false }
   for k, _tgt := range p.ExtraParams {
-    _src87 := other.ExtraParams[k]
-    if _tgt != _src87 { return false }
+    _src101 := other.ExtraParams[k]
+    if _tgt != _src101 { return false }
   }
   return true
 }
@@ -5364,17 +6700,21 @@ func (p *StorageEngine) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - StartTime
-//  - EndTime
+//  - StartKey
+//  - EndKey
 //  - AggregateType
 //  - TagsList
+//  - TimePrecision
+//  - FilterType
 type AggregateQueryReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  StartTime int64 `thrift:"startTime,3,required" db:"startTime" json:"startTime"`
-  EndTime int64 `thrift:"endTime,4,required" db:"endTime" json:"endTime"`
+  StartKey int64 `thrift:"startKey,3,required" db:"startKey" json:"startKey"`
+  EndKey int64 `thrift:"endKey,4,required" db:"endKey" json:"endKey"`
   AggregateType AggregateType `thrift:"aggregateType,5,required" db:"aggregateType" json:"aggregateType"`
-  TagsList map[string][]string `thrift:"tagsList,6" db:"tagsList" json:"tagsList,omitempty"`
+  TagsList []map[string][]string `thrift:"tagsList,6" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,7" db:"timePrecision" json:"timePrecision,omitempty"`
+  FilterType *TagFilterType `thrift:"filterType,8" db:"filterType" json:"filterType,omitempty"`
 }
 
 func NewAggregateQueryReq() *AggregateQueryReq {
@@ -5390,24 +6730,46 @@ func (p *AggregateQueryReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *AggregateQueryReq) GetStartTime() int64 {
-  return p.StartTime
+func (p *AggregateQueryReq) GetStartKey() int64 {
+  return p.StartKey
 }
 
-func (p *AggregateQueryReq) GetEndTime() int64 {
-  return p.EndTime
+func (p *AggregateQueryReq) GetEndKey() int64 {
+  return p.EndKey
 }
 
 func (p *AggregateQueryReq) GetAggregateType() AggregateType {
   return p.AggregateType
 }
-var AggregateQueryReq_TagsList_DEFAULT map[string][]string
+var AggregateQueryReq_TagsList_DEFAULT []map[string][]string
 
-func (p *AggregateQueryReq) GetTagsList() map[string][]string {
+func (p *AggregateQueryReq) GetTagsList() []map[string][]string {
   return p.TagsList
+}
+var AggregateQueryReq_TimePrecision_DEFAULT TimePrecision
+func (p *AggregateQueryReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return AggregateQueryReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
+var AggregateQueryReq_FilterType_DEFAULT TagFilterType
+func (p *AggregateQueryReq) GetFilterType() TagFilterType {
+  if !p.IsSetFilterType() {
+    return AggregateQueryReq_FilterType_DEFAULT
+  }
+return *p.FilterType
 }
 func (p *AggregateQueryReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *AggregateQueryReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
+}
+
+func (p *AggregateQueryReq) IsSetFilterType() bool {
+  return p.FilterType != nil
 }
 
 func (p *AggregateQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -5417,8 +6779,8 @@ func (p *AggregateQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) er
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetStartTime bool = false;
-  var issetEndTime bool = false;
+  var issetStartKey bool = false;
+  var issetEndKey bool = false;
   var issetAggregateType bool = false;
 
   for {
@@ -5455,7 +6817,7 @@ func (p *AggregateQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) er
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetStartTime = true
+        issetStartKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -5466,7 +6828,7 @@ func (p *AggregateQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) er
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetEndTime = true
+        issetEndKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -5484,8 +6846,28 @@ func (p *AggregateQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) er
         }
       }
     case 6:
-      if fieldTypeId == thrift.MAP {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 7:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField7(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 8:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField8(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -5511,11 +6893,11 @@ func (p *AggregateQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) er
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetStartTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTime is not set"));
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
   }
-  if !issetEndTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndTime is not set"));
+  if !issetEndKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndKey is not set"));
   }
   if !issetAggregateType{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AggregateType is not set"));
@@ -5540,13 +6922,13 @@ func (p *AggregateQueryReq)  ReadField2(ctx context.Context, iprot thrift.TProto
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem88 string
+var _elem102 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem88 = v
+    _elem102 = v
 }
-    p.Paths = append(p.Paths, _elem88)
+    p.Paths = append(p.Paths, _elem102)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -5558,7 +6940,7 @@ func (p *AggregateQueryReq)  ReadField3(ctx context.Context, iprot thrift.TProto
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.StartTime = v
+  p.StartKey = v
 }
   return nil
 }
@@ -5567,7 +6949,7 @@ func (p *AggregateQueryReq)  ReadField4(ctx context.Context, iprot thrift.TProto
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 4: ", err)
 } else {
-  p.EndTime = v
+  p.EndKey = v
 }
   return nil
 }
@@ -5583,42 +6965,74 @@ func (p *AggregateQueryReq)  ReadField5(ctx context.Context, iprot thrift.TProto
 }
 
 func (p *AggregateQueryReq)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
-  _, _, size, err := iprot.ReadMapBegin(ctx)
+  _, size, err := iprot.ReadListBegin(ctx)
   if err != nil {
-    return thrift.PrependError("error reading map begin: ", err)
+    return thrift.PrependError("error reading list begin: ", err)
   }
-  tMap := make(map[string][]string, size)
-  p.TagsList =  tMap
+  tSlice := make([]map[string][]string, 0, size)
+  p.TagsList =  tSlice
   for i := 0; i < size; i ++ {
-var _key89 string
-    if v, err := iprot.ReadString(ctx); err != nil {
-    return thrift.PrependError("error reading field 0: ", err)
-} else {
-    _key89 = v
-}
-    _, size, err := iprot.ReadListBegin(ctx)
+    _, _, size, err := iprot.ReadMapBegin(ctx)
     if err != nil {
-      return thrift.PrependError("error reading list begin: ", err)
+      return thrift.PrependError("error reading map begin: ", err)
     }
-    tSlice := make([]string, 0, size)
-    _val90 :=  tSlice
+    tMap := make(map[string][]string, size)
+    _elem103 :=  tMap
     for i := 0; i < size; i ++ {
-var _elem91 string
+var _key104 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _elem91 = v
+      _key104 = v
 }
-      _val90 = append(_val90, _elem91)
+      _, size, err := iprot.ReadListBegin(ctx)
+      if err != nil {
+        return thrift.PrependError("error reading list begin: ", err)
+      }
+      tSlice := make([]string, 0, size)
+      _val105 :=  tSlice
+      for i := 0; i < size; i ++ {
+var _elem106 string
+        if v, err := iprot.ReadString(ctx); err != nil {
+        return thrift.PrependError("error reading field 0: ", err)
+} else {
+        _elem106 = v
+}
+        _val105 = append(_val105, _elem106)
+      }
+      if err := iprot.ReadListEnd(ctx); err != nil {
+        return thrift.PrependError("error reading list end: ", err)
+      }
+      _elem103[_key104] = _val105
     }
-    if err := iprot.ReadListEnd(ctx); err != nil {
-      return thrift.PrependError("error reading list end: ", err)
+    if err := iprot.ReadMapEnd(ctx); err != nil {
+      return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList[_key89] = _val90
+    p.TagsList = append(p.TagsList, _elem103)
   }
-  if err := iprot.ReadMapEnd(ctx); err != nil {
-    return thrift.PrependError("error reading map end: ", err)
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *AggregateQueryReq)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 7: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
+  return nil
+}
+
+func (p *AggregateQueryReq)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  temp := TagFilterType(v)
+  p.FilterType = &temp
+}
   return nil
 }
 
@@ -5632,6 +7046,8 @@ func (p *AggregateQueryReq) Write(ctx context.Context, oprot thrift.TProtocol) e
     if err := p.writeField4(ctx, oprot); err != nil { return err }
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
+    if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -5669,22 +7085,22 @@ func (p *AggregateQueryReq) writeField2(ctx context.Context, oprot thrift.TProto
 }
 
 func (p *AggregateQueryReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "startTime", thrift.I64, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.StartTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.startTime (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startKey: ", p), err) }
   return err
 }
 
 func (p *AggregateQueryReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "endTime", thrift.I64, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.EndTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.endTime (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "endKey", thrift.I64, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EndKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endKey (4) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endKey: ", p), err) }
   return err
 }
 
@@ -5700,30 +7116,62 @@ func (p *AggregateQueryReq) writeField5(ctx context.Context, oprot thrift.TProto
 
 func (p *AggregateQueryReq) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
   if p.IsSetTagsList() {
-    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.MAP, 6); err != nil {
+    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.LIST, 6); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:tagsList: ", p), err) }
-    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(p.TagsList)); err != nil {
-      return thrift.PrependError("error writing map begin: ", err)
+    if err := oprot.WriteListBegin(ctx, thrift.MAP, len(p.TagsList)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
     }
-    for k, v := range p.TagsList {
-      if err := oprot.WriteString(ctx, string(k)); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
-      if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
-        return thrift.PrependError("error writing list begin: ", err)
+    for _, v := range p.TagsList {
+      if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(v)); err != nil {
+        return thrift.PrependError("error writing map begin: ", err)
       }
-      for _, v := range v {
-        if err := oprot.WriteString(ctx, string(v)); err != nil {
+      for k, v := range v {
+        if err := oprot.WriteString(ctx, string(k)); err != nil {
         return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
+          return thrift.PrependError("error writing list begin: ", err)
+        }
+        for _, v := range v {
+          if err := oprot.WriteString(ctx, string(v)); err != nil {
+          return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        }
+        if err := oprot.WriteListEnd(ctx); err != nil {
+          return thrift.PrependError("error writing list end: ", err)
+        }
       }
-      if err := oprot.WriteListEnd(ctx); err != nil {
-        return thrift.PrependError("error writing list end: ", err)
+      if err := oprot.WriteMapEnd(ctx); err != nil {
+        return thrift.PrependError("error writing map end: ", err)
       }
     }
-    if err := oprot.WriteMapEnd(ctx); err != nil {
-      return thrift.PrependError("error writing map end: ", err)
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
     }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field end error 6:tagsList: ", p), err) }
+  }
+  return err
+}
+
+func (p *AggregateQueryReq) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 7); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (7) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:timePrecision: ", p), err) }
+  }
+  return err
+}
+
+func (p *AggregateQueryReq) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetFilterType() {
+    if err := oprot.WriteFieldBegin(ctx, "filterType", thrift.I32, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:filterType: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.FilterType)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.filterType (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:filterType: ", p), err) }
   }
   return err
 }
@@ -5737,20 +7185,36 @@ func (p *AggregateQueryReq) Equals(other *AggregateQueryReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src92 := other.Paths[i]
-    if _tgt != _src92 { return false }
+    _src107 := other.Paths[i]
+    if _tgt != _src107 { return false }
   }
-  if p.StartTime != other.StartTime { return false }
-  if p.EndTime != other.EndTime { return false }
+  if p.StartKey != other.StartKey { return false }
+  if p.EndKey != other.EndKey { return false }
   if p.AggregateType != other.AggregateType { return false }
   if len(p.TagsList) != len(other.TagsList) { return false }
-  for k, _tgt := range p.TagsList {
-    _src93 := other.TagsList[k]
-    if len(_tgt) != len(_src93) { return false }
-    for i, _tgt := range _tgt {
-      _src94 := _src93[i]
-      if _tgt != _src94 { return false }
+  for i, _tgt := range p.TagsList {
+    _src108 := other.TagsList[i]
+    if len(_tgt) != len(_src108) { return false }
+    for k, _tgt := range _tgt {
+      _src109 := _src108[k]
+      if len(_tgt) != len(_src109) { return false }
+      for i, _tgt := range _tgt {
+        _src110 := _src109[i]
+        if _tgt != _src110 { return false }
+      }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
+  }
+  if p.FilterType != other.FilterType {
+    if p.FilterType == nil || other.FilterType == nil {
+      return false
+    }
+    if (*p.FilterType) != (*other.FilterType) { return false }
   }
   return true
 }
@@ -5767,14 +7231,14 @@ func (p *AggregateQueryReq) String() string {
 //  - Paths
 //  - TagsList
 //  - DataTypeList
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 type AggregateQueryResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
   Paths []string `thrift:"paths,2" db:"paths" json:"paths,omitempty"`
   TagsList []map[string]string `thrift:"tagsList,3" db:"tagsList" json:"tagsList,omitempty"`
   DataTypeList []DataType `thrift:"dataTypeList,4" db:"dataTypeList" json:"dataTypeList,omitempty"`
-  Timestamps []byte `thrift:"timestamps,5" db:"timestamps" json:"timestamps,omitempty"`
+  Keys []byte `thrift:"keys,5" db:"keys" json:"keys,omitempty"`
   ValuesList []byte `thrift:"valuesList,6" db:"valuesList" json:"valuesList,omitempty"`
 }
 
@@ -5804,10 +7268,10 @@ var AggregateQueryResp_DataTypeList_DEFAULT []DataType
 func (p *AggregateQueryResp) GetDataTypeList() []DataType {
   return p.DataTypeList
 }
-var AggregateQueryResp_Timestamps_DEFAULT []byte
+var AggregateQueryResp_Keys_DEFAULT []byte
 
-func (p *AggregateQueryResp) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *AggregateQueryResp) GetKeys() []byte {
+  return p.Keys
 }
 var AggregateQueryResp_ValuesList_DEFAULT []byte
 
@@ -5830,8 +7294,8 @@ func (p *AggregateQueryResp) IsSetDataTypeList() bool {
   return p.DataTypeList != nil
 }
 
-func (p *AggregateQueryResp) IsSetTimestamps() bool {
-  return p.Timestamps != nil
+func (p *AggregateQueryResp) IsSetKeys() bool {
+  return p.Keys != nil
 }
 
 func (p *AggregateQueryResp) IsSetValuesList() bool {
@@ -5947,13 +7411,13 @@ func (p *AggregateQueryResp)  ReadField2(ctx context.Context, iprot thrift.TProt
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem95 string
+var _elem111 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem95 = v
+    _elem111 = v
 }
-    p.Paths = append(p.Paths, _elem95)
+    p.Paths = append(p.Paths, _elem111)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -5974,26 +7438,26 @@ func (p *AggregateQueryResp)  ReadField3(ctx context.Context, iprot thrift.TProt
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem96 :=  tMap
+    _elem112 :=  tMap
     for i := 0; i < size; i ++ {
-var _key97 string
+var _key113 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key97 = v
+      _key113 = v
 }
-var _val98 string
+var _val114 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val98 = v
+      _val114 = v
 }
-      _elem96[_key97] = _val98
+      _elem112[_key113] = _val114
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem96)
+    p.TagsList = append(p.TagsList, _elem112)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -6009,14 +7473,14 @@ func (p *AggregateQueryResp)  ReadField4(ctx context.Context, iprot thrift.TProt
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem99 DataType
+var _elem115 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem99 = temp
+    _elem115 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem99)
+    p.DataTypeList = append(p.DataTypeList, _elem115)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -6028,7 +7492,7 @@ func (p *AggregateQueryResp)  ReadField5(ctx context.Context, iprot thrift.TProt
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 5: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -6142,13 +7606,13 @@ func (p *AggregateQueryResp) writeField4(ctx context.Context, oprot thrift.TProt
 }
 
 func (p *AggregateQueryResp) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if p.IsSetTimestamps() {
-    if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 5); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:timestamps: ", p), err) }
-    if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T.timestamps (5) field write error: ", p), err) }
+  if p.IsSetKeys() {
+    if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 5); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:keys: ", p), err) }
+    if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.keys (5) field write error: ", p), err) }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field end error 5:timestamps: ", p), err) }
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 5:keys: ", p), err) }
   }
   return err
 }
@@ -6174,24 +7638,24 @@ func (p *AggregateQueryResp) Equals(other *AggregateQueryResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src100 := other.Paths[i]
-    if _tgt != _src100 { return false }
+    _src116 := other.Paths[i]
+    if _tgt != _src116 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src101 := other.TagsList[i]
-    if len(_tgt) != len(_src101) { return false }
+    _src117 := other.TagsList[i]
+    if len(_tgt) != len(_src117) { return false }
     for k, _tgt := range _tgt {
-      _src102 := _src101[k]
-      if _tgt != _src102 { return false }
+      _src118 := _src117[k]
+      if _tgt != _src118 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src103 := other.DataTypeList[i]
-    if _tgt != _src103 { return false }
+    _src119 := other.DataTypeList[i]
+    if _tgt != _src119 { return false }
   }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if bytes.Compare(p.ValuesList, other.ValuesList) != 0 { return false }
   return true
 }
@@ -6206,13 +7670,17 @@ func (p *AggregateQueryResp) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - StartTime
+//  - StartKey
 //  - TagsList
+//  - TimePrecision
+//  - FilterType
 type LastQueryReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  StartTime int64 `thrift:"startTime,3,required" db:"startTime" json:"startTime"`
-  TagsList map[string][]string `thrift:"tagsList,4" db:"tagsList" json:"tagsList,omitempty"`
+  StartKey int64 `thrift:"startKey,3,required" db:"startKey" json:"startKey"`
+  TagsList []map[string][]string `thrift:"tagsList,4" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,5" db:"timePrecision" json:"timePrecision,omitempty"`
+  FilterType *TagFilterType `thrift:"filterType,6" db:"filterType" json:"filterType,omitempty"`
 }
 
 func NewLastQueryReq() *LastQueryReq {
@@ -6228,16 +7696,38 @@ func (p *LastQueryReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *LastQueryReq) GetStartTime() int64 {
-  return p.StartTime
+func (p *LastQueryReq) GetStartKey() int64 {
+  return p.StartKey
 }
-var LastQueryReq_TagsList_DEFAULT map[string][]string
+var LastQueryReq_TagsList_DEFAULT []map[string][]string
 
-func (p *LastQueryReq) GetTagsList() map[string][]string {
+func (p *LastQueryReq) GetTagsList() []map[string][]string {
   return p.TagsList
+}
+var LastQueryReq_TimePrecision_DEFAULT TimePrecision
+func (p *LastQueryReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return LastQueryReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
+var LastQueryReq_FilterType_DEFAULT TagFilterType
+func (p *LastQueryReq) GetFilterType() TagFilterType {
+  if !p.IsSetFilterType() {
+    return LastQueryReq_FilterType_DEFAULT
+  }
+return *p.FilterType
 }
 func (p *LastQueryReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *LastQueryReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
+}
+
+func (p *LastQueryReq) IsSetFilterType() bool {
+  return p.FilterType != nil
 }
 
 func (p *LastQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -6247,7 +7737,7 @@ func (p *LastQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetStartTime bool = false;
+  var issetStartKey bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -6283,15 +7773,35 @@ func (p *LastQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetStartTime = true
+        issetStartKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
         }
       }
     case 4:
-      if fieldTypeId == thrift.MAP {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 5:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField6(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -6317,8 +7827,8 @@ func (p *LastQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetStartTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTime is not set"));
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
   }
   return nil
 }
@@ -6340,13 +7850,13 @@ func (p *LastQueryReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) 
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem104 string
+var _elem120 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem104 = v
+    _elem120 = v
 }
-    p.Paths = append(p.Paths, _elem104)
+    p.Paths = append(p.Paths, _elem120)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -6358,48 +7868,80 @@ func (p *LastQueryReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) 
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.StartTime = v
+  p.StartKey = v
 }
   return nil
 }
 
 func (p *LastQueryReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
-  _, _, size, err := iprot.ReadMapBegin(ctx)
+  _, size, err := iprot.ReadListBegin(ctx)
   if err != nil {
-    return thrift.PrependError("error reading map begin: ", err)
+    return thrift.PrependError("error reading list begin: ", err)
   }
-  tMap := make(map[string][]string, size)
-  p.TagsList =  tMap
+  tSlice := make([]map[string][]string, 0, size)
+  p.TagsList =  tSlice
   for i := 0; i < size; i ++ {
-var _key105 string
-    if v, err := iprot.ReadString(ctx); err != nil {
-    return thrift.PrependError("error reading field 0: ", err)
-} else {
-    _key105 = v
-}
-    _, size, err := iprot.ReadListBegin(ctx)
+    _, _, size, err := iprot.ReadMapBegin(ctx)
     if err != nil {
-      return thrift.PrependError("error reading list begin: ", err)
+      return thrift.PrependError("error reading map begin: ", err)
     }
-    tSlice := make([]string, 0, size)
-    _val106 :=  tSlice
+    tMap := make(map[string][]string, size)
+    _elem121 :=  tMap
     for i := 0; i < size; i ++ {
-var _elem107 string
+var _key122 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _elem107 = v
+      _key122 = v
 }
-      _val106 = append(_val106, _elem107)
+      _, size, err := iprot.ReadListBegin(ctx)
+      if err != nil {
+        return thrift.PrependError("error reading list begin: ", err)
+      }
+      tSlice := make([]string, 0, size)
+      _val123 :=  tSlice
+      for i := 0; i < size; i ++ {
+var _elem124 string
+        if v, err := iprot.ReadString(ctx); err != nil {
+        return thrift.PrependError("error reading field 0: ", err)
+} else {
+        _elem124 = v
+}
+        _val123 = append(_val123, _elem124)
+      }
+      if err := iprot.ReadListEnd(ctx); err != nil {
+        return thrift.PrependError("error reading list end: ", err)
+      }
+      _elem121[_key122] = _val123
     }
-    if err := iprot.ReadListEnd(ctx); err != nil {
-      return thrift.PrependError("error reading list end: ", err)
+    if err := iprot.ReadMapEnd(ctx); err != nil {
+      return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList[_key105] = _val106
+    p.TagsList = append(p.TagsList, _elem121)
   }
-  if err := iprot.ReadMapEnd(ctx); err != nil {
-    return thrift.PrependError("error reading map end: ", err)
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *LastQueryReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 5: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
+  return nil
+}
+
+func (p *LastQueryReq)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  temp := TagFilterType(v)
+  p.FilterType = &temp
+}
   return nil
 }
 
@@ -6411,6 +7953,8 @@ func (p *LastQueryReq) Write(ctx context.Context, oprot thrift.TProtocol) error 
     if err := p.writeField2(ctx, oprot); err != nil { return err }
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
+    if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -6448,41 +7992,73 @@ func (p *LastQueryReq) writeField2(ctx context.Context, oprot thrift.TProtocol) 
 }
 
 func (p *LastQueryReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "startTime", thrift.I64, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.StartTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.startTime (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startKey: ", p), err) }
   return err
 }
 
 func (p *LastQueryReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
   if p.IsSetTagsList() {
-    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.MAP, 4); err != nil {
+    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.LIST, 4); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:tagsList: ", p), err) }
-    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(p.TagsList)); err != nil {
-      return thrift.PrependError("error writing map begin: ", err)
+    if err := oprot.WriteListBegin(ctx, thrift.MAP, len(p.TagsList)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
     }
-    for k, v := range p.TagsList {
-      if err := oprot.WriteString(ctx, string(k)); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
-      if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
-        return thrift.PrependError("error writing list begin: ", err)
+    for _, v := range p.TagsList {
+      if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(v)); err != nil {
+        return thrift.PrependError("error writing map begin: ", err)
       }
-      for _, v := range v {
-        if err := oprot.WriteString(ctx, string(v)); err != nil {
+      for k, v := range v {
+        if err := oprot.WriteString(ctx, string(k)); err != nil {
         return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
+          return thrift.PrependError("error writing list begin: ", err)
+        }
+        for _, v := range v {
+          if err := oprot.WriteString(ctx, string(v)); err != nil {
+          return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        }
+        if err := oprot.WriteListEnd(ctx); err != nil {
+          return thrift.PrependError("error writing list end: ", err)
+        }
       }
-      if err := oprot.WriteListEnd(ctx); err != nil {
-        return thrift.PrependError("error writing list end: ", err)
+      if err := oprot.WriteMapEnd(ctx); err != nil {
+        return thrift.PrependError("error writing map end: ", err)
       }
     }
-    if err := oprot.WriteMapEnd(ctx); err != nil {
-      return thrift.PrependError("error writing map end: ", err)
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
     }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field end error 4:tagsList: ", p), err) }
+  }
+  return err
+}
+
+func (p *LastQueryReq) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 5); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (5) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 5:timePrecision: ", p), err) }
+  }
+  return err
+}
+
+func (p *LastQueryReq) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetFilterType() {
+    if err := oprot.WriteFieldBegin(ctx, "filterType", thrift.I32, 6); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:filterType: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.FilterType)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.filterType (6) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 6:filterType: ", p), err) }
   }
   return err
 }
@@ -6496,18 +8072,34 @@ func (p *LastQueryReq) Equals(other *LastQueryReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src108 := other.Paths[i]
-    if _tgt != _src108 { return false }
+    _src125 := other.Paths[i]
+    if _tgt != _src125 { return false }
   }
-  if p.StartTime != other.StartTime { return false }
+  if p.StartKey != other.StartKey { return false }
   if len(p.TagsList) != len(other.TagsList) { return false }
-  for k, _tgt := range p.TagsList {
-    _src109 := other.TagsList[k]
-    if len(_tgt) != len(_src109) { return false }
-    for i, _tgt := range _tgt {
-      _src110 := _src109[i]
-      if _tgt != _src110 { return false }
+  for i, _tgt := range p.TagsList {
+    _src126 := other.TagsList[i]
+    if len(_tgt) != len(_src126) { return false }
+    for k, _tgt := range _tgt {
+      _src127 := _src126[k]
+      if len(_tgt) != len(_src127) { return false }
+      for i, _tgt := range _tgt {
+        _src128 := _src127[i]
+        if _tgt != _src128 { return false }
+      }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
+  }
+  if p.FilterType != other.FilterType {
+    if p.FilterType == nil || other.FilterType == nil {
+      return false
+    }
+    if (*p.FilterType) != (*other.FilterType) { return false }
   }
   return true
 }
@@ -6685,13 +8277,13 @@ func (p *LastQueryResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem111 string
+var _elem129 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem111 = v
+    _elem129 = v
 }
-    p.Paths = append(p.Paths, _elem111)
+    p.Paths = append(p.Paths, _elem129)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -6712,26 +8304,26 @@ func (p *LastQueryResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol)
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem112 :=  tMap
+    _elem130 :=  tMap
     for i := 0; i < size; i ++ {
-var _key113 string
+var _key131 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key113 = v
+      _key131 = v
 }
-var _val114 string
+var _val132 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val114 = v
+      _val132 = v
 }
-      _elem112[_key113] = _val114
+      _elem130[_key131] = _val132
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem112)
+    p.TagsList = append(p.TagsList, _elem130)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -6747,14 +8339,14 @@ func (p *LastQueryResp)  ReadField4(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem115 DataType
+var _elem133 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem115 = temp
+    _elem133 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem115)
+    p.DataTypeList = append(p.DataTypeList, _elem133)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -6890,22 +8482,22 @@ func (p *LastQueryResp) Equals(other *LastQueryResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src116 := other.Paths[i]
-    if _tgt != _src116 { return false }
+    _src134 := other.Paths[i]
+    if _tgt != _src134 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src117 := other.TagsList[i]
-    if len(_tgt) != len(_src117) { return false }
+    _src135 := other.TagsList[i]
+    if len(_tgt) != len(_src135) { return false }
     for k, _tgt := range _tgt {
-      _src118 := _src117[k]
-      if _tgt != _src118 { return false }
+      _src136 := _src135[k]
+      if _tgt != _src136 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src119 := other.DataTypeList[i]
-    if _tgt != _src119 { return false }
+    _src137 := other.DataTypeList[i]
+    if _tgt != _src137 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
   return true
@@ -6921,19 +8513,23 @@ func (p *LastQueryResp) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - StartTime
-//  - EndTime
+//  - StartKey
+//  - EndKey
 //  - AggregateType
 //  - Precision
 //  - TagsList
+//  - TimePrecision
+//  - FilterType
 type DownsampleQueryReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  StartTime int64 `thrift:"startTime,3,required" db:"startTime" json:"startTime"`
-  EndTime int64 `thrift:"endTime,4,required" db:"endTime" json:"endTime"`
+  StartKey int64 `thrift:"startKey,3,required" db:"startKey" json:"startKey"`
+  EndKey int64 `thrift:"endKey,4,required" db:"endKey" json:"endKey"`
   AggregateType AggregateType `thrift:"aggregateType,5,required" db:"aggregateType" json:"aggregateType"`
   Precision int64 `thrift:"precision,6,required" db:"precision" json:"precision"`
-  TagsList map[string][]string `thrift:"tagsList,7" db:"tagsList" json:"tagsList,omitempty"`
+  TagsList []map[string][]string `thrift:"tagsList,7" db:"tagsList" json:"tagsList,omitempty"`
+  TimePrecision *TimePrecision `thrift:"timePrecision,8" db:"timePrecision" json:"timePrecision,omitempty"`
+  FilterType *TagFilterType `thrift:"filterType,9" db:"filterType" json:"filterType,omitempty"`
 }
 
 func NewDownsampleQueryReq() *DownsampleQueryReq {
@@ -6949,12 +8545,12 @@ func (p *DownsampleQueryReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *DownsampleQueryReq) GetStartTime() int64 {
-  return p.StartTime
+func (p *DownsampleQueryReq) GetStartKey() int64 {
+  return p.StartKey
 }
 
-func (p *DownsampleQueryReq) GetEndTime() int64 {
-  return p.EndTime
+func (p *DownsampleQueryReq) GetEndKey() int64 {
+  return p.EndKey
 }
 
 func (p *DownsampleQueryReq) GetAggregateType() AggregateType {
@@ -6964,13 +8560,35 @@ func (p *DownsampleQueryReq) GetAggregateType() AggregateType {
 func (p *DownsampleQueryReq) GetPrecision() int64 {
   return p.Precision
 }
-var DownsampleQueryReq_TagsList_DEFAULT map[string][]string
+var DownsampleQueryReq_TagsList_DEFAULT []map[string][]string
 
-func (p *DownsampleQueryReq) GetTagsList() map[string][]string {
+func (p *DownsampleQueryReq) GetTagsList() []map[string][]string {
   return p.TagsList
+}
+var DownsampleQueryReq_TimePrecision_DEFAULT TimePrecision
+func (p *DownsampleQueryReq) GetTimePrecision() TimePrecision {
+  if !p.IsSetTimePrecision() {
+    return DownsampleQueryReq_TimePrecision_DEFAULT
+  }
+return *p.TimePrecision
+}
+var DownsampleQueryReq_FilterType_DEFAULT TagFilterType
+func (p *DownsampleQueryReq) GetFilterType() TagFilterType {
+  if !p.IsSetFilterType() {
+    return DownsampleQueryReq_FilterType_DEFAULT
+  }
+return *p.FilterType
 }
 func (p *DownsampleQueryReq) IsSetTagsList() bool {
   return p.TagsList != nil
+}
+
+func (p *DownsampleQueryReq) IsSetTimePrecision() bool {
+  return p.TimePrecision != nil
+}
+
+func (p *DownsampleQueryReq) IsSetFilterType() bool {
+  return p.FilterType != nil
 }
 
 func (p *DownsampleQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -6980,8 +8598,8 @@ func (p *DownsampleQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) e
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetStartTime bool = false;
-  var issetEndTime bool = false;
+  var issetStartKey bool = false;
+  var issetEndKey bool = false;
   var issetAggregateType bool = false;
   var issetPrecision bool = false;
 
@@ -7019,7 +8637,7 @@ func (p *DownsampleQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) e
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetStartTime = true
+        issetStartKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -7030,7 +8648,7 @@ func (p *DownsampleQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) e
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetEndTime = true
+        issetEndKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -7059,8 +8677,28 @@ func (p *DownsampleQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) e
         }
       }
     case 7:
-      if fieldTypeId == thrift.MAP {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField7(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 8:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField8(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 9:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField9(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -7086,11 +8724,11 @@ func (p *DownsampleQueryReq) Read(ctx context.Context, iprot thrift.TProtocol) e
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetStartTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTime is not set"));
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
   }
-  if !issetEndTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndTime is not set"));
+  if !issetEndKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndKey is not set"));
   }
   if !issetAggregateType{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field AggregateType is not set"));
@@ -7118,13 +8756,13 @@ func (p *DownsampleQueryReq)  ReadField2(ctx context.Context, iprot thrift.TProt
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem120 string
+var _elem138 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem120 = v
+    _elem138 = v
 }
-    p.Paths = append(p.Paths, _elem120)
+    p.Paths = append(p.Paths, _elem138)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -7136,7 +8774,7 @@ func (p *DownsampleQueryReq)  ReadField3(ctx context.Context, iprot thrift.TProt
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.StartTime = v
+  p.StartKey = v
 }
   return nil
 }
@@ -7145,7 +8783,7 @@ func (p *DownsampleQueryReq)  ReadField4(ctx context.Context, iprot thrift.TProt
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 4: ", err)
 } else {
-  p.EndTime = v
+  p.EndKey = v
 }
   return nil
 }
@@ -7170,42 +8808,74 @@ func (p *DownsampleQueryReq)  ReadField6(ctx context.Context, iprot thrift.TProt
 }
 
 func (p *DownsampleQueryReq)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
-  _, _, size, err := iprot.ReadMapBegin(ctx)
+  _, size, err := iprot.ReadListBegin(ctx)
   if err != nil {
-    return thrift.PrependError("error reading map begin: ", err)
+    return thrift.PrependError("error reading list begin: ", err)
   }
-  tMap := make(map[string][]string, size)
-  p.TagsList =  tMap
+  tSlice := make([]map[string][]string, 0, size)
+  p.TagsList =  tSlice
   for i := 0; i < size; i ++ {
-var _key121 string
-    if v, err := iprot.ReadString(ctx); err != nil {
-    return thrift.PrependError("error reading field 0: ", err)
-} else {
-    _key121 = v
-}
-    _, size, err := iprot.ReadListBegin(ctx)
+    _, _, size, err := iprot.ReadMapBegin(ctx)
     if err != nil {
-      return thrift.PrependError("error reading list begin: ", err)
+      return thrift.PrependError("error reading map begin: ", err)
     }
-    tSlice := make([]string, 0, size)
-    _val122 :=  tSlice
+    tMap := make(map[string][]string, size)
+    _elem139 :=  tMap
     for i := 0; i < size; i ++ {
-var _elem123 string
+var _key140 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _elem123 = v
+      _key140 = v
 }
-      _val122 = append(_val122, _elem123)
+      _, size, err := iprot.ReadListBegin(ctx)
+      if err != nil {
+        return thrift.PrependError("error reading list begin: ", err)
+      }
+      tSlice := make([]string, 0, size)
+      _val141 :=  tSlice
+      for i := 0; i < size; i ++ {
+var _elem142 string
+        if v, err := iprot.ReadString(ctx); err != nil {
+        return thrift.PrependError("error reading field 0: ", err)
+} else {
+        _elem142 = v
+}
+        _val141 = append(_val141, _elem142)
+      }
+      if err := iprot.ReadListEnd(ctx); err != nil {
+        return thrift.PrependError("error reading list end: ", err)
+      }
+      _elem139[_key140] = _val141
     }
-    if err := iprot.ReadListEnd(ctx); err != nil {
-      return thrift.PrependError("error reading list end: ", err)
+    if err := iprot.ReadMapEnd(ctx); err != nil {
+      return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList[_key121] = _val122
+    p.TagsList = append(p.TagsList, _elem139)
   }
-  if err := iprot.ReadMapEnd(ctx); err != nil {
-    return thrift.PrependError("error reading map end: ", err)
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
   }
+  return nil
+}
+
+func (p *DownsampleQueryReq)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  temp := TimePrecision(v)
+  p.TimePrecision = &temp
+}
+  return nil
+}
+
+func (p *DownsampleQueryReq)  ReadField9(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 9: ", err)
+} else {
+  temp := TagFilterType(v)
+  p.FilterType = &temp
+}
   return nil
 }
 
@@ -7220,6 +8890,8 @@ func (p *DownsampleQueryReq) Write(ctx context.Context, oprot thrift.TProtocol) 
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
     if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
+    if err := p.writeField9(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -7257,22 +8929,22 @@ func (p *DownsampleQueryReq) writeField2(ctx context.Context, oprot thrift.TProt
 }
 
 func (p *DownsampleQueryReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "startTime", thrift.I64, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.StartTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.startTime (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startKey: ", p), err) }
   return err
 }
 
 func (p *DownsampleQueryReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "endTime", thrift.I64, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.EndTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.endTime (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "endKey", thrift.I64, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EndKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endKey (4) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endKey: ", p), err) }
   return err
 }
 
@@ -7298,30 +8970,62 @@ func (p *DownsampleQueryReq) writeField6(ctx context.Context, oprot thrift.TProt
 
 func (p *DownsampleQueryReq) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
   if p.IsSetTagsList() {
-    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.MAP, 7); err != nil {
+    if err := oprot.WriteFieldBegin(ctx, "tagsList", thrift.LIST, 7); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:tagsList: ", p), err) }
-    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(p.TagsList)); err != nil {
-      return thrift.PrependError("error writing map begin: ", err)
+    if err := oprot.WriteListBegin(ctx, thrift.MAP, len(p.TagsList)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
     }
-    for k, v := range p.TagsList {
-      if err := oprot.WriteString(ctx, string(k)); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
-      if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
-        return thrift.PrependError("error writing list begin: ", err)
+    for _, v := range p.TagsList {
+      if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.LIST, len(v)); err != nil {
+        return thrift.PrependError("error writing map begin: ", err)
       }
-      for _, v := range v {
-        if err := oprot.WriteString(ctx, string(v)); err != nil {
+      for k, v := range v {
+        if err := oprot.WriteString(ctx, string(k)); err != nil {
         return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        if err := oprot.WriteListBegin(ctx, thrift.STRING, len(v)); err != nil {
+          return thrift.PrependError("error writing list begin: ", err)
+        }
+        for _, v := range v {
+          if err := oprot.WriteString(ctx, string(v)); err != nil {
+          return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+        }
+        if err := oprot.WriteListEnd(ctx); err != nil {
+          return thrift.PrependError("error writing list end: ", err)
+        }
       }
-      if err := oprot.WriteListEnd(ctx); err != nil {
-        return thrift.PrependError("error writing list end: ", err)
+      if err := oprot.WriteMapEnd(ctx); err != nil {
+        return thrift.PrependError("error writing map end: ", err)
       }
     }
-    if err := oprot.WriteMapEnd(ctx); err != nil {
-      return thrift.PrependError("error writing map end: ", err)
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
     }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T write field end error 7:tagsList: ", p), err) }
+  }
+  return err
+}
+
+func (p *DownsampleQueryReq) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetTimePrecision() {
+    if err := oprot.WriteFieldBegin(ctx, "timePrecision", thrift.I32, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:timePrecision: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.TimePrecision)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.timePrecision (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:timePrecision: ", p), err) }
+  }
+  return err
+}
+
+func (p *DownsampleQueryReq) writeField9(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetFilterType() {
+    if err := oprot.WriteFieldBegin(ctx, "filterType", thrift.I32, 9); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 9:filterType: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.FilterType)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.filterType (9) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 9:filterType: ", p), err) }
   }
   return err
 }
@@ -7335,21 +9039,37 @@ func (p *DownsampleQueryReq) Equals(other *DownsampleQueryReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src124 := other.Paths[i]
-    if _tgt != _src124 { return false }
+    _src143 := other.Paths[i]
+    if _tgt != _src143 { return false }
   }
-  if p.StartTime != other.StartTime { return false }
-  if p.EndTime != other.EndTime { return false }
+  if p.StartKey != other.StartKey { return false }
+  if p.EndKey != other.EndKey { return false }
   if p.AggregateType != other.AggregateType { return false }
   if p.Precision != other.Precision { return false }
   if len(p.TagsList) != len(other.TagsList) { return false }
-  for k, _tgt := range p.TagsList {
-    _src125 := other.TagsList[k]
-    if len(_tgt) != len(_src125) { return false }
-    for i, _tgt := range _tgt {
-      _src126 := _src125[i]
-      if _tgt != _src126 { return false }
+  for i, _tgt := range p.TagsList {
+    _src144 := other.TagsList[i]
+    if len(_tgt) != len(_src144) { return false }
+    for k, _tgt := range _tgt {
+      _src145 := _src144[k]
+      if len(_tgt) != len(_src145) { return false }
+      for i, _tgt := range _tgt {
+        _src146 := _src145[i]
+        if _tgt != _src146 { return false }
+      }
     }
+  }
+  if p.TimePrecision != other.TimePrecision {
+    if p.TimePrecision == nil || other.TimePrecision == nil {
+      return false
+    }
+    if (*p.TimePrecision) != (*other.TimePrecision) { return false }
+  }
+  if p.FilterType != other.FilterType {
+    if p.FilterType == nil || other.FilterType == nil {
+      return false
+    }
+    if (*p.FilterType) != (*other.FilterType) { return false }
   }
   return true
 }
@@ -7527,13 +9247,13 @@ func (p *DownsampleQueryResp)  ReadField2(ctx context.Context, iprot thrift.TPro
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem127 string
+var _elem147 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem127 = v
+    _elem147 = v
 }
-    p.Paths = append(p.Paths, _elem127)
+    p.Paths = append(p.Paths, _elem147)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -7554,26 +9274,26 @@ func (p *DownsampleQueryResp)  ReadField3(ctx context.Context, iprot thrift.TPro
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem128 :=  tMap
+    _elem148 :=  tMap
     for i := 0; i < size; i ++ {
-var _key129 string
+var _key149 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key129 = v
+      _key149 = v
 }
-var _val130 string
+var _val150 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val130 = v
+      _val150 = v
 }
-      _elem128[_key129] = _val130
+      _elem148[_key149] = _val150
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem128)
+    p.TagsList = append(p.TagsList, _elem148)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -7589,14 +9309,14 @@ func (p *DownsampleQueryResp)  ReadField4(ctx context.Context, iprot thrift.TPro
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem131 DataType
+var _elem151 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem131 = temp
+    _elem151 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem131)
+    p.DataTypeList = append(p.DataTypeList, _elem151)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -7732,22 +9452,22 @@ func (p *DownsampleQueryResp) Equals(other *DownsampleQueryResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src132 := other.Paths[i]
-    if _tgt != _src132 { return false }
+    _src152 := other.Paths[i]
+    if _tgt != _src152 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src133 := other.TagsList[i]
-    if len(_tgt) != len(_src133) { return false }
+    _src153 := other.TagsList[i]
+    if len(_tgt) != len(_src153) { return false }
     for k, _tgt := range _tgt {
-      _src134 := _src133[k]
-      if _tgt != _src134 { return false }
+      _src154 := _src153[k]
+      if _tgt != _src154 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src135 := other.DataTypeList[i]
-    if _tgt != _src135 { return false }
+    _src155 := other.DataTypeList[i]
+    if _tgt != _src155 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
   return true
@@ -8009,13 +9729,13 @@ func (p *ShowColumnsResp)  ReadField2(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem136 string
+var _elem156 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem136 = v
+    _elem156 = v
 }
-    p.Paths = append(p.Paths, _elem136)
+    p.Paths = append(p.Paths, _elem156)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -8036,26 +9756,26 @@ func (p *ShowColumnsResp)  ReadField3(ctx context.Context, iprot thrift.TProtoco
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem137 :=  tMap
+    _elem157 :=  tMap
     for i := 0; i < size; i ++ {
-var _key138 string
+var _key158 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key138 = v
+      _key158 = v
 }
-var _val139 string
+var _val159 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val139 = v
+      _val159 = v
 }
-      _elem137[_key138] = _val139
+      _elem157[_key158] = _val159
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem137)
+    p.TagsList = append(p.TagsList, _elem157)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -8071,14 +9791,14 @@ func (p *ShowColumnsResp)  ReadField4(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem140 DataType
+var _elem160 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem140 = temp
+    _elem160 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem140)
+    p.DataTypeList = append(p.DataTypeList, _elem160)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -8192,22 +9912,22 @@ func (p *ShowColumnsResp) Equals(other *ShowColumnsResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src141 := other.Paths[i]
-    if _tgt != _src141 { return false }
+    _src161 := other.Paths[i]
+    if _tgt != _src161 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src142 := other.TagsList[i]
-    if len(_tgt) != len(_src142) { return false }
+    _src162 := other.TagsList[i]
+    if len(_tgt) != len(_src162) { return false }
     for k, _tgt := range _tgt {
-      _src143 := _src142[k]
-      if _tgt != _src143 { return false }
+      _src163 := _src162[k]
+      if _tgt != _src163 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src144 := other.DataTypeList[i]
-    if _tgt != _src144 { return false }
+    _src164 := other.DataTypeList[i]
+    if _tgt != _src164 { return false }
   }
   return true
 }
@@ -8492,9 +10212,11 @@ func (p *GetReplicaNumResp) String() string {
 // Attributes:
 //  - SessionId
 //  - Statement
+//  - RemoteSession
 type ExecuteSqlReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Statement string `thrift:"statement,2,required" db:"statement" json:"statement"`
+  RemoteSession *bool `thrift:"remoteSession,3" db:"remoteSession" json:"remoteSession,omitempty"`
 }
 
 func NewExecuteSqlReq() *ExecuteSqlReq {
@@ -8509,6 +10231,17 @@ func (p *ExecuteSqlReq) GetSessionId() int64 {
 func (p *ExecuteSqlReq) GetStatement() string {
   return p.Statement
 }
+var ExecuteSqlReq_RemoteSession_DEFAULT bool
+func (p *ExecuteSqlReq) GetRemoteSession() bool {
+  if !p.IsSetRemoteSession() {
+    return ExecuteSqlReq_RemoteSession_DEFAULT
+  }
+return *p.RemoteSession
+}
+func (p *ExecuteSqlReq) IsSetRemoteSession() bool {
+  return p.RemoteSession != nil
+}
+
 func (p *ExecuteSqlReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if _, err := iprot.ReadStructBegin(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
@@ -8541,6 +10274,16 @@ func (p *ExecuteSqlReq) Read(ctx context.Context, iprot thrift.TProtocol) error 
           return err
         }
         issetStatement = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -8585,12 +10328,22 @@ func (p *ExecuteSqlReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
   return nil
 }
 
+func (p *ExecuteSqlReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.RemoteSession = &v
+}
+  return nil
+}
+
 func (p *ExecuteSqlReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "ExecuteSqlReq"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
   if p != nil {
     if err := p.writeField1(ctx, oprot); err != nil { return err }
     if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -8619,6 +10372,18 @@ func (p *ExecuteSqlReq) writeField2(ctx context.Context, oprot thrift.TProtocol)
   return err
 }
 
+func (p *ExecuteSqlReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetRemoteSession() {
+    if err := oprot.WriteFieldBegin(ctx, "remoteSession", thrift.BOOL, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:remoteSession: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(*p.RemoteSession)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.remoteSession (3) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:remoteSession: ", p), err) }
+  }
+  return err
+}
+
 func (p *ExecuteSqlReq) Equals(other *ExecuteSqlReq) bool {
   if p == other {
     return true
@@ -8627,6 +10392,12 @@ func (p *ExecuteSqlReq) Equals(other *ExecuteSqlReq) bool {
   }
   if p.SessionId != other.SessionId { return false }
   if p.Statement != other.Statement { return false }
+  if p.RemoteSession != other.RemoteSession {
+    if p.RemoteSession == nil || other.RemoteSession == nil {
+      return false
+    }
+    if (*p.RemoteSession) != (*other.RemoteSession) { return false }
+  }
   return true
 }
 
@@ -8644,7 +10415,7 @@ func (p *ExecuteSqlReq) String() string {
 //  - TagsList
 //  - DataTypeList
 //  - QueryDataSet
-//  - Timestamps
+//  - Keys
 //  - ValuesList
 //  - ReplicaNum
 //  - PointsNum
@@ -8661,7 +10432,16 @@ func (p *ExecuteSqlReq) String() string {
 //  - RegisterTaskInfos
 //  - JobId
 //  - JobState
-//  - JobIdList
+//  - JobStateMap
+//  - JobYamlPath
+//  - Configs
+//  - LoadCsvPath
+//  - SessionIDList
+//  - Rules
+//  - UDFModulePath
+//  - Usernames
+//  - UserTypes
+//  - Auths
 type ExecuteSqlResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
   Type SqlType `thrift:"type,2,required" db:"type" json:"type"`
@@ -8669,7 +10449,7 @@ type ExecuteSqlResp struct {
   TagsList []map[string]string `thrift:"tagsList,4" db:"tagsList" json:"tagsList,omitempty"`
   DataTypeList []DataType `thrift:"dataTypeList,5" db:"dataTypeList" json:"dataTypeList,omitempty"`
   QueryDataSet *QueryDataSet `thrift:"queryDataSet,6" db:"queryDataSet" json:"queryDataSet,omitempty"`
-  Timestamps []byte `thrift:"timestamps,7" db:"timestamps" json:"timestamps,omitempty"`
+  Keys []byte `thrift:"keys,7" db:"keys" json:"keys,omitempty"`
   ValuesList []byte `thrift:"valuesList,8" db:"valuesList" json:"valuesList,omitempty"`
   ReplicaNum *int32 `thrift:"replicaNum,9" db:"replicaNum" json:"replicaNum,omitempty"`
   PointsNum *int64 `thrift:"pointsNum,10" db:"pointsNum" json:"pointsNum,omitempty"`
@@ -8686,7 +10466,16 @@ type ExecuteSqlResp struct {
   RegisterTaskInfos []*RegisterTaskInfo `thrift:"registerTaskInfos,21" db:"registerTaskInfos" json:"registerTaskInfos,omitempty"`
   JobId *int64 `thrift:"jobId,22" db:"jobId" json:"jobId,omitempty"`
   JobState *JobState `thrift:"jobState,23" db:"jobState" json:"jobState,omitempty"`
-  JobIdList []int64 `thrift:"jobIdList,24" db:"jobIdList" json:"jobIdList,omitempty"`
+  JobStateMap map[JobState][]int64 `thrift:"jobStateMap,24" db:"jobStateMap" json:"jobStateMap,omitempty"`
+  JobYamlPath *string `thrift:"jobYamlPath,25" db:"jobYamlPath" json:"jobYamlPath,omitempty"`
+  Configs map[string]string `thrift:"configs,26" db:"configs" json:"configs,omitempty"`
+  LoadCsvPath *string `thrift:"loadCsvPath,27" db:"loadCsvPath" json:"loadCsvPath,omitempty"`
+  SessionIDList []int64 `thrift:"sessionIDList,28" db:"sessionIDList" json:"sessionIDList,omitempty"`
+  Rules map[string]bool `thrift:"rules,29" db:"rules" json:"rules,omitempty"`
+  UDFModulePath *string `thrift:"UDFModulePath,30" db:"UDFModulePath" json:"UDFModulePath,omitempty"`
+  Usernames []string `thrift:"usernames,31" db:"usernames" json:"usernames,omitempty"`
+  UserTypes []UserType `thrift:"userTypes,32" db:"userTypes" json:"userTypes,omitempty"`
+  Auths [][]AuthType `thrift:"auths,33" db:"auths" json:"auths,omitempty"`
 }
 
 func NewExecuteSqlResp() *ExecuteSqlResp {
@@ -8726,10 +10515,10 @@ func (p *ExecuteSqlResp) GetQueryDataSet() *QueryDataSet {
   }
 return p.QueryDataSet
 }
-var ExecuteSqlResp_Timestamps_DEFAULT []byte
+var ExecuteSqlResp_Keys_DEFAULT []byte
 
-func (p *ExecuteSqlResp) GetTimestamps() []byte {
-  return p.Timestamps
+func (p *ExecuteSqlResp) GetKeys() []byte {
+  return p.Keys
 }
 var ExecuteSqlResp_ValuesList_DEFAULT []byte
 
@@ -8833,10 +10622,61 @@ func (p *ExecuteSqlResp) GetJobState() JobState {
   }
 return *p.JobState
 }
-var ExecuteSqlResp_JobIdList_DEFAULT []int64
+var ExecuteSqlResp_JobStateMap_DEFAULT map[JobState][]int64
 
-func (p *ExecuteSqlResp) GetJobIdList() []int64 {
-  return p.JobIdList
+func (p *ExecuteSqlResp) GetJobStateMap() map[JobState][]int64 {
+  return p.JobStateMap
+}
+var ExecuteSqlResp_JobYamlPath_DEFAULT string
+func (p *ExecuteSqlResp) GetJobYamlPath() string {
+  if !p.IsSetJobYamlPath() {
+    return ExecuteSqlResp_JobYamlPath_DEFAULT
+  }
+return *p.JobYamlPath
+}
+var ExecuteSqlResp_Configs_DEFAULT map[string]string
+
+func (p *ExecuteSqlResp) GetConfigs() map[string]string {
+  return p.Configs
+}
+var ExecuteSqlResp_LoadCsvPath_DEFAULT string
+func (p *ExecuteSqlResp) GetLoadCsvPath() string {
+  if !p.IsSetLoadCsvPath() {
+    return ExecuteSqlResp_LoadCsvPath_DEFAULT
+  }
+return *p.LoadCsvPath
+}
+var ExecuteSqlResp_SessionIDList_DEFAULT []int64
+
+func (p *ExecuteSqlResp) GetSessionIDList() []int64 {
+  return p.SessionIDList
+}
+var ExecuteSqlResp_Rules_DEFAULT map[string]bool
+
+func (p *ExecuteSqlResp) GetRules() map[string]bool {
+  return p.Rules
+}
+var ExecuteSqlResp_UDFModulePath_DEFAULT string
+func (p *ExecuteSqlResp) GetUDFModulePath() string {
+  if !p.IsSetUDFModulePath() {
+    return ExecuteSqlResp_UDFModulePath_DEFAULT
+  }
+return *p.UDFModulePath
+}
+var ExecuteSqlResp_Usernames_DEFAULT []string
+
+func (p *ExecuteSqlResp) GetUsernames() []string {
+  return p.Usernames
+}
+var ExecuteSqlResp_UserTypes_DEFAULT []UserType
+
+func (p *ExecuteSqlResp) GetUserTypes() []UserType {
+  return p.UserTypes
+}
+var ExecuteSqlResp_Auths_DEFAULT [][]AuthType
+
+func (p *ExecuteSqlResp) GetAuths() [][]AuthType {
+  return p.Auths
 }
 func (p *ExecuteSqlResp) IsSetStatus() bool {
   return p.Status != nil
@@ -8858,8 +10698,8 @@ func (p *ExecuteSqlResp) IsSetQueryDataSet() bool {
   return p.QueryDataSet != nil
 }
 
-func (p *ExecuteSqlResp) IsSetTimestamps() bool {
-  return p.Timestamps != nil
+func (p *ExecuteSqlResp) IsSetKeys() bool {
+  return p.Keys != nil
 }
 
 func (p *ExecuteSqlResp) IsSetValuesList() bool {
@@ -8926,8 +10766,44 @@ func (p *ExecuteSqlResp) IsSetJobState() bool {
   return p.JobState != nil
 }
 
-func (p *ExecuteSqlResp) IsSetJobIdList() bool {
-  return p.JobIdList != nil
+func (p *ExecuteSqlResp) IsSetJobStateMap() bool {
+  return p.JobStateMap != nil
+}
+
+func (p *ExecuteSqlResp) IsSetJobYamlPath() bool {
+  return p.JobYamlPath != nil
+}
+
+func (p *ExecuteSqlResp) IsSetConfigs() bool {
+  return p.Configs != nil
+}
+
+func (p *ExecuteSqlResp) IsSetLoadCsvPath() bool {
+  return p.LoadCsvPath != nil
+}
+
+func (p *ExecuteSqlResp) IsSetSessionIDList() bool {
+  return p.SessionIDList != nil
+}
+
+func (p *ExecuteSqlResp) IsSetRules() bool {
+  return p.Rules != nil
+}
+
+func (p *ExecuteSqlResp) IsSetUDFModulePath() bool {
+  return p.UDFModulePath != nil
+}
+
+func (p *ExecuteSqlResp) IsSetUsernames() bool {
+  return p.Usernames != nil
+}
+
+func (p *ExecuteSqlResp) IsSetUserTypes() bool {
+  return p.UserTypes != nil
+}
+
+func (p *ExecuteSqlResp) IsSetAuths() bool {
+  return p.Auths != nil
 }
 
 func (p *ExecuteSqlResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -9178,8 +11054,98 @@ func (p *ExecuteSqlResp) Read(ctx context.Context, iprot thrift.TProtocol) error
         }
       }
     case 24:
-      if fieldTypeId == thrift.LIST {
+      if fieldTypeId == thrift.MAP {
         if err := p.ReadField24(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 25:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField25(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 26:
+      if fieldTypeId == thrift.MAP {
+        if err := p.ReadField26(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 27:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField27(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 28:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField28(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 29:
+      if fieldTypeId == thrift.MAP {
+        if err := p.ReadField29(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 30:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField30(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 31:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField31(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 32:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField32(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 33:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField33(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -9234,13 +11200,13 @@ func (p *ExecuteSqlResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem145 string
+var _elem165 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem145 = v
+    _elem165 = v
 }
-    p.Paths = append(p.Paths, _elem145)
+    p.Paths = append(p.Paths, _elem165)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9261,26 +11227,26 @@ func (p *ExecuteSqlResp)  ReadField4(ctx context.Context, iprot thrift.TProtocol
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem146 :=  tMap
+    _elem166 :=  tMap
     for i := 0; i < size; i ++ {
-var _key147 string
+var _key167 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key147 = v
+      _key167 = v
 }
-var _val148 string
+var _val168 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val148 = v
+      _val168 = v
 }
-      _elem146[_key147] = _val148
+      _elem166[_key167] = _val168
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem146)
+    p.TagsList = append(p.TagsList, _elem166)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9296,14 +11262,14 @@ func (p *ExecuteSqlResp)  ReadField5(ctx context.Context, iprot thrift.TProtocol
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem149 DataType
+var _elem169 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem149 = temp
+    _elem169 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem149)
+    p.DataTypeList = append(p.DataTypeList, _elem169)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9323,7 +11289,7 @@ func (p *ExecuteSqlResp)  ReadField7(ctx context.Context, iprot thrift.TProtocol
   if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 7: ", err)
 } else {
-  p.Timestamps = v
+  p.Keys = v
 }
   return nil
 }
@@ -9418,11 +11384,11 @@ func (p *ExecuteSqlResp)  ReadField17(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]*IginxInfo, 0, size)
   p.IginxInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem150 := &IginxInfo{}
-    if err := _elem150.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem150), err)
+    _elem170 := &IginxInfo{}
+    if err := _elem170.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem170), err)
     }
-    p.IginxInfos = append(p.IginxInfos, _elem150)
+    p.IginxInfos = append(p.IginxInfos, _elem170)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9438,11 +11404,11 @@ func (p *ExecuteSqlResp)  ReadField18(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]*StorageEngineInfo, 0, size)
   p.StorageEngineInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem151 := &StorageEngineInfo{}
-    if err := _elem151.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem151), err)
+    _elem171 := &StorageEngineInfo{}
+    if err := _elem171.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem171), err)
     }
-    p.StorageEngineInfos = append(p.StorageEngineInfos, _elem151)
+    p.StorageEngineInfos = append(p.StorageEngineInfos, _elem171)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9458,11 +11424,11 @@ func (p *ExecuteSqlResp)  ReadField19(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]*MetaStorageInfo, 0, size)
   p.MetaStorageInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem152 := &MetaStorageInfo{}
-    if err := _elem152.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem152), err)
+    _elem172 := &MetaStorageInfo{}
+    if err := _elem172.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem172), err)
     }
-    p.MetaStorageInfos = append(p.MetaStorageInfos, _elem152)
+    p.MetaStorageInfos = append(p.MetaStorageInfos, _elem172)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9486,11 +11452,11 @@ func (p *ExecuteSqlResp)  ReadField21(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]*RegisterTaskInfo, 0, size)
   p.RegisterTaskInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem153 := &RegisterTaskInfo{}
-    if err := _elem153.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem153), err)
+    _elem173 := &RegisterTaskInfo{}
+    if err := _elem173.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem173), err)
     }
-    p.RegisterTaskInfos = append(p.RegisterTaskInfos, _elem153)
+    p.RegisterTaskInfos = append(p.RegisterTaskInfos, _elem173)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9518,20 +11484,224 @@ func (p *ExecuteSqlResp)  ReadField23(ctx context.Context, iprot thrift.TProtoco
 }
 
 func (p *ExecuteSqlResp)  ReadField24(ctx context.Context, iprot thrift.TProtocol) error {
+  _, _, size, err := iprot.ReadMapBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading map begin: ", err)
+  }
+  tMap := make(map[JobState][]int64, size)
+  p.JobStateMap =  tMap
+  for i := 0; i < size; i ++ {
+var _key174 JobState
+    if v, err := iprot.ReadI32(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    temp := JobState(v)
+    _key174 = temp
+}
+    _, size, err := iprot.ReadListBegin(ctx)
+    if err != nil {
+      return thrift.PrependError("error reading list begin: ", err)
+    }
+    tSlice := make([]int64, 0, size)
+    _val175 :=  tSlice
+    for i := 0; i < size; i ++ {
+var _elem176 int64
+      if v, err := iprot.ReadI64(ctx); err != nil {
+      return thrift.PrependError("error reading field 0: ", err)
+} else {
+      _elem176 = v
+}
+      _val175 = append(_val175, _elem176)
+    }
+    if err := iprot.ReadListEnd(ctx); err != nil {
+      return thrift.PrependError("error reading list end: ", err)
+    }
+    p.JobStateMap[_key174] = _val175
+  }
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField25(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 25: ", err)
+} else {
+  p.JobYamlPath = &v
+}
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField26(ctx context.Context, iprot thrift.TProtocol) error {
+  _, _, size, err := iprot.ReadMapBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading map begin: ", err)
+  }
+  tMap := make(map[string]string, size)
+  p.Configs =  tMap
+  for i := 0; i < size; i ++ {
+var _key177 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _key177 = v
+}
+var _val178 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _val178 = v
+}
+    p.Configs[_key177] = _val178
+  }
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField27(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 27: ", err)
+} else {
+  p.LoadCsvPath = &v
+}
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField28(ctx context.Context, iprot thrift.TProtocol) error {
   _, size, err := iprot.ReadListBegin(ctx)
   if err != nil {
     return thrift.PrependError("error reading list begin: ", err)
   }
   tSlice := make([]int64, 0, size)
-  p.JobIdList =  tSlice
+  p.SessionIDList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem154 int64
+var _elem179 int64
     if v, err := iprot.ReadI64(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem154 = v
+    _elem179 = v
 }
-    p.JobIdList = append(p.JobIdList, _elem154)
+    p.SessionIDList = append(p.SessionIDList, _elem179)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField29(ctx context.Context, iprot thrift.TProtocol) error {
+  _, _, size, err := iprot.ReadMapBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading map begin: ", err)
+  }
+  tMap := make(map[string]bool, size)
+  p.Rules =  tMap
+  for i := 0; i < size; i ++ {
+var _key180 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _key180 = v
+}
+var _val181 bool
+    if v, err := iprot.ReadBool(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _val181 = v
+}
+    p.Rules[_key180] = _val181
+  }
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField30(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 30: ", err)
+} else {
+  p.UDFModulePath = &v
+}
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField31(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]string, 0, size)
+  p.Usernames =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem182 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _elem182 = v
+}
+    p.Usernames = append(p.Usernames, _elem182)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField32(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]UserType, 0, size)
+  p.UserTypes =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem183 UserType
+    if v, err := iprot.ReadI32(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    temp := UserType(v)
+    _elem183 = temp
+}
+    p.UserTypes = append(p.UserTypes, _elem183)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField33(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([][]AuthType, 0, size)
+  p.Auths =  tSlice
+  for i := 0; i < size; i ++ {
+    _, size, err := iprot.ReadSetBegin(ctx)
+    if err != nil {
+      return thrift.PrependError("error reading set begin: ", err)
+    }
+    tSet := make([]AuthType, 0, size)
+    _elem184 :=  tSet
+    for i := 0; i < size; i ++ {
+var _elem185 AuthType
+      if v, err := iprot.ReadI32(ctx); err != nil {
+      return thrift.PrependError("error reading field 0: ", err)
+} else {
+      temp := AuthType(v)
+      _elem185 = temp
+}
+      _elem184 = append(_elem184, _elem185)
+    }
+    if err := iprot.ReadSetEnd(ctx); err != nil {
+      return thrift.PrependError("error reading set end: ", err)
+    }
+    p.Auths = append(p.Auths, _elem184)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -9567,6 +11737,15 @@ func (p *ExecuteSqlResp) Write(ctx context.Context, oprot thrift.TProtocol) erro
     if err := p.writeField22(ctx, oprot); err != nil { return err }
     if err := p.writeField23(ctx, oprot); err != nil { return err }
     if err := p.writeField24(ctx, oprot); err != nil { return err }
+    if err := p.writeField25(ctx, oprot); err != nil { return err }
+    if err := p.writeField26(ctx, oprot); err != nil { return err }
+    if err := p.writeField27(ctx, oprot); err != nil { return err }
+    if err := p.writeField28(ctx, oprot); err != nil { return err }
+    if err := p.writeField29(ctx, oprot); err != nil { return err }
+    if err := p.writeField30(ctx, oprot); err != nil { return err }
+    if err := p.writeField31(ctx, oprot); err != nil { return err }
+    if err := p.writeField32(ctx, oprot); err != nil { return err }
+    if err := p.writeField33(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -9680,13 +11859,13 @@ func (p *ExecuteSqlResp) writeField6(ctx context.Context, oprot thrift.TProtocol
 }
 
 func (p *ExecuteSqlResp) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if p.IsSetTimestamps() {
-    if err := oprot.WriteFieldBegin(ctx, "timestamps", thrift.STRING, 7); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:timestamps: ", p), err) }
-    if err := oprot.WriteBinary(ctx, p.Timestamps); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T.timestamps (7) field write error: ", p), err) }
+  if p.IsSetKeys() {
+    if err := oprot.WriteFieldBegin(ctx, "keys", thrift.STRING, 7); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:keys: ", p), err) }
+    if err := oprot.WriteBinary(ctx, p.Keys); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.keys (7) field write error: ", p), err) }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:timestamps: ", p), err) }
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:keys: ", p), err) }
   }
   return err
 }
@@ -9921,13 +12100,89 @@ func (p *ExecuteSqlResp) writeField23(ctx context.Context, oprot thrift.TProtoco
 }
 
 func (p *ExecuteSqlResp) writeField24(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if p.IsSetJobIdList() {
-    if err := oprot.WriteFieldBegin(ctx, "jobIdList", thrift.LIST, 24); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field begin error 24:jobIdList: ", p), err) }
-    if err := oprot.WriteListBegin(ctx, thrift.I64, len(p.JobIdList)); err != nil {
+  if p.IsSetJobStateMap() {
+    if err := oprot.WriteFieldBegin(ctx, "jobStateMap", thrift.MAP, 24); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 24:jobStateMap: ", p), err) }
+    if err := oprot.WriteMapBegin(ctx, thrift.I32, thrift.LIST, len(p.JobStateMap)); err != nil {
+      return thrift.PrependError("error writing map begin: ", err)
+    }
+    for k, v := range p.JobStateMap {
+      if err := oprot.WriteI32(ctx, int32(k)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+      if err := oprot.WriteListBegin(ctx, thrift.I64, len(v)); err != nil {
+        return thrift.PrependError("error writing list begin: ", err)
+      }
+      for _, v := range v {
+        if err := oprot.WriteI64(ctx, int64(v)); err != nil {
+        return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+      }
+      if err := oprot.WriteListEnd(ctx); err != nil {
+        return thrift.PrependError("error writing list end: ", err)
+      }
+    }
+    if err := oprot.WriteMapEnd(ctx); err != nil {
+      return thrift.PrependError("error writing map end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 24:jobStateMap: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField25(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetJobYamlPath() {
+    if err := oprot.WriteFieldBegin(ctx, "jobYamlPath", thrift.STRING, 25); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 25:jobYamlPath: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.JobYamlPath)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.jobYamlPath (25) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 25:jobYamlPath: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField26(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetConfigs() {
+    if err := oprot.WriteFieldBegin(ctx, "configs", thrift.MAP, 26); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 26:configs: ", p), err) }
+    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.STRING, len(p.Configs)); err != nil {
+      return thrift.PrependError("error writing map begin: ", err)
+    }
+    for k, v := range p.Configs {
+      if err := oprot.WriteString(ctx, string(k)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+      if err := oprot.WriteString(ctx, string(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteMapEnd(ctx); err != nil {
+      return thrift.PrependError("error writing map end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 26:configs: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField27(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetLoadCsvPath() {
+    if err := oprot.WriteFieldBegin(ctx, "loadCsvPath", thrift.STRING, 27); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 27:loadCsvPath: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.LoadCsvPath)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.loadCsvPath (27) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 27:loadCsvPath: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField28(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSessionIDList() {
+    if err := oprot.WriteFieldBegin(ctx, "sessionIDList", thrift.LIST, 28); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 28:sessionIDList: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.I64, len(p.SessionIDList)); err != nil {
       return thrift.PrependError("error writing list begin: ", err)
     }
-    for _, v := range p.JobIdList {
+    for _, v := range p.SessionIDList {
       if err := oprot.WriteI64(ctx, int64(v)); err != nil {
       return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
     }
@@ -9935,7 +12190,119 @@ func (p *ExecuteSqlResp) writeField24(ctx context.Context, oprot thrift.TProtoco
       return thrift.PrependError("error writing list end: ", err)
     }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field end error 24:jobIdList: ", p), err) }
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 28:sessionIDList: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField29(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetRules() {
+    if err := oprot.WriteFieldBegin(ctx, "rules", thrift.MAP, 29); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 29:rules: ", p), err) }
+    if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.BOOL, len(p.Rules)); err != nil {
+      return thrift.PrependError("error writing map begin: ", err)
+    }
+    for k, v := range p.Rules {
+      if err := oprot.WriteString(ctx, string(k)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+      if err := oprot.WriteBool(ctx, bool(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteMapEnd(ctx); err != nil {
+      return thrift.PrependError("error writing map end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 29:rules: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField30(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetUDFModulePath() {
+    if err := oprot.WriteFieldBegin(ctx, "UDFModulePath", thrift.STRING, 30); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 30:UDFModulePath: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.UDFModulePath)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.UDFModulePath (30) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 30:UDFModulePath: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField31(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetUsernames() {
+    if err := oprot.WriteFieldBegin(ctx, "usernames", thrift.LIST, 31); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 31:usernames: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.STRING, len(p.Usernames)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.Usernames {
+      if err := oprot.WriteString(ctx, string(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 31:usernames: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField32(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetUserTypes() {
+    if err := oprot.WriteFieldBegin(ctx, "userTypes", thrift.LIST, 32); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 32:userTypes: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.I32, len(p.UserTypes)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.UserTypes {
+      if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 32:userTypes: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField33(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetAuths() {
+    if err := oprot.WriteFieldBegin(ctx, "auths", thrift.LIST, 33); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 33:auths: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.SET, len(p.Auths)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.Auths {
+      if err := oprot.WriteSetBegin(ctx, thrift.I32, len(v)); err != nil {
+        return thrift.PrependError("error writing set begin: ", err)
+      }
+      for i := 0; i<len(v); i++ {
+        for j := i+1; j<len(v); j++ {
+          if func(tgt, src AuthType) bool {
+            if tgt != src { return false }
+            return true
+          }(v[i], v[j]) {
+            return thrift.PrependError("", fmt.Errorf("%T error writing set field: slice is not unique", v))
+          }
+        }
+      }
+      for _, v := range v {
+        if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+        return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+      }
+      if err := oprot.WriteSetEnd(ctx); err != nil {
+        return thrift.PrependError("error writing set end: ", err)
+      }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 33:auths: ", p), err) }
   }
   return err
 }
@@ -9950,25 +12317,25 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   if p.Type != other.Type { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src155 := other.Paths[i]
-    if _tgt != _src155 { return false }
+    _src186 := other.Paths[i]
+    if _tgt != _src186 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src156 := other.TagsList[i]
-    if len(_tgt) != len(_src156) { return false }
+    _src187 := other.TagsList[i]
+    if len(_tgt) != len(_src187) { return false }
     for k, _tgt := range _tgt {
-      _src157 := _src156[k]
-      if _tgt != _src157 { return false }
+      _src188 := _src187[k]
+      if _tgt != _src188 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src158 := other.DataTypeList[i]
-    if _tgt != _src158 { return false }
+    _src189 := other.DataTypeList[i]
+    if _tgt != _src189 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
-  if bytes.Compare(p.Timestamps, other.Timestamps) != 0 { return false }
+  if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
   if bytes.Compare(p.ValuesList, other.ValuesList) != 0 { return false }
   if p.ReplicaNum != other.ReplicaNum {
     if p.ReplicaNum == nil || other.ReplicaNum == nil {
@@ -10020,24 +12387,24 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   }
   if len(p.IginxInfos) != len(other.IginxInfos) { return false }
   for i, _tgt := range p.IginxInfos {
-    _src159 := other.IginxInfos[i]
-    if !_tgt.Equals(_src159) { return false }
+    _src190 := other.IginxInfos[i]
+    if !_tgt.Equals(_src190) { return false }
   }
   if len(p.StorageEngineInfos) != len(other.StorageEngineInfos) { return false }
   for i, _tgt := range p.StorageEngineInfos {
-    _src160 := other.StorageEngineInfos[i]
-    if !_tgt.Equals(_src160) { return false }
+    _src191 := other.StorageEngineInfos[i]
+    if !_tgt.Equals(_src191) { return false }
   }
   if len(p.MetaStorageInfos) != len(other.MetaStorageInfos) { return false }
   for i, _tgt := range p.MetaStorageInfos {
-    _src161 := other.MetaStorageInfos[i]
-    if !_tgt.Equals(_src161) { return false }
+    _src192 := other.MetaStorageInfos[i]
+    if !_tgt.Equals(_src192) { return false }
   }
   if !p.LocalMetaStorageInfo.Equals(other.LocalMetaStorageInfo) { return false }
   if len(p.RegisterTaskInfos) != len(other.RegisterTaskInfos) { return false }
   for i, _tgt := range p.RegisterTaskInfos {
-    _src162 := other.RegisterTaskInfos[i]
-    if !_tgt.Equals(_src162) { return false }
+    _src193 := other.RegisterTaskInfos[i]
+    if !_tgt.Equals(_src193) { return false }
   }
   if p.JobId != other.JobId {
     if p.JobId == nil || other.JobId == nil {
@@ -10051,10 +12418,66 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
     }
     if (*p.JobState) != (*other.JobState) { return false }
   }
-  if len(p.JobIdList) != len(other.JobIdList) { return false }
-  for i, _tgt := range p.JobIdList {
-    _src163 := other.JobIdList[i]
-    if _tgt != _src163 { return false }
+  if len(p.JobStateMap) != len(other.JobStateMap) { return false }
+  for k, _tgt := range p.JobStateMap {
+    _src194 := other.JobStateMap[k]
+    if len(_tgt) != len(_src194) { return false }
+    for i, _tgt := range _tgt {
+      _src195 := _src194[i]
+      if _tgt != _src195 { return false }
+    }
+  }
+  if p.JobYamlPath != other.JobYamlPath {
+    if p.JobYamlPath == nil || other.JobYamlPath == nil {
+      return false
+    }
+    if (*p.JobYamlPath) != (*other.JobYamlPath) { return false }
+  }
+  if len(p.Configs) != len(other.Configs) { return false }
+  for k, _tgt := range p.Configs {
+    _src196 := other.Configs[k]
+    if _tgt != _src196 { return false }
+  }
+  if p.LoadCsvPath != other.LoadCsvPath {
+    if p.LoadCsvPath == nil || other.LoadCsvPath == nil {
+      return false
+    }
+    if (*p.LoadCsvPath) != (*other.LoadCsvPath) { return false }
+  }
+  if len(p.SessionIDList) != len(other.SessionIDList) { return false }
+  for i, _tgt := range p.SessionIDList {
+    _src197 := other.SessionIDList[i]
+    if _tgt != _src197 { return false }
+  }
+  if len(p.Rules) != len(other.Rules) { return false }
+  for k, _tgt := range p.Rules {
+    _src198 := other.Rules[k]
+    if _tgt != _src198 { return false }
+  }
+  if p.UDFModulePath != other.UDFModulePath {
+    if p.UDFModulePath == nil || other.UDFModulePath == nil {
+      return false
+    }
+    if (*p.UDFModulePath) != (*other.UDFModulePath) { return false }
+  }
+  if len(p.Usernames) != len(other.Usernames) { return false }
+  for i, _tgt := range p.Usernames {
+    _src199 := other.Usernames[i]
+    if _tgt != _src199 { return false }
+  }
+  if len(p.UserTypes) != len(other.UserTypes) { return false }
+  for i, _tgt := range p.UserTypes {
+    _src200 := other.UserTypes[i]
+    if _tgt != _src200 { return false }
+  }
+  if len(p.Auths) != len(other.Auths) { return false }
+  for i, _tgt := range p.Auths {
+    _src201 := other.Auths[i]
+    if len(_tgt) != len(_src201) { return false }
+    for i, _tgt := range _tgt {
+      _src202 := _src201[i]
+      if _tgt != _src202 { return false }
+    }
   }
   return true
 }
@@ -10223,14 +12646,14 @@ func (p *UpdateUserReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol)
   tSet := make([]AuthType, 0, size)
   p.Auths =  tSet
   for i := 0; i < size; i ++ {
-var _elem164 AuthType
+var _elem203 AuthType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := AuthType(v)
-    _elem164 = temp
+    _elem203 = temp
 }
-    p.Auths = append(p.Auths, _elem164)
+    p.Auths = append(p.Auths, _elem203)
   }
   if err := iprot.ReadSetEnd(ctx); err != nil {
     return thrift.PrependError("error reading set end: ", err)
@@ -10332,8 +12755,8 @@ func (p *UpdateUserReq) Equals(other *UpdateUserReq) bool {
   }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src165 := other.Auths[i]
-    if _tgt != _src165 { return false }
+    _src204 := other.Auths[i]
+    if _tgt != _src204 { return false }
   }
   return true
 }
@@ -10500,14 +12923,14 @@ func (p *AddUserReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) er
   tSet := make([]AuthType, 0, size)
   p.Auths =  tSet
   for i := 0; i < size; i ++ {
-var _elem166 AuthType
+var _elem205 AuthType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := AuthType(v)
-    _elem166 = temp
+    _elem205 = temp
 }
-    p.Auths = append(p.Auths, _elem166)
+    p.Auths = append(p.Auths, _elem205)
   }
   if err := iprot.ReadSetEnd(ctx); err != nil {
     return thrift.PrependError("error reading set end: ", err)
@@ -10600,8 +13023,8 @@ func (p *AddUserReq) Equals(other *AddUserReq) bool {
   if p.Password != other.Password { return false }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src167 := other.Auths[i]
-    if _tgt != _src167 { return false }
+    _src206 := other.Auths[i]
+    if _tgt != _src206 { return false }
   }
   return true
 }
@@ -10856,13 +13279,13 @@ func (p *GetUserReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) er
   tSlice := make([]string, 0, size)
   p.Usernames =  tSlice
   for i := 0; i < size; i ++ {
-var _elem168 string
+var _elem207 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem168 = v
+    _elem207 = v
 }
-    p.Usernames = append(p.Usernames, _elem168)
+    p.Usernames = append(p.Usernames, _elem207)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -10923,8 +13346,8 @@ func (p *GetUserReq) Equals(other *GetUserReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Usernames) != len(other.Usernames) { return false }
   for i, _tgt := range p.Usernames {
-    _src169 := other.Usernames[i]
-    if _tgt != _src169 { return false }
+    _src208 := other.Usernames[i]
+    if _tgt != _src208 { return false }
   }
   return true
 }
@@ -11079,13 +13502,13 @@ func (p *GetUserResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]string, 0, size)
   p.Usernames =  tSlice
   for i := 0; i < size; i ++ {
-var _elem170 string
+var _elem209 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem170 = v
+    _elem209 = v
 }
-    p.Usernames = append(p.Usernames, _elem170)
+    p.Usernames = append(p.Usernames, _elem209)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -11101,14 +13524,14 @@ func (p *GetUserResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]UserType, 0, size)
   p.UserTypes =  tSlice
   for i := 0; i < size; i ++ {
-var _elem171 UserType
+var _elem210 UserType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := UserType(v)
-    _elem171 = temp
+    _elem210 = temp
 }
-    p.UserTypes = append(p.UserTypes, _elem171)
+    p.UserTypes = append(p.UserTypes, _elem210)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -11129,21 +13552,21 @@ func (p *GetUserResp)  ReadField4(ctx context.Context, iprot thrift.TProtocol) e
       return thrift.PrependError("error reading set begin: ", err)
     }
     tSet := make([]AuthType, 0, size)
-    _elem172 :=  tSet
+    _elem211 :=  tSet
     for i := 0; i < size; i ++ {
-var _elem173 AuthType
+var _elem212 AuthType
       if v, err := iprot.ReadI32(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
       temp := AuthType(v)
-      _elem173 = temp
+      _elem212 = temp
 }
-      _elem172 = append(_elem172, _elem173)
+      _elem211 = append(_elem211, _elem212)
     }
     if err := iprot.ReadSetEnd(ctx); err != nil {
       return thrift.PrependError("error reading set end: ", err)
     }
-    p.Auths = append(p.Auths, _elem172)
+    p.Auths = append(p.Auths, _elem211)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -11265,21 +13688,21 @@ func (p *GetUserResp) Equals(other *GetUserResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Usernames) != len(other.Usernames) { return false }
   for i, _tgt := range p.Usernames {
-    _src174 := other.Usernames[i]
-    if _tgt != _src174 { return false }
+    _src213 := other.Usernames[i]
+    if _tgt != _src213 { return false }
   }
   if len(p.UserTypes) != len(other.UserTypes) { return false }
   for i, _tgt := range p.UserTypes {
-    _src175 := other.UserTypes[i]
-    if _tgt != _src175 { return false }
+    _src214 := other.UserTypes[i]
+    if _tgt != _src214 { return false }
   }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src176 := other.Auths[i]
-    if len(_tgt) != len(_src176) { return false }
+    _src215 := other.Auths[i]
+    if len(_tgt) != len(_src215) { return false }
     for i, _tgt := range _tgt {
-      _src177 := _src176[i]
-      if _tgt != _src177 { return false }
+      _src216 := _src215[i]
+      if _tgt != _src216 { return false }
     }
   }
   return true
@@ -11402,10 +13825,12 @@ func (p *GetClusterInfoReq) String() string {
 //  - ID
 //  - IP
 //  - Port
+//  - Connectable
 type IginxInfo struct {
   ID int64 `thrift:"id,1,required" db:"id" json:"id"`
   IP string `thrift:"ip,2,required" db:"ip" json:"ip"`
   Port int32 `thrift:"port,3,required" db:"port" json:"port"`
+  Connectable string `thrift:"connectable,4,required" db:"connectable" json:"connectable"`
 }
 
 func NewIginxInfo() *IginxInfo {
@@ -11424,6 +13849,10 @@ func (p *IginxInfo) GetIP() string {
 func (p *IginxInfo) GetPort() int32 {
   return p.Port
 }
+
+func (p *IginxInfo) GetConnectable() string {
+  return p.Connectable
+}
 func (p *IginxInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if _, err := iprot.ReadStructBegin(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
@@ -11432,203 +13861,7 @@ func (p *IginxInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
   var issetID bool = false;
   var issetIP bool = false;
   var issetPort bool = false;
-
-  for {
-    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
-    if err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
-    }
-    if fieldTypeId == thrift.STOP { break; }
-    switch fieldId {
-    case 1:
-      if fieldTypeId == thrift.I64 {
-        if err := p.ReadField1(ctx, iprot); err != nil {
-          return err
-        }
-        issetID = true
-      } else {
-        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
-          return err
-        }
-      }
-    case 2:
-      if fieldTypeId == thrift.STRING {
-        if err := p.ReadField2(ctx, iprot); err != nil {
-          return err
-        }
-        issetIP = true
-      } else {
-        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
-          return err
-        }
-      }
-    case 3:
-      if fieldTypeId == thrift.I32 {
-        if err := p.ReadField3(ctx, iprot); err != nil {
-          return err
-        }
-        issetPort = true
-      } else {
-        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
-          return err
-        }
-      }
-    default:
-      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
-        return err
-      }
-    }
-    if err := iprot.ReadFieldEnd(ctx); err != nil {
-      return err
-    }
-  }
-  if err := iprot.ReadStructEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
-  }
-  if !issetID{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"));
-  }
-  if !issetIP{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IP is not set"));
-  }
-  if !issetPort{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Port is not set"));
-  }
-  return nil
-}
-
-func (p *IginxInfo)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadI64(ctx); err != nil {
-  return thrift.PrependError("error reading field 1: ", err)
-} else {
-  p.ID = v
-}
-  return nil
-}
-
-func (p *IginxInfo)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadString(ctx); err != nil {
-  return thrift.PrependError("error reading field 2: ", err)
-} else {
-  p.IP = v
-}
-  return nil
-}
-
-func (p *IginxInfo)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadI32(ctx); err != nil {
-  return thrift.PrependError("error reading field 3: ", err)
-} else {
-  p.Port = v
-}
-  return nil
-}
-
-func (p *IginxInfo) Write(ctx context.Context, oprot thrift.TProtocol) error {
-  if err := oprot.WriteStructBegin(ctx, "IginxInfo"); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
-  if p != nil {
-    if err := p.writeField1(ctx, oprot); err != nil { return err }
-    if err := p.writeField2(ctx, oprot); err != nil { return err }
-    if err := p.writeField3(ctx, oprot); err != nil { return err }
-  }
-  if err := oprot.WriteFieldStop(ctx); err != nil {
-    return thrift.PrependError("write field stop error: ", err) }
-  if err := oprot.WriteStructEnd(ctx); err != nil {
-    return thrift.PrependError("write struct stop error: ", err) }
-  return nil
-}
-
-func (p *IginxInfo) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "id", thrift.I64, 1); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.ID)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err) }
-  if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err) }
-  return err
-}
-
-func (p *IginxInfo) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "ip", thrift.STRING, 2); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:ip: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.IP)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.ip (2) field write error: ", p), err) }
-  if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:ip: ", p), err) }
-  return err
-}
-
-func (p *IginxInfo) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "port", thrift.I32, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:port: ", p), err) }
-  if err := oprot.WriteI32(ctx, int32(p.Port)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.port (3) field write error: ", p), err) }
-  if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:port: ", p), err) }
-  return err
-}
-
-func (p *IginxInfo) Equals(other *IginxInfo) bool {
-  if p == other {
-    return true
-  } else if p == nil || other == nil {
-    return false
-  }
-  if p.ID != other.ID { return false }
-  if p.IP != other.IP { return false }
-  if p.Port != other.Port { return false }
-  return true
-}
-
-func (p *IginxInfo) String() string {
-  if p == nil {
-    return "<nil>"
-  }
-  return fmt.Sprintf("IginxInfo(%+v)", *p)
-}
-
-// Attributes:
-//  - ID
-//  - IP
-//  - Port
-//  - Type
-type StorageEngineInfo struct {
-  ID int64 `thrift:"id,1,required" db:"id" json:"id"`
-  IP string `thrift:"ip,2,required" db:"ip" json:"ip"`
-  Port int32 `thrift:"port,3,required" db:"port" json:"port"`
-  Type string `thrift:"type,4,required" db:"type" json:"type"`
-}
-
-func NewStorageEngineInfo() *StorageEngineInfo {
-  return &StorageEngineInfo{}
-}
-
-
-func (p *StorageEngineInfo) GetID() int64 {
-  return p.ID
-}
-
-func (p *StorageEngineInfo) GetIP() string {
-  return p.IP
-}
-
-func (p *StorageEngineInfo) GetPort() int32 {
-  return p.Port
-}
-
-func (p *StorageEngineInfo) GetType() string {
-  return p.Type
-}
-func (p *StorageEngineInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
-  if _, err := iprot.ReadStructBegin(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
-  }
-
-  var issetID bool = false;
-  var issetIP bool = false;
-  var issetPort bool = false;
-  var issetType bool = false;
+  var issetConnectable bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -11675,7 +13908,303 @@ func (p *StorageEngineInfo) Read(ctx context.Context, iprot thrift.TProtocol) er
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
+        issetConnectable = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetID{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"));
+  }
+  if !issetIP{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IP is not set"));
+  }
+  if !issetPort{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Port is not set"));
+  }
+  if !issetConnectable{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Connectable is not set"));
+  }
+  return nil
+}
+
+func (p *IginxInfo)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.ID = v
+}
+  return nil
+}
+
+func (p *IginxInfo)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.IP = v
+}
+  return nil
+}
+
+func (p *IginxInfo)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.Port = v
+}
+  return nil
+}
+
+func (p *IginxInfo)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.Connectable = v
+}
+  return nil
+}
+
+func (p *IginxInfo) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "IginxInfo"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IginxInfo) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "id", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.ID)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err) }
+  return err
+}
+
+func (p *IginxInfo) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "ip", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:ip: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.IP)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.ip (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:ip: ", p), err) }
+  return err
+}
+
+func (p *IginxInfo) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "port", thrift.I32, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:port: ", p), err) }
+  if err := oprot.WriteI32(ctx, int32(p.Port)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.port (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:port: ", p), err) }
+  return err
+}
+
+func (p *IginxInfo) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "connectable", thrift.STRING, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:connectable: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Connectable)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.connectable (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:connectable: ", p), err) }
+  return err
+}
+
+func (p *IginxInfo) Equals(other *IginxInfo) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.ID != other.ID { return false }
+  if p.IP != other.IP { return false }
+  if p.Port != other.Port { return false }
+  if p.Connectable != other.Connectable { return false }
+  return true
+}
+
+func (p *IginxInfo) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IginxInfo(%+v)", *p)
+}
+
+// Attributes:
+//  - ID
+//  - IP
+//  - Port
+//  - Type
+//  - Connectable
+//  - SchemaPrefix
+//  - DataPrefix
+type StorageEngineInfo struct {
+  ID int64 `thrift:"id,1,required" db:"id" json:"id"`
+  IP string `thrift:"ip,2,required" db:"ip" json:"ip"`
+  Port int32 `thrift:"port,3,required" db:"port" json:"port"`
+  Type StorageEngineType `thrift:"type,4,required" db:"type" json:"type"`
+  Connectable string `thrift:"connectable,5,required" db:"connectable" json:"connectable"`
+  SchemaPrefix *string `thrift:"schemaPrefix,6" db:"schemaPrefix" json:"schemaPrefix,omitempty"`
+  DataPrefix *string `thrift:"dataPrefix,7" db:"dataPrefix" json:"dataPrefix,omitempty"`
+}
+
+func NewStorageEngineInfo() *StorageEngineInfo {
+  return &StorageEngineInfo{}
+}
+
+
+func (p *StorageEngineInfo) GetID() int64 {
+  return p.ID
+}
+
+func (p *StorageEngineInfo) GetIP() string {
+  return p.IP
+}
+
+func (p *StorageEngineInfo) GetPort() int32 {
+  return p.Port
+}
+
+func (p *StorageEngineInfo) GetType() StorageEngineType {
+  return p.Type
+}
+
+func (p *StorageEngineInfo) GetConnectable() string {
+  return p.Connectable
+}
+var StorageEngineInfo_SchemaPrefix_DEFAULT string
+func (p *StorageEngineInfo) GetSchemaPrefix() string {
+  if !p.IsSetSchemaPrefix() {
+    return StorageEngineInfo_SchemaPrefix_DEFAULT
+  }
+return *p.SchemaPrefix
+}
+var StorageEngineInfo_DataPrefix_DEFAULT string
+func (p *StorageEngineInfo) GetDataPrefix() string {
+  if !p.IsSetDataPrefix() {
+    return StorageEngineInfo_DataPrefix_DEFAULT
+  }
+return *p.DataPrefix
+}
+func (p *StorageEngineInfo) IsSetSchemaPrefix() bool {
+  return p.SchemaPrefix != nil
+}
+
+func (p *StorageEngineInfo) IsSetDataPrefix() bool {
+  return p.DataPrefix != nil
+}
+
+func (p *StorageEngineInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetID bool = false;
+  var issetIP bool = false;
+  var issetPort bool = false;
+  var issetType bool = false;
+  var issetConnectable bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetID = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetIP = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetPort = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
         issetType = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 5:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+        issetConnectable = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 7:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField7(ctx, iprot); err != nil {
+          return err
+        }
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -11704,6 +14233,9 @@ func (p *StorageEngineInfo) Read(ctx context.Context, iprot thrift.TProtocol) er
   }
   if !issetType{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Type is not set"));
+  }
+  if !issetConnectable{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Connectable is not set"));
   }
   return nil
 }
@@ -11736,10 +14268,38 @@ func (p *StorageEngineInfo)  ReadField3(ctx context.Context, iprot thrift.TProto
 }
 
 func (p *StorageEngineInfo)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadString(ctx); err != nil {
+  if v, err := iprot.ReadI32(ctx); err != nil {
   return thrift.PrependError("error reading field 4: ", err)
 } else {
-  p.Type = v
+  temp := StorageEngineType(v)
+  p.Type = temp
+}
+  return nil
+}
+
+func (p *StorageEngineInfo)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 5: ", err)
+} else {
+  p.Connectable = v
+}
+  return nil
+}
+
+func (p *StorageEngineInfo)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  p.SchemaPrefix = &v
+}
+  return nil
+}
+
+func (p *StorageEngineInfo)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 7: ", err)
+} else {
+  p.DataPrefix = &v
 }
   return nil
 }
@@ -11752,6 +14312,9 @@ func (p *StorageEngineInfo) Write(ctx context.Context, oprot thrift.TProtocol) e
     if err := p.writeField2(ctx, oprot); err != nil { return err }
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
+    if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
+    if err := p.writeField7(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -11791,12 +14354,46 @@ func (p *StorageEngineInfo) writeField3(ctx context.Context, oprot thrift.TProto
 }
 
 func (p *StorageEngineInfo) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "type", thrift.STRING, 4); err != nil {
+  if err := oprot.WriteFieldBegin(ctx, "type", thrift.I32, 4); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:type: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.Type)); err != nil {
+  if err := oprot.WriteI32(ctx, int32(p.Type)); err != nil {
   return thrift.PrependError(fmt.Sprintf("%T.type (4) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write field end error 4:type: ", p), err) }
+  return err
+}
+
+func (p *StorageEngineInfo) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "connectable", thrift.STRING, 5); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:connectable: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Connectable)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.connectable (5) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 5:connectable: ", p), err) }
+  return err
+}
+
+func (p *StorageEngineInfo) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSchemaPrefix() {
+    if err := oprot.WriteFieldBegin(ctx, "schemaPrefix", thrift.STRING, 6); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:schemaPrefix: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.SchemaPrefix)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.schemaPrefix (6) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 6:schemaPrefix: ", p), err) }
+  }
+  return err
+}
+
+func (p *StorageEngineInfo) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetDataPrefix() {
+    if err := oprot.WriteFieldBegin(ctx, "dataPrefix", thrift.STRING, 7); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:dataPrefix: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.DataPrefix)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.dataPrefix (7) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:dataPrefix: ", p), err) }
+  }
   return err
 }
 
@@ -11810,6 +14407,19 @@ func (p *StorageEngineInfo) Equals(other *StorageEngineInfo) bool {
   if p.IP != other.IP { return false }
   if p.Port != other.Port { return false }
   if p.Type != other.Type { return false }
+  if p.Connectable != other.Connectable { return false }
+  if p.SchemaPrefix != other.SchemaPrefix {
+    if p.SchemaPrefix == nil || other.SchemaPrefix == nil {
+      return false
+    }
+    if (*p.SchemaPrefix) != (*other.SchemaPrefix) { return false }
+  }
+  if p.DataPrefix != other.DataPrefix {
+    if p.DataPrefix == nil || other.DataPrefix == nil {
+      return false
+    }
+    if (*p.DataPrefix) != (*other.DataPrefix) { return false }
+  }
   return true
 }
 
@@ -12282,11 +14892,11 @@ func (p *GetClusterInfoResp)  ReadField2(ctx context.Context, iprot thrift.TProt
   tSlice := make([]*IginxInfo, 0, size)
   p.IginxInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem178 := &IginxInfo{}
-    if err := _elem178.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem178), err)
+    _elem217 := &IginxInfo{}
+    if err := _elem217.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem217), err)
     }
-    p.IginxInfos = append(p.IginxInfos, _elem178)
+    p.IginxInfos = append(p.IginxInfos, _elem217)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -12302,11 +14912,11 @@ func (p *GetClusterInfoResp)  ReadField3(ctx context.Context, iprot thrift.TProt
   tSlice := make([]*StorageEngineInfo, 0, size)
   p.StorageEngineInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem179 := &StorageEngineInfo{}
-    if err := _elem179.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem179), err)
+    _elem218 := &StorageEngineInfo{}
+    if err := _elem218.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem218), err)
     }
-    p.StorageEngineInfos = append(p.StorageEngineInfos, _elem179)
+    p.StorageEngineInfos = append(p.StorageEngineInfos, _elem218)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -12322,11 +14932,11 @@ func (p *GetClusterInfoResp)  ReadField4(ctx context.Context, iprot thrift.TProt
   tSlice := make([]*MetaStorageInfo, 0, size)
   p.MetaStorageInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem180 := &MetaStorageInfo{}
-    if err := _elem180.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem180), err)
+    _elem219 := &MetaStorageInfo{}
+    if err := _elem219.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem219), err)
     }
-    p.MetaStorageInfos = append(p.MetaStorageInfos, _elem180)
+    p.MetaStorageInfos = append(p.MetaStorageInfos, _elem219)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -12455,18 +15065,18 @@ func (p *GetClusterInfoResp) Equals(other *GetClusterInfoResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.IginxInfos) != len(other.IginxInfos) { return false }
   for i, _tgt := range p.IginxInfos {
-    _src181 := other.IginxInfos[i]
-    if !_tgt.Equals(_src181) { return false }
+    _src220 := other.IginxInfos[i]
+    if !_tgt.Equals(_src220) { return false }
   }
   if len(p.StorageEngineInfos) != len(other.StorageEngineInfos) { return false }
   for i, _tgt := range p.StorageEngineInfos {
-    _src182 := other.StorageEngineInfos[i]
-    if !_tgt.Equals(_src182) { return false }
+    _src221 := other.StorageEngineInfos[i]
+    if !_tgt.Equals(_src221) { return false }
   }
   if len(p.MetaStorageInfos) != len(other.MetaStorageInfos) { return false }
   for i, _tgt := range p.MetaStorageInfos {
-    _src183 := other.MetaStorageInfos[i]
-    if !_tgt.Equals(_src183) { return false }
+    _src222 := other.MetaStorageInfos[i]
+    if !_tgt.Equals(_src222) { return false }
   }
   if !p.LocalMetaStorageInfo.Equals(other.LocalMetaStorageInfo) { return false }
   return true
@@ -12737,6 +15347,9 @@ func (p *ExecuteStatementReq) String() string {
 //  - TagsList
 //  - DataTypeList
 //  - QueryDataSet
+//  - WarningMsg
+//  - ExportStreamDir
+//  - ExportCSV
 type ExecuteStatementResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
   Type SqlType `thrift:"type,2,required" db:"type" json:"type"`
@@ -12745,6 +15358,9 @@ type ExecuteStatementResp struct {
   TagsList []map[string]string `thrift:"tagsList,5" db:"tagsList" json:"tagsList,omitempty"`
   DataTypeList []DataType `thrift:"dataTypeList,6" db:"dataTypeList" json:"dataTypeList,omitempty"`
   QueryDataSet *QueryDataSetV2 `thrift:"queryDataSet,7" db:"queryDataSet" json:"queryDataSet,omitempty"`
+  WarningMsg *string `thrift:"warningMsg,8" db:"warningMsg" json:"warningMsg,omitempty"`
+  ExportStreamDir *string `thrift:"exportStreamDir,9" db:"exportStreamDir" json:"exportStreamDir,omitempty"`
+  ExportCSV *ExportCSV `thrift:"exportCSV,10" db:"exportCSV" json:"exportCSV,omitempty"`
 }
 
 func NewExecuteStatementResp() *ExecuteStatementResp {
@@ -12791,6 +15407,27 @@ func (p *ExecuteStatementResp) GetQueryDataSet() *QueryDataSetV2 {
   }
 return p.QueryDataSet
 }
+var ExecuteStatementResp_WarningMsg_DEFAULT string
+func (p *ExecuteStatementResp) GetWarningMsg() string {
+  if !p.IsSetWarningMsg() {
+    return ExecuteStatementResp_WarningMsg_DEFAULT
+  }
+return *p.WarningMsg
+}
+var ExecuteStatementResp_ExportStreamDir_DEFAULT string
+func (p *ExecuteStatementResp) GetExportStreamDir() string {
+  if !p.IsSetExportStreamDir() {
+    return ExecuteStatementResp_ExportStreamDir_DEFAULT
+  }
+return *p.ExportStreamDir
+}
+var ExecuteStatementResp_ExportCSV_DEFAULT *ExportCSV
+func (p *ExecuteStatementResp) GetExportCSV() *ExportCSV {
+  if !p.IsSetExportCSV() {
+    return ExecuteStatementResp_ExportCSV_DEFAULT
+  }
+return p.ExportCSV
+}
 func (p *ExecuteStatementResp) IsSetStatus() bool {
   return p.Status != nil
 }
@@ -12813,6 +15450,18 @@ func (p *ExecuteStatementResp) IsSetDataTypeList() bool {
 
 func (p *ExecuteStatementResp) IsSetQueryDataSet() bool {
   return p.QueryDataSet != nil
+}
+
+func (p *ExecuteStatementResp) IsSetWarningMsg() bool {
+  return p.WarningMsg != nil
+}
+
+func (p *ExecuteStatementResp) IsSetExportStreamDir() bool {
+  return p.ExportStreamDir != nil
+}
+
+func (p *ExecuteStatementResp) IsSetExportCSV() bool {
+  return p.ExportCSV != nil
 }
 
 func (p *ExecuteStatementResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -12902,6 +15551,36 @@ func (p *ExecuteStatementResp) Read(ctx context.Context, iprot thrift.TProtocol)
           return err
         }
       }
+    case 8:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField8(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 9:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField9(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 10:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField10(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -12958,13 +15637,13 @@ func (p *ExecuteStatementResp)  ReadField4(ctx context.Context, iprot thrift.TPr
   tSlice := make([]string, 0, size)
   p.Columns =  tSlice
   for i := 0; i < size; i ++ {
-var _elem184 string
+var _elem223 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem184 = v
+    _elem223 = v
 }
-    p.Columns = append(p.Columns, _elem184)
+    p.Columns = append(p.Columns, _elem223)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -12985,26 +15664,26 @@ func (p *ExecuteStatementResp)  ReadField5(ctx context.Context, iprot thrift.TPr
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem185 :=  tMap
+    _elem224 :=  tMap
     for i := 0; i < size; i ++ {
-var _key186 string
+var _key225 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key186 = v
+      _key225 = v
 }
-var _val187 string
+var _val226 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val187 = v
+      _val226 = v
 }
-      _elem185[_key186] = _val187
+      _elem224[_key225] = _val226
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem185)
+    p.TagsList = append(p.TagsList, _elem224)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13020,14 +15699,14 @@ func (p *ExecuteStatementResp)  ReadField6(ctx context.Context, iprot thrift.TPr
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem188 DataType
+var _elem227 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem188 = temp
+    _elem227 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem188)
+    p.DataTypeList = append(p.DataTypeList, _elem227)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13043,6 +15722,32 @@ func (p *ExecuteStatementResp)  ReadField7(ctx context.Context, iprot thrift.TPr
   return nil
 }
 
+func (p *ExecuteStatementResp)  ReadField8(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 8: ", err)
+} else {
+  p.WarningMsg = &v
+}
+  return nil
+}
+
+func (p *ExecuteStatementResp)  ReadField9(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 9: ", err)
+} else {
+  p.ExportStreamDir = &v
+}
+  return nil
+}
+
+func (p *ExecuteStatementResp)  ReadField10(ctx context.Context, iprot thrift.TProtocol) error {
+  p.ExportCSV = &ExportCSV{}
+  if err := p.ExportCSV.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.ExportCSV), err)
+  }
+  return nil
+}
+
 func (p *ExecuteStatementResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "ExecuteStatementResp"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
@@ -13054,6 +15759,9 @@ func (p *ExecuteStatementResp) Write(ctx context.Context, oprot thrift.TProtocol
     if err := p.writeField5(ctx, oprot); err != nil { return err }
     if err := p.writeField6(ctx, oprot); err != nil { return err }
     if err := p.writeField7(ctx, oprot); err != nil { return err }
+    if err := p.writeField8(ctx, oprot); err != nil { return err }
+    if err := p.writeField9(ctx, oprot); err != nil { return err }
+    if err := p.writeField10(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -13178,6 +15886,43 @@ func (p *ExecuteStatementResp) writeField7(ctx context.Context, oprot thrift.TPr
   return err
 }
 
+func (p *ExecuteStatementResp) writeField8(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetWarningMsg() {
+    if err := oprot.WriteFieldBegin(ctx, "warningMsg", thrift.STRING, 8); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 8:warningMsg: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.WarningMsg)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.warningMsg (8) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 8:warningMsg: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteStatementResp) writeField9(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetExportStreamDir() {
+    if err := oprot.WriteFieldBegin(ctx, "exportStreamDir", thrift.STRING, 9); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 9:exportStreamDir: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.ExportStreamDir)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.exportStreamDir (9) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 9:exportStreamDir: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteStatementResp) writeField10(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetExportCSV() {
+    if err := oprot.WriteFieldBegin(ctx, "exportCSV", thrift.STRUCT, 10); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 10:exportCSV: ", p), err) }
+    if err := p.ExportCSV.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.ExportCSV), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 10:exportCSV: ", p), err) }
+  }
+  return err
+}
+
 func (p *ExecuteStatementResp) Equals(other *ExecuteStatementResp) bool {
   if p == other {
     return true
@@ -13194,24 +15939,37 @@ func (p *ExecuteStatementResp) Equals(other *ExecuteStatementResp) bool {
   }
   if len(p.Columns) != len(other.Columns) { return false }
   for i, _tgt := range p.Columns {
-    _src189 := other.Columns[i]
-    if _tgt != _src189 { return false }
+    _src228 := other.Columns[i]
+    if _tgt != _src228 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src190 := other.TagsList[i]
-    if len(_tgt) != len(_src190) { return false }
+    _src229 := other.TagsList[i]
+    if len(_tgt) != len(_src229) { return false }
     for k, _tgt := range _tgt {
-      _src191 := _src190[k]
-      if _tgt != _src191 { return false }
+      _src230 := _src229[k]
+      if _tgt != _src230 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src192 := other.DataTypeList[i]
-    if _tgt != _src192 { return false }
+    _src231 := other.DataTypeList[i]
+    if _tgt != _src231 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
+  if p.WarningMsg != other.WarningMsg {
+    if p.WarningMsg == nil || other.WarningMsg == nil {
+      return false
+    }
+    if (*p.WarningMsg) != (*other.WarningMsg) { return false }
+  }
+  if p.ExportStreamDir != other.ExportStreamDir {
+    if p.ExportStreamDir == nil || other.ExportStreamDir == nil {
+      return false
+    }
+    if (*p.ExportStreamDir) != (*other.ExportStreamDir) { return false }
+  }
+  if !p.ExportCSV.Equals(other.ExportCSV) { return false }
   return true
 }
 
@@ -13220,6 +15978,364 @@ func (p *ExecuteStatementResp) String() string {
     return "<nil>"
   }
   return fmt.Sprintf("ExecuteStatementResp(%+v)", *p)
+}
+
+// Attributes:
+//  - ExportCsvPath
+//  - IsExportHeader
+//  - Delimiter
+//  - IsOptionallyQuote
+//  - Quote
+//  - Escaped
+//  - RecordSeparator
+type ExportCSV struct {
+  ExportCsvPath string `thrift:"exportCsvPath,1,required" db:"exportCsvPath" json:"exportCsvPath"`
+  IsExportHeader bool `thrift:"isExportHeader,2,required" db:"isExportHeader" json:"isExportHeader"`
+  Delimiter string `thrift:"delimiter,3,required" db:"delimiter" json:"delimiter"`
+  IsOptionallyQuote bool `thrift:"isOptionallyQuote,4,required" db:"isOptionallyQuote" json:"isOptionallyQuote"`
+  Quote int16 `thrift:"quote,5,required" db:"quote" json:"quote"`
+  Escaped int16 `thrift:"escaped,6,required" db:"escaped" json:"escaped"`
+  RecordSeparator string `thrift:"recordSeparator,7,required" db:"recordSeparator" json:"recordSeparator"`
+}
+
+func NewExportCSV() *ExportCSV {
+  return &ExportCSV{}
+}
+
+
+func (p *ExportCSV) GetExportCsvPath() string {
+  return p.ExportCsvPath
+}
+
+func (p *ExportCSV) GetIsExportHeader() bool {
+  return p.IsExportHeader
+}
+
+func (p *ExportCSV) GetDelimiter() string {
+  return p.Delimiter
+}
+
+func (p *ExportCSV) GetIsOptionallyQuote() bool {
+  return p.IsOptionallyQuote
+}
+
+func (p *ExportCSV) GetQuote() int16 {
+  return p.Quote
+}
+
+func (p *ExportCSV) GetEscaped() int16 {
+  return p.Escaped
+}
+
+func (p *ExportCSV) GetRecordSeparator() string {
+  return p.RecordSeparator
+}
+func (p *ExportCSV) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetExportCsvPath bool = false;
+  var issetIsExportHeader bool = false;
+  var issetDelimiter bool = false;
+  var issetIsOptionallyQuote bool = false;
+  var issetQuote bool = false;
+  var issetEscaped bool = false;
+  var issetRecordSeparator bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetExportCsvPath = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetIsExportHeader = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetDelimiter = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetIsOptionallyQuote = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 5:
+      if fieldTypeId == thrift.I16 {
+        if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+        issetQuote = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.I16 {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+        issetEscaped = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 7:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField7(ctx, iprot); err != nil {
+          return err
+        }
+        issetRecordSeparator = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetExportCsvPath{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ExportCsvPath is not set"));
+  }
+  if !issetIsExportHeader{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IsExportHeader is not set"));
+  }
+  if !issetDelimiter{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Delimiter is not set"));
+  }
+  if !issetIsOptionallyQuote{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IsOptionallyQuote is not set"));
+  }
+  if !issetQuote{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Quote is not set"));
+  }
+  if !issetEscaped{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Escaped is not set"));
+  }
+  if !issetRecordSeparator{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field RecordSeparator is not set"));
+  }
+  return nil
+}
+
+func (p *ExportCSV)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.ExportCsvPath = v
+}
+  return nil
+}
+
+func (p *ExportCSV)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.IsExportHeader = v
+}
+  return nil
+}
+
+func (p *ExportCSV)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.Delimiter = v
+}
+  return nil
+}
+
+func (p *ExportCSV)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.IsOptionallyQuote = v
+}
+  return nil
+}
+
+func (p *ExportCSV)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI16(ctx); err != nil {
+  return thrift.PrependError("error reading field 5: ", err)
+} else {
+  p.Quote = v
+}
+  return nil
+}
+
+func (p *ExportCSV)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI16(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  p.Escaped = v
+}
+  return nil
+}
+
+func (p *ExportCSV)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 7: ", err)
+} else {
+  p.RecordSeparator = v
+}
+  return nil
+}
+
+func (p *ExportCSV) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "ExportCSV"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+    if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
+    if err := p.writeField7(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *ExportCSV) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "exportCsvPath", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:exportCsvPath: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.ExportCsvPath)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.exportCsvPath (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:exportCsvPath: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "isExportHeader", thrift.BOOL, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:isExportHeader: ", p), err) }
+  if err := oprot.WriteBool(ctx, bool(p.IsExportHeader)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.isExportHeader (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:isExportHeader: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "delimiter", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:delimiter: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Delimiter)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.delimiter (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:delimiter: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "isOptionallyQuote", thrift.BOOL, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:isOptionallyQuote: ", p), err) }
+  if err := oprot.WriteBool(ctx, bool(p.IsOptionallyQuote)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.isOptionallyQuote (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:isOptionallyQuote: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "quote", thrift.I16, 5); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:quote: ", p), err) }
+  if err := oprot.WriteI16(ctx, int16(p.Quote)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.quote (5) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 5:quote: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "escaped", thrift.I16, 6); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:escaped: ", p), err) }
+  if err := oprot.WriteI16(ctx, int16(p.Escaped)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.escaped (6) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 6:escaped: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "recordSeparator", thrift.STRING, 7); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:recordSeparator: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.RecordSeparator)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.recordSeparator (7) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 7:recordSeparator: ", p), err) }
+  return err
+}
+
+func (p *ExportCSV) Equals(other *ExportCSV) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.ExportCsvPath != other.ExportCsvPath { return false }
+  if p.IsExportHeader != other.IsExportHeader { return false }
+  if p.Delimiter != other.Delimiter { return false }
+  if p.IsOptionallyQuote != other.IsOptionallyQuote { return false }
+  if p.Quote != other.Quote { return false }
+  if p.Escaped != other.Escaped { return false }
+  if p.RecordSeparator != other.RecordSeparator { return false }
+  return true
+}
+
+func (p *ExportCSV) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("ExportCSV(%+v)", *p)
 }
 
 // Attributes:
@@ -13308,13 +16424,13 @@ func (p *QueryDataSetV2)  ReadField1(ctx context.Context, iprot thrift.TProtocol
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem193 []byte
+var _elem232 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem193 = v
+    _elem232 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem193)
+    p.ValuesList = append(p.ValuesList, _elem232)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13330,13 +16446,13 @@ func (p *QueryDataSetV2)  ReadField2(ctx context.Context, iprot thrift.TProtocol
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem194 []byte
+var _elem233 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem194 = v
+    _elem233 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem194)
+    p.BitmapList = append(p.BitmapList, _elem233)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13402,13 +16518,13 @@ func (p *QueryDataSetV2) Equals(other *QueryDataSetV2) bool {
   }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src195 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src195) != 0 { return false }
+    _src234 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src234) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src196 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src196) != 0 { return false }
+    _src235 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src235) != 0 { return false }
   }
   return true
 }
@@ -14020,17 +17136,942 @@ func (p *FetchResultsResp) String() string {
 }
 
 // Attributes:
+//  - SessionId
+//  - Statement
+//  - CsvFileName
+type LoadCSVReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+  Statement string `thrift:"statement,2,required" db:"statement" json:"statement"`
+  CsvFileName string `thrift:"csvFileName,3,required" db:"csvFileName" json:"csvFileName"`
+}
+
+func NewLoadCSVReq() *LoadCSVReq {
+  return &LoadCSVReq{}
+}
+
+
+func (p *LoadCSVReq) GetSessionId() int64 {
+  return p.SessionId
+}
+
+func (p *LoadCSVReq) GetStatement() string {
+  return p.Statement
+}
+
+func (p *LoadCSVReq) GetCsvFileName() string {
+  return p.CsvFileName
+}
+func (p *LoadCSVReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+  var issetStatement bool = false;
+  var issetCsvFileName bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatement = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetCsvFileName = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  if !issetStatement{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Statement is not set"));
+  }
+  if !issetCsvFileName{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field CsvFileName is not set"));
+  }
+  return nil
+}
+
+func (p *LoadCSVReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *LoadCSVReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Statement = v
+}
+  return nil
+}
+
+func (p *LoadCSVReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.CsvFileName = v
+}
+  return nil
+}
+
+func (p *LoadCSVReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "LoadCSVReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *LoadCSVReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *LoadCSVReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "statement", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:statement: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Statement)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.statement (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:statement: ", p), err) }
+  return err
+}
+
+func (p *LoadCSVReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "csvFileName", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:csvFileName: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.CsvFileName)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.csvFileName (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:csvFileName: ", p), err) }
+  return err
+}
+
+func (p *LoadCSVReq) Equals(other *LoadCSVReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  if p.Statement != other.Statement { return false }
+  if p.CsvFileName != other.CsvFileName { return false }
+  return true
+}
+
+func (p *LoadCSVReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("LoadCSVReq(%+v)", *p)
+}
+
+// Attributes:
+//  - Status
+//  - Columns
+//  - RecordsNum
+//  - ParseErrorMsg
+type LoadCSVResp struct {
+  Status *Status `thrift:"status,1,required" db:"status" json:"status"`
+  Columns []string `thrift:"columns,2" db:"columns" json:"columns,omitempty"`
+  RecordsNum *int64 `thrift:"recordsNum,3" db:"recordsNum" json:"recordsNum,omitempty"`
+  ParseErrorMsg *string `thrift:"parseErrorMsg,4" db:"parseErrorMsg" json:"parseErrorMsg,omitempty"`
+}
+
+func NewLoadCSVResp() *LoadCSVResp {
+  return &LoadCSVResp{}
+}
+
+var LoadCSVResp_Status_DEFAULT *Status
+func (p *LoadCSVResp) GetStatus() *Status {
+  if !p.IsSetStatus() {
+    return LoadCSVResp_Status_DEFAULT
+  }
+return p.Status
+}
+var LoadCSVResp_Columns_DEFAULT []string
+
+func (p *LoadCSVResp) GetColumns() []string {
+  return p.Columns
+}
+var LoadCSVResp_RecordsNum_DEFAULT int64
+func (p *LoadCSVResp) GetRecordsNum() int64 {
+  if !p.IsSetRecordsNum() {
+    return LoadCSVResp_RecordsNum_DEFAULT
+  }
+return *p.RecordsNum
+}
+var LoadCSVResp_ParseErrorMsg_DEFAULT string
+func (p *LoadCSVResp) GetParseErrorMsg() string {
+  if !p.IsSetParseErrorMsg() {
+    return LoadCSVResp_ParseErrorMsg_DEFAULT
+  }
+return *p.ParseErrorMsg
+}
+func (p *LoadCSVResp) IsSetStatus() bool {
+  return p.Status != nil
+}
+
+func (p *LoadCSVResp) IsSetColumns() bool {
+  return p.Columns != nil
+}
+
+func (p *LoadCSVResp) IsSetRecordsNum() bool {
+  return p.RecordsNum != nil
+}
+
+func (p *LoadCSVResp) IsSetParseErrorMsg() bool {
+  return p.ParseErrorMsg != nil
+}
+
+func (p *LoadCSVResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetStatus bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatus = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetStatus{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"));
+  }
+  return nil
+}
+
+func (p *LoadCSVResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Status = &Status{}
+  if err := p.Status.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Status), err)
+  }
+  return nil
+}
+
+func (p *LoadCSVResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]string, 0, size)
+  p.Columns =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem236 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _elem236 = v
+}
+    p.Columns = append(p.Columns, _elem236)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *LoadCSVResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.RecordsNum = &v
+}
+  return nil
+}
+
+func (p *LoadCSVResp)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.ParseErrorMsg = &v
+}
+  return nil
+}
+
+func (p *LoadCSVResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "LoadCSVResp"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *LoadCSVResp) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "status", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err) }
+  if err := p.Status.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Status), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err) }
+  return err
+}
+
+func (p *LoadCSVResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetColumns() {
+    if err := oprot.WriteFieldBegin(ctx, "columns", thrift.LIST, 2); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:columns: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.STRING, len(p.Columns)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.Columns {
+      if err := oprot.WriteString(ctx, string(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 2:columns: ", p), err) }
+  }
+  return err
+}
+
+func (p *LoadCSVResp) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetRecordsNum() {
+    if err := oprot.WriteFieldBegin(ctx, "recordsNum", thrift.I64, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:recordsNum: ", p), err) }
+    if err := oprot.WriteI64(ctx, int64(*p.RecordsNum)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.recordsNum (3) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:recordsNum: ", p), err) }
+  }
+  return err
+}
+
+func (p *LoadCSVResp) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetParseErrorMsg() {
+    if err := oprot.WriteFieldBegin(ctx, "parseErrorMsg", thrift.STRING, 4); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:parseErrorMsg: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.ParseErrorMsg)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.parseErrorMsg (4) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 4:parseErrorMsg: ", p), err) }
+  }
+  return err
+}
+
+func (p *LoadCSVResp) Equals(other *LoadCSVResp) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if !p.Status.Equals(other.Status) { return false }
+  if len(p.Columns) != len(other.Columns) { return false }
+  for i, _tgt := range p.Columns {
+    _src237 := other.Columns[i]
+    if _tgt != _src237 { return false }
+  }
+  if p.RecordsNum != other.RecordsNum {
+    if p.RecordsNum == nil || other.RecordsNum == nil {
+      return false
+    }
+    if (*p.RecordsNum) != (*other.RecordsNum) { return false }
+  }
+  if p.ParseErrorMsg != other.ParseErrorMsg {
+    if p.ParseErrorMsg == nil || other.ParseErrorMsg == nil {
+      return false
+    }
+    if (*p.ParseErrorMsg) != (*other.ParseErrorMsg) { return false }
+  }
+  return true
+}
+
+func (p *LoadCSVResp) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("LoadCSVResp(%+v)", *p)
+}
+
+// Attributes:
+//  - SessionId
+//  - Statement
+//  - UdfFile
+//  - IsRemote
+type LoadUDFReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+  Statement string `thrift:"statement,2,required" db:"statement" json:"statement"`
+  UdfFile []byte `thrift:"udfFile,3" db:"udfFile" json:"udfFile,omitempty"`
+  IsRemote bool `thrift:"isRemote,4,required" db:"isRemote" json:"isRemote"`
+}
+
+func NewLoadUDFReq() *LoadUDFReq {
+  return &LoadUDFReq{}
+}
+
+
+func (p *LoadUDFReq) GetSessionId() int64 {
+  return p.SessionId
+}
+
+func (p *LoadUDFReq) GetStatement() string {
+  return p.Statement
+}
+var LoadUDFReq_UdfFile_DEFAULT []byte
+
+func (p *LoadUDFReq) GetUdfFile() []byte {
+  return p.UdfFile
+}
+
+func (p *LoadUDFReq) GetIsRemote() bool {
+  return p.IsRemote
+}
+func (p *LoadUDFReq) IsSetUdfFile() bool {
+  return p.UdfFile != nil
+}
+
+func (p *LoadUDFReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+  var issetStatement bool = false;
+  var issetIsRemote bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatement = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetIsRemote = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  if !issetStatement{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Statement is not set"));
+  }
+  if !issetIsRemote{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IsRemote is not set"));
+  }
+  return nil
+}
+
+func (p *LoadUDFReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *LoadUDFReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Statement = v
+}
+  return nil
+}
+
+func (p *LoadUDFReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBinary(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.UdfFile = v
+}
+  return nil
+}
+
+func (p *LoadUDFReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.IsRemote = v
+}
+  return nil
+}
+
+func (p *LoadUDFReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "LoadUDFReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *LoadUDFReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *LoadUDFReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "statement", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:statement: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Statement)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.statement (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:statement: ", p), err) }
+  return err
+}
+
+func (p *LoadUDFReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetUdfFile() {
+    if err := oprot.WriteFieldBegin(ctx, "udfFile", thrift.STRING, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:udfFile: ", p), err) }
+    if err := oprot.WriteBinary(ctx, p.UdfFile); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.udfFile (3) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:udfFile: ", p), err) }
+  }
+  return err
+}
+
+func (p *LoadUDFReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "isRemote", thrift.BOOL, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:isRemote: ", p), err) }
+  if err := oprot.WriteBool(ctx, bool(p.IsRemote)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.isRemote (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:isRemote: ", p), err) }
+  return err
+}
+
+func (p *LoadUDFReq) Equals(other *LoadUDFReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  if p.Statement != other.Statement { return false }
+  if bytes.Compare(p.UdfFile, other.UdfFile) != 0 { return false }
+  if p.IsRemote != other.IsRemote { return false }
+  return true
+}
+
+func (p *LoadUDFReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("LoadUDFReq(%+v)", *p)
+}
+
+// Attributes:
+//  - Status
+//  - ParseErrorMsg
+//  - UDFModulePath
+type LoadUDFResp struct {
+  Status *Status `thrift:"status,1,required" db:"status" json:"status"`
+  ParseErrorMsg *string `thrift:"parseErrorMsg,2" db:"parseErrorMsg" json:"parseErrorMsg,omitempty"`
+  UDFModulePath *string `thrift:"UDFModulePath,3" db:"UDFModulePath" json:"UDFModulePath,omitempty"`
+}
+
+func NewLoadUDFResp() *LoadUDFResp {
+  return &LoadUDFResp{}
+}
+
+var LoadUDFResp_Status_DEFAULT *Status
+func (p *LoadUDFResp) GetStatus() *Status {
+  if !p.IsSetStatus() {
+    return LoadUDFResp_Status_DEFAULT
+  }
+return p.Status
+}
+var LoadUDFResp_ParseErrorMsg_DEFAULT string
+func (p *LoadUDFResp) GetParseErrorMsg() string {
+  if !p.IsSetParseErrorMsg() {
+    return LoadUDFResp_ParseErrorMsg_DEFAULT
+  }
+return *p.ParseErrorMsg
+}
+var LoadUDFResp_UDFModulePath_DEFAULT string
+func (p *LoadUDFResp) GetUDFModulePath() string {
+  if !p.IsSetUDFModulePath() {
+    return LoadUDFResp_UDFModulePath_DEFAULT
+  }
+return *p.UDFModulePath
+}
+func (p *LoadUDFResp) IsSetStatus() bool {
+  return p.Status != nil
+}
+
+func (p *LoadUDFResp) IsSetParseErrorMsg() bool {
+  return p.ParseErrorMsg != nil
+}
+
+func (p *LoadUDFResp) IsSetUDFModulePath() bool {
+  return p.UDFModulePath != nil
+}
+
+func (p *LoadUDFResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetStatus bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatus = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetStatus{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"));
+  }
+  return nil
+}
+
+func (p *LoadUDFResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Status = &Status{}
+  if err := p.Status.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Status), err)
+  }
+  return nil
+}
+
+func (p *LoadUDFResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.ParseErrorMsg = &v
+}
+  return nil
+}
+
+func (p *LoadUDFResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.UDFModulePath = &v
+}
+  return nil
+}
+
+func (p *LoadUDFResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "LoadUDFResp"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *LoadUDFResp) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "status", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err) }
+  if err := p.Status.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Status), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err) }
+  return err
+}
+
+func (p *LoadUDFResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetParseErrorMsg() {
+    if err := oprot.WriteFieldBegin(ctx, "parseErrorMsg", thrift.STRING, 2); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:parseErrorMsg: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.ParseErrorMsg)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.parseErrorMsg (2) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 2:parseErrorMsg: ", p), err) }
+  }
+  return err
+}
+
+func (p *LoadUDFResp) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetUDFModulePath() {
+    if err := oprot.WriteFieldBegin(ctx, "UDFModulePath", thrift.STRING, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:UDFModulePath: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.UDFModulePath)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.UDFModulePath (3) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:UDFModulePath: ", p), err) }
+  }
+  return err
+}
+
+func (p *LoadUDFResp) Equals(other *LoadUDFResp) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if !p.Status.Equals(other.Status) { return false }
+  if p.ParseErrorMsg != other.ParseErrorMsg {
+    if p.ParseErrorMsg == nil || other.ParseErrorMsg == nil {
+      return false
+    }
+    if (*p.ParseErrorMsg) != (*other.ParseErrorMsg) { return false }
+  }
+  if p.UDFModulePath != other.UDFModulePath {
+    if p.UDFModulePath == nil || other.UDFModulePath == nil {
+      return false
+    }
+    if (*p.UDFModulePath) != (*other.UDFModulePath) { return false }
+  }
+  return true
+}
+
+func (p *LoadUDFResp) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("LoadUDFResp(%+v)", *p)
+}
+
+// Attributes:
 //  - TaskType
 //  - DataFlowType
 //  - Timeout
 //  - SqlList
 //  - PyTaskName
+//  - OutputPrefix
 type TaskInfo struct {
   TaskType TaskType `thrift:"taskType,1,required" db:"taskType" json:"taskType"`
   DataFlowType DataFlowType `thrift:"dataFlowType,2,required" db:"dataFlowType" json:"dataFlowType"`
   Timeout *int64 `thrift:"timeout,3" db:"timeout" json:"timeout,omitempty"`
   SqlList []string `thrift:"sqlList,4" db:"sqlList" json:"sqlList,omitempty"`
   PyTaskName *string `thrift:"pyTaskName,5" db:"pyTaskName" json:"pyTaskName,omitempty"`
+  OutputPrefix *string `thrift:"outputPrefix,6" db:"outputPrefix" json:"outputPrefix,omitempty"`
 }
 
 func NewTaskInfo() *TaskInfo {
@@ -14064,6 +18105,13 @@ func (p *TaskInfo) GetPyTaskName() string {
   }
 return *p.PyTaskName
 }
+var TaskInfo_OutputPrefix_DEFAULT string
+func (p *TaskInfo) GetOutputPrefix() string {
+  if !p.IsSetOutputPrefix() {
+    return TaskInfo_OutputPrefix_DEFAULT
+  }
+return *p.OutputPrefix
+}
 func (p *TaskInfo) IsSetTimeout() bool {
   return p.Timeout != nil
 }
@@ -14074,6 +18122,10 @@ func (p *TaskInfo) IsSetSqlList() bool {
 
 func (p *TaskInfo) IsSetPyTaskName() bool {
   return p.PyTaskName != nil
+}
+
+func (p *TaskInfo) IsSetOutputPrefix() bool {
+  return p.OutputPrefix != nil
 }
 
 func (p *TaskInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -14143,6 +18195,16 @@ func (p *TaskInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
           return err
         }
       }
+    case 6:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -14201,13 +18263,13 @@ func (p *TaskInfo)  ReadField4(ctx context.Context, iprot thrift.TProtocol) erro
   tSlice := make([]string, 0, size)
   p.SqlList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem197 string
+var _elem238 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem197 = v
+    _elem238 = v
 }
-    p.SqlList = append(p.SqlList, _elem197)
+    p.SqlList = append(p.SqlList, _elem238)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -14224,6 +18286,15 @@ func (p *TaskInfo)  ReadField5(ctx context.Context, iprot thrift.TProtocol) erro
   return nil
 }
 
+func (p *TaskInfo)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  p.OutputPrefix = &v
+}
+  return nil
+}
+
 func (p *TaskInfo) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "TaskInfo"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
@@ -14233,6 +18304,7 @@ func (p *TaskInfo) Write(ctx context.Context, oprot thrift.TProtocol) error {
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
     if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -14305,6 +18377,18 @@ func (p *TaskInfo) writeField5(ctx context.Context, oprot thrift.TProtocol) (err
   return err
 }
 
+func (p *TaskInfo) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetOutputPrefix() {
+    if err := oprot.WriteFieldBegin(ctx, "outputPrefix", thrift.STRING, 6); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:outputPrefix: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.OutputPrefix)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.outputPrefix (6) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 6:outputPrefix: ", p), err) }
+  }
+  return err
+}
+
 func (p *TaskInfo) Equals(other *TaskInfo) bool {
   if p == other {
     return true
@@ -14321,14 +18405,20 @@ func (p *TaskInfo) Equals(other *TaskInfo) bool {
   }
   if len(p.SqlList) != len(other.SqlList) { return false }
   for i, _tgt := range p.SqlList {
-    _src198 := other.SqlList[i]
-    if _tgt != _src198 { return false }
+    _src239 := other.SqlList[i]
+    if _tgt != _src239 { return false }
   }
   if p.PyTaskName != other.PyTaskName {
     if p.PyTaskName == nil || other.PyTaskName == nil {
       return false
     }
     if (*p.PyTaskName) != (*other.PyTaskName) { return false }
+  }
+  if p.OutputPrefix != other.OutputPrefix {
+    if p.OutputPrefix == nil || other.OutputPrefix == nil {
+      return false
+    }
+    if (*p.OutputPrefix) != (*other.OutputPrefix) { return false }
   }
   return true
 }
@@ -14345,11 +18435,17 @@ func (p *TaskInfo) String() string {
 //  - TaskList
 //  - ExportType
 //  - FileName
+//  - Schedule
+//  - StopOnFailure
+//  - Notification
 type CommitTransformJobReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   TaskList []*TaskInfo `thrift:"taskList,2,required" db:"taskList" json:"taskList"`
   ExportType ExportType `thrift:"exportType,3,required" db:"exportType" json:"exportType"`
   FileName *string `thrift:"fileName,4" db:"fileName" json:"fileName,omitempty"`
+  Schedule *string `thrift:"schedule,5" db:"schedule" json:"schedule,omitempty"`
+  StopOnFailure *bool `thrift:"stopOnFailure,6" db:"stopOnFailure" json:"stopOnFailure,omitempty"`
+  Notification *Notification `thrift:"notification,7" db:"notification" json:"notification,omitempty"`
 }
 
 func NewCommitTransformJobReq() *CommitTransformJobReq {
@@ -14375,8 +18471,41 @@ func (p *CommitTransformJobReq) GetFileName() string {
   }
 return *p.FileName
 }
+var CommitTransformJobReq_Schedule_DEFAULT string
+func (p *CommitTransformJobReq) GetSchedule() string {
+  if !p.IsSetSchedule() {
+    return CommitTransformJobReq_Schedule_DEFAULT
+  }
+return *p.Schedule
+}
+var CommitTransformJobReq_StopOnFailure_DEFAULT bool
+func (p *CommitTransformJobReq) GetStopOnFailure() bool {
+  if !p.IsSetStopOnFailure() {
+    return CommitTransformJobReq_StopOnFailure_DEFAULT
+  }
+return *p.StopOnFailure
+}
+var CommitTransformJobReq_Notification_DEFAULT *Notification
+func (p *CommitTransformJobReq) GetNotification() *Notification {
+  if !p.IsSetNotification() {
+    return CommitTransformJobReq_Notification_DEFAULT
+  }
+return p.Notification
+}
 func (p *CommitTransformJobReq) IsSetFileName() bool {
   return p.FileName != nil
+}
+
+func (p *CommitTransformJobReq) IsSetSchedule() bool {
+  return p.Schedule != nil
+}
+
+func (p *CommitTransformJobReq) IsSetStopOnFailure() bool {
+  return p.StopOnFailure != nil
+}
+
+func (p *CommitTransformJobReq) IsSetNotification() bool {
+  return p.Notification != nil
 }
 
 func (p *CommitTransformJobReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -14438,6 +18567,36 @@ func (p *CommitTransformJobReq) Read(ctx context.Context, iprot thrift.TProtocol
           return err
         }
       }
+    case 5:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 7:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField7(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -14479,11 +18638,11 @@ func (p *CommitTransformJobReq)  ReadField2(ctx context.Context, iprot thrift.TP
   tSlice := make([]*TaskInfo, 0, size)
   p.TaskList =  tSlice
   for i := 0; i < size; i ++ {
-    _elem199 := &TaskInfo{}
-    if err := _elem199.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem199), err)
+    _elem240 := &TaskInfo{}
+    if err := _elem240.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem240), err)
     }
-    p.TaskList = append(p.TaskList, _elem199)
+    p.TaskList = append(p.TaskList, _elem240)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -14510,6 +18669,32 @@ func (p *CommitTransformJobReq)  ReadField4(ctx context.Context, iprot thrift.TP
   return nil
 }
 
+func (p *CommitTransformJobReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 5: ", err)
+} else {
+  p.Schedule = &v
+}
+  return nil
+}
+
+func (p *CommitTransformJobReq)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  p.StopOnFailure = &v
+}
+  return nil
+}
+
+func (p *CommitTransformJobReq)  ReadField7(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Notification = &Notification{}
+  if err := p.Notification.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Notification), err)
+  }
+  return nil
+}
+
 func (p *CommitTransformJobReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "CommitTransformJobReq"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
@@ -14518,6 +18703,9 @@ func (p *CommitTransformJobReq) Write(ctx context.Context, oprot thrift.TProtoco
     if err := p.writeField2(ctx, oprot); err != nil { return err }
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
+    if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
+    if err := p.writeField7(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -14577,6 +18765,43 @@ func (p *CommitTransformJobReq) writeField4(ctx context.Context, oprot thrift.TP
   return err
 }
 
+func (p *CommitTransformJobReq) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSchedule() {
+    if err := oprot.WriteFieldBegin(ctx, "schedule", thrift.STRING, 5); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:schedule: ", p), err) }
+    if err := oprot.WriteString(ctx, string(*p.Schedule)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.schedule (5) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 5:schedule: ", p), err) }
+  }
+  return err
+}
+
+func (p *CommitTransformJobReq) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetStopOnFailure() {
+    if err := oprot.WriteFieldBegin(ctx, "stopOnFailure", thrift.BOOL, 6); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:stopOnFailure: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(*p.StopOnFailure)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.stopOnFailure (6) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 6:stopOnFailure: ", p), err) }
+  }
+  return err
+}
+
+func (p *CommitTransformJobReq) writeField7(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetNotification() {
+    if err := oprot.WriteFieldBegin(ctx, "notification", thrift.STRUCT, 7); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 7:notification: ", p), err) }
+    if err := p.Notification.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Notification), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 7:notification: ", p), err) }
+  }
+  return err
+}
+
 func (p *CommitTransformJobReq) Equals(other *CommitTransformJobReq) bool {
   if p == other {
     return true
@@ -14586,8 +18811,8 @@ func (p *CommitTransformJobReq) Equals(other *CommitTransformJobReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.TaskList) != len(other.TaskList) { return false }
   for i, _tgt := range p.TaskList {
-    _src200 := other.TaskList[i]
-    if !_tgt.Equals(_src200) { return false }
+    _src241 := other.TaskList[i]
+    if !_tgt.Equals(_src241) { return false }
   }
   if p.ExportType != other.ExportType { return false }
   if p.FileName != other.FileName {
@@ -14596,6 +18821,19 @@ func (p *CommitTransformJobReq) Equals(other *CommitTransformJobReq) bool {
     }
     if (*p.FileName) != (*other.FileName) { return false }
   }
+  if p.Schedule != other.Schedule {
+    if p.Schedule == nil || other.Schedule == nil {
+      return false
+    }
+    if (*p.Schedule) != (*other.Schedule) { return false }
+  }
+  if p.StopOnFailure != other.StopOnFailure {
+    if p.StopOnFailure == nil || other.StopOnFailure == nil {
+      return false
+    }
+    if (*p.StopOnFailure) != (*other.StopOnFailure) { return false }
+  }
+  if !p.Notification.Equals(other.Notification) { return false }
   return true
 }
 
@@ -14604,6 +18842,457 @@ func (p *CommitTransformJobReq) String() string {
     return "<nil>"
   }
   return fmt.Sprintf("CommitTransformJobReq(%+v)", *p)
+}
+
+// Attributes:
+//  - Email
+type Notification struct {
+  Email *Email `thrift:"email,1" db:"email" json:"email,omitempty"`
+}
+
+func NewNotification() *Notification {
+  return &Notification{}
+}
+
+var Notification_Email_DEFAULT *Email
+func (p *Notification) GetEmail() *Email {
+  if !p.IsSetEmail() {
+    return Notification_Email_DEFAULT
+  }
+return p.Email
+}
+func (p *Notification) IsSetEmail() bool {
+  return p.Email != nil
+}
+
+func (p *Notification) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *Notification)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Email = &Email{}
+  if err := p.Email.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Email), err)
+  }
+  return nil
+}
+
+func (p *Notification) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "Notification"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *Notification) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetEmail() {
+    if err := oprot.WriteFieldBegin(ctx, "email", thrift.STRUCT, 1); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:email: ", p), err) }
+    if err := p.Email.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Email), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 1:email: ", p), err) }
+  }
+  return err
+}
+
+func (p *Notification) Equals(other *Notification) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if !p.Email.Equals(other.Email) { return false }
+  return true
+}
+
+func (p *Notification) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("Notification(%+v)", *p)
+}
+
+// Attributes:
+//  - HostName
+//  - SmtpPort
+//  - Username
+//  - Password
+//  - FromAddr
+//  - ToAddrs
+type Email struct {
+  HostName string `thrift:"hostName,1,required" db:"hostName" json:"hostName"`
+  SmtpPort string `thrift:"smtpPort,2,required" db:"smtpPort" json:"smtpPort"`
+  Username string `thrift:"username,3,required" db:"username" json:"username"`
+  Password string `thrift:"password,4,required" db:"password" json:"password"`
+  FromAddr string `thrift:"fromAddr,5,required" db:"fromAddr" json:"fromAddr"`
+  ToAddrs []string `thrift:"toAddrs,6,required" db:"toAddrs" json:"toAddrs"`
+}
+
+func NewEmail() *Email {
+  return &Email{}
+}
+
+
+func (p *Email) GetHostName() string {
+  return p.HostName
+}
+
+func (p *Email) GetSmtpPort() string {
+  return p.SmtpPort
+}
+
+func (p *Email) GetUsername() string {
+  return p.Username
+}
+
+func (p *Email) GetPassword() string {
+  return p.Password
+}
+
+func (p *Email) GetFromAddr() string {
+  return p.FromAddr
+}
+
+func (p *Email) GetToAddrs() []string {
+  return p.ToAddrs
+}
+func (p *Email) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetHostName bool = false;
+  var issetSmtpPort bool = false;
+  var issetUsername bool = false;
+  var issetPassword bool = false;
+  var issetFromAddr bool = false;
+  var issetToAddrs bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetHostName = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetSmtpPort = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetUsername = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetPassword = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 5:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+        issetFromAddr = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+        issetToAddrs = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetHostName{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field HostName is not set"));
+  }
+  if !issetSmtpPort{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SmtpPort is not set"));
+  }
+  if !issetUsername{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Username is not set"));
+  }
+  if !issetPassword{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Password is not set"));
+  }
+  if !issetFromAddr{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FromAddr is not set"));
+  }
+  if !issetToAddrs{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ToAddrs is not set"));
+  }
+  return nil
+}
+
+func (p *Email)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.HostName = v
+}
+  return nil
+}
+
+func (p *Email)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.SmtpPort = v
+}
+  return nil
+}
+
+func (p *Email)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.Username = v
+}
+  return nil
+}
+
+func (p *Email)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.Password = v
+}
+  return nil
+}
+
+func (p *Email)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 5: ", err)
+} else {
+  p.FromAddr = v
+}
+  return nil
+}
+
+func (p *Email)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]string, 0, size)
+  p.ToAddrs =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem242 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _elem242 = v
+}
+    p.ToAddrs = append(p.ToAddrs, _elem242)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *Email) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "Email"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+    if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *Email) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "hostName", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:hostName: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.HostName)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.hostName (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:hostName: ", p), err) }
+  return err
+}
+
+func (p *Email) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "smtpPort", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:smtpPort: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.SmtpPort)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.smtpPort (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:smtpPort: ", p), err) }
+  return err
+}
+
+func (p *Email) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "username", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:username: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Username)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.username (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:username: ", p), err) }
+  return err
+}
+
+func (p *Email) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "password", thrift.STRING, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:password: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.Password)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.password (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:password: ", p), err) }
+  return err
+}
+
+func (p *Email) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "fromAddr", thrift.STRING, 5); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:fromAddr: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.FromAddr)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.fromAddr (5) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 5:fromAddr: ", p), err) }
+  return err
+}
+
+func (p *Email) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "toAddrs", thrift.LIST, 6); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:toAddrs: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRING, len(p.ToAddrs)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.ToAddrs {
+    if err := oprot.WriteString(ctx, string(v)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 6:toAddrs: ", p), err) }
+  return err
+}
+
+func (p *Email) Equals(other *Email) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.HostName != other.HostName { return false }
+  if p.SmtpPort != other.SmtpPort { return false }
+  if p.Username != other.Username { return false }
+  if p.Password != other.Password { return false }
+  if p.FromAddr != other.FromAddr { return false }
+  if len(p.ToAddrs) != len(other.ToAddrs) { return false }
+  for i, _tgt := range p.ToAddrs {
+    _src243 := other.ToAddrs[i]
+    if _tgt != _src243 { return false }
+  }
+  return true
+}
+
+func (p *Email) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("Email(%+v)", *p)
 }
 
 // Attributes:
@@ -15070,7 +19759,7 @@ func (p *QueryTransformJobStatusResp) String() string {
 //  - JobState
 type ShowEligibleJobReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
-  JobState JobState `thrift:"jobState,2,required" db:"jobState" json:"jobState"`
+  JobState *JobState `thrift:"jobState,2" db:"jobState" json:"jobState,omitempty"`
 }
 
 func NewShowEligibleJobReq() *ShowEligibleJobReq {
@@ -15081,17 +19770,23 @@ func NewShowEligibleJobReq() *ShowEligibleJobReq {
 func (p *ShowEligibleJobReq) GetSessionId() int64 {
   return p.SessionId
 }
-
+var ShowEligibleJobReq_JobState_DEFAULT JobState
 func (p *ShowEligibleJobReq) GetJobState() JobState {
-  return p.JobState
+  if !p.IsSetJobState() {
+    return ShowEligibleJobReq_JobState_DEFAULT
+  }
+return *p.JobState
 }
+func (p *ShowEligibleJobReq) IsSetJobState() bool {
+  return p.JobState != nil
+}
+
 func (p *ShowEligibleJobReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if _, err := iprot.ReadStructBegin(ctx); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
   }
 
   var issetSessionId bool = false;
-  var issetJobState bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -15116,7 +19811,6 @@ func (p *ShowEligibleJobReq) Read(ctx context.Context, iprot thrift.TProtocol) e
         if err := p.ReadField2(ctx, iprot); err != nil {
           return err
         }
-        issetJobState = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -15137,9 +19831,6 @@ func (p *ShowEligibleJobReq) Read(ctx context.Context, iprot thrift.TProtocol) e
   if !issetSessionId{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
   }
-  if !issetJobState{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field JobState is not set"));
-  }
   return nil
 }
 
@@ -15157,7 +19848,7 @@ func (p *ShowEligibleJobReq)  ReadField2(ctx context.Context, iprot thrift.TProt
   return thrift.PrependError("error reading field 2: ", err)
 } else {
   temp := JobState(v)
-  p.JobState = temp
+  p.JobState = &temp
 }
   return nil
 }
@@ -15187,12 +19878,14 @@ func (p *ShowEligibleJobReq) writeField1(ctx context.Context, oprot thrift.TProt
 }
 
 func (p *ShowEligibleJobReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "jobState", thrift.I32, 2); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:jobState: ", p), err) }
-  if err := oprot.WriteI32(ctx, int32(p.JobState)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.jobState (2) field write error: ", p), err) }
-  if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:jobState: ", p), err) }
+  if p.IsSetJobState() {
+    if err := oprot.WriteFieldBegin(ctx, "jobState", thrift.I32, 2); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:jobState: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.JobState)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.jobState (2) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 2:jobState: ", p), err) }
+  }
   return err
 }
 
@@ -15203,7 +19896,12 @@ func (p *ShowEligibleJobReq) Equals(other *ShowEligibleJobReq) bool {
     return false
   }
   if p.SessionId != other.SessionId { return false }
-  if p.JobState != other.JobState { return false }
+  if p.JobState != other.JobState {
+    if p.JobState == nil || other.JobState == nil {
+      return false
+    }
+    if (*p.JobState) != (*other.JobState) { return false }
+  }
   return true
 }
 
@@ -15216,10 +19914,10 @@ func (p *ShowEligibleJobReq) String() string {
 
 // Attributes:
 //  - Status
-//  - JobIdList
+//  - JobStateMap
 type ShowEligibleJobResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
-  JobIdList []int64 `thrift:"jobIdList,2,required" db:"jobIdList" json:"jobIdList"`
+  JobStateMap map[JobState][]int64 `thrift:"jobStateMap,2,required" db:"jobStateMap" json:"jobStateMap"`
 }
 
 func NewShowEligibleJobResp() *ShowEligibleJobResp {
@@ -15234,8 +19932,8 @@ func (p *ShowEligibleJobResp) GetStatus() *Status {
 return p.Status
 }
 
-func (p *ShowEligibleJobResp) GetJobIdList() []int64 {
-  return p.JobIdList
+func (p *ShowEligibleJobResp) GetJobStateMap() map[JobState][]int64 {
+  return p.JobStateMap
 }
 func (p *ShowEligibleJobResp) IsSetStatus() bool {
   return p.Status != nil
@@ -15247,7 +19945,7 @@ func (p *ShowEligibleJobResp) Read(ctx context.Context, iprot thrift.TProtocol) 
   }
 
   var issetStatus bool = false;
-  var issetJobIdList bool = false;
+  var issetJobStateMap bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -15268,11 +19966,11 @@ func (p *ShowEligibleJobResp) Read(ctx context.Context, iprot thrift.TProtocol) 
         }
       }
     case 2:
-      if fieldTypeId == thrift.LIST {
+      if fieldTypeId == thrift.MAP {
         if err := p.ReadField2(ctx, iprot); err != nil {
           return err
         }
-        issetJobIdList = true
+        issetJobStateMap = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -15293,8 +19991,8 @@ func (p *ShowEligibleJobResp) Read(ctx context.Context, iprot thrift.TProtocol) 
   if !issetStatus{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"));
   }
-  if !issetJobIdList{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field JobIdList is not set"));
+  if !issetJobStateMap{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field JobStateMap is not set"));
   }
   return nil
 }
@@ -15308,23 +20006,42 @@ func (p *ShowEligibleJobResp)  ReadField1(ctx context.Context, iprot thrift.TPro
 }
 
 func (p *ShowEligibleJobResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
-  _, size, err := iprot.ReadListBegin(ctx)
+  _, _, size, err := iprot.ReadMapBegin(ctx)
   if err != nil {
-    return thrift.PrependError("error reading list begin: ", err)
+    return thrift.PrependError("error reading map begin: ", err)
   }
-  tSlice := make([]int64, 0, size)
-  p.JobIdList =  tSlice
+  tMap := make(map[JobState][]int64, size)
+  p.JobStateMap =  tMap
   for i := 0; i < size; i ++ {
-var _elem201 int64
-    if v, err := iprot.ReadI64(ctx); err != nil {
+var _key244 JobState
+    if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem201 = v
+    temp := JobState(v)
+    _key244 = temp
 }
-    p.JobIdList = append(p.JobIdList, _elem201)
+    _, size, err := iprot.ReadListBegin(ctx)
+    if err != nil {
+      return thrift.PrependError("error reading list begin: ", err)
+    }
+    tSlice := make([]int64, 0, size)
+    _val245 :=  tSlice
+    for i := 0; i < size; i ++ {
+var _elem246 int64
+      if v, err := iprot.ReadI64(ctx); err != nil {
+      return thrift.PrependError("error reading field 0: ", err)
+} else {
+      _elem246 = v
+}
+      _val245 = append(_val245, _elem246)
+    }
+    if err := iprot.ReadListEnd(ctx); err != nil {
+      return thrift.PrependError("error reading list end: ", err)
+    }
+    p.JobStateMap[_key244] = _val245
   }
-  if err := iprot.ReadListEnd(ctx); err != nil {
-    return thrift.PrependError("error reading list end: ", err)
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
   }
   return nil
 }
@@ -15355,20 +20072,30 @@ func (p *ShowEligibleJobResp) writeField1(ctx context.Context, oprot thrift.TPro
 }
 
 func (p *ShowEligibleJobResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "jobIdList", thrift.LIST, 2); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:jobIdList: ", p), err) }
-  if err := oprot.WriteListBegin(ctx, thrift.I64, len(p.JobIdList)); err != nil {
-    return thrift.PrependError("error writing list begin: ", err)
+  if err := oprot.WriteFieldBegin(ctx, "jobStateMap", thrift.MAP, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:jobStateMap: ", p), err) }
+  if err := oprot.WriteMapBegin(ctx, thrift.I32, thrift.LIST, len(p.JobStateMap)); err != nil {
+    return thrift.PrependError("error writing map begin: ", err)
   }
-  for _, v := range p.JobIdList {
-    if err := oprot.WriteI64(ctx, int64(v)); err != nil {
+  for k, v := range p.JobStateMap {
+    if err := oprot.WriteI32(ctx, int32(k)); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.I64, len(v)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range v {
+      if err := oprot.WriteI64(ctx, int64(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
   }
-  if err := oprot.WriteListEnd(ctx); err != nil {
-    return thrift.PrependError("error writing list end: ", err)
+  if err := oprot.WriteMapEnd(ctx); err != nil {
+    return thrift.PrependError("error writing map end: ", err)
   }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:jobIdList: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:jobStateMap: ", p), err) }
   return err
 }
 
@@ -15379,10 +20106,14 @@ func (p *ShowEligibleJobResp) Equals(other *ShowEligibleJobResp) bool {
     return false
   }
   if !p.Status.Equals(other.Status) { return false }
-  if len(p.JobIdList) != len(other.JobIdList) { return false }
-  for i, _tgt := range p.JobIdList {
-    _src202 := other.JobIdList[i]
-    if _tgt != _src202 { return false }
+  if len(p.JobStateMap) != len(other.JobStateMap) { return false }
+  for k, _tgt := range p.JobStateMap {
+    _src247 := other.JobStateMap[k]
+    if len(_tgt) != len(_src247) { return false }
+    for i, _tgt := range _tgt {
+      _src248 := _src247[i]
+      if _tgt != _src248 { return false }
+    }
   }
   return true
 }
@@ -15544,16 +20275,18 @@ func (p *CancelTransformJobReq) String() string {
 
 // Attributes:
 //  - SessionId
-//  - Name
 //  - FilePath
-//  - ClassName
-//  - Type
+//  - UDFClassPairs
+//  - Types
+//  - ModuleFile
+//  - IsRemote
 type RegisterTaskReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
-  Name string `thrift:"name,2,required" db:"name" json:"name"`
-  FilePath string `thrift:"filePath,3,required" db:"filePath" json:"filePath"`
-  ClassName string `thrift:"className,4,required" db:"className" json:"className"`
-  Type UDFType `thrift:"type,5,required" db:"type" json:"type"`
+  FilePath string `thrift:"filePath,2,required" db:"filePath" json:"filePath"`
+  UDFClassPairs []*UDFClassPair `thrift:"UDFClassPairs,3,required" db:"UDFClassPairs" json:"UDFClassPairs"`
+  Types []UDFType `thrift:"types,4,required" db:"types" json:"types"`
+  ModuleFile []byte `thrift:"moduleFile,5,required" db:"moduleFile" json:"moduleFile"`
+  IsRemote bool `thrift:"isRemote,6,required" db:"isRemote" json:"isRemote"`
 }
 
 func NewRegisterTaskReq() *RegisterTaskReq {
@@ -15565,20 +20298,24 @@ func (p *RegisterTaskReq) GetSessionId() int64 {
   return p.SessionId
 }
 
-func (p *RegisterTaskReq) GetName() string {
-  return p.Name
-}
-
 func (p *RegisterTaskReq) GetFilePath() string {
   return p.FilePath
 }
 
-func (p *RegisterTaskReq) GetClassName() string {
-  return p.ClassName
+func (p *RegisterTaskReq) GetUDFClassPairs() []*UDFClassPair {
+  return p.UDFClassPairs
 }
 
-func (p *RegisterTaskReq) GetType() UDFType {
-  return p.Type
+func (p *RegisterTaskReq) GetTypes() []UDFType {
+  return p.Types
+}
+
+func (p *RegisterTaskReq) GetModuleFile() []byte {
+  return p.ModuleFile
+}
+
+func (p *RegisterTaskReq) GetIsRemote() bool {
+  return p.IsRemote
 }
 func (p *RegisterTaskReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
   if _, err := iprot.ReadStructBegin(ctx); err != nil {
@@ -15586,10 +20323,11 @@ func (p *RegisterTaskReq) Read(ctx context.Context, iprot thrift.TProtocol) erro
   }
 
   var issetSessionId bool = false;
-  var issetName bool = false;
   var issetFilePath bool = false;
-  var issetClassName bool = false;
-  var issetType bool = false;
+  var issetUDFClassPairs bool = false;
+  var issetTypes bool = false;
+  var issetModuleFile bool = false;
+  var issetIsRemote bool = false;
 
   for {
     _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
@@ -15614,40 +20352,51 @@ func (p *RegisterTaskReq) Read(ctx context.Context, iprot thrift.TProtocol) erro
         if err := p.ReadField2(ctx, iprot); err != nil {
           return err
         }
-        issetName = true
-      } else {
-        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
-          return err
-        }
-      }
-    case 3:
-      if fieldTypeId == thrift.STRING {
-        if err := p.ReadField3(ctx, iprot); err != nil {
-          return err
-        }
         issetFilePath = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
         }
       }
+    case 3:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetUDFClassPairs = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     case 4:
-      if fieldTypeId == thrift.STRING {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetClassName = true
+        issetTypes = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
         }
       }
     case 5:
-      if fieldTypeId == thrift.I32 {
+      if fieldTypeId == thrift.STRING {
         if err := p.ReadField5(ctx, iprot); err != nil {
           return err
         }
-        issetType = true
+        issetModuleFile = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 6:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField6(ctx, iprot); err != nil {
+          return err
+        }
+        issetIsRemote = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -15668,17 +20417,20 @@ func (p *RegisterTaskReq) Read(ctx context.Context, iprot thrift.TProtocol) erro
   if !issetSessionId{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
   }
-  if !issetName{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Name is not set"));
-  }
   if !issetFilePath{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FilePath is not set"));
   }
-  if !issetClassName{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ClassName is not set"));
+  if !issetUDFClassPairs{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field UDFClassPairs is not set"));
   }
-  if !issetType{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Type is not set"));
+  if !issetTypes{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Types is not set"));
+  }
+  if !issetModuleFile{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ModuleFile is not set"));
+  }
+  if !issetIsRemote{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IsRemote is not set"));
   }
   return nil
 }
@@ -15696,35 +20448,68 @@ func (p *RegisterTaskReq)  ReadField2(ctx context.Context, iprot thrift.TProtoco
   if v, err := iprot.ReadString(ctx); err != nil {
   return thrift.PrependError("error reading field 2: ", err)
 } else {
-  p.Name = v
-}
-  return nil
-}
-
-func (p *RegisterTaskReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadString(ctx); err != nil {
-  return thrift.PrependError("error reading field 3: ", err)
-} else {
   p.FilePath = v
 }
   return nil
 }
 
-func (p *RegisterTaskReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadString(ctx); err != nil {
-  return thrift.PrependError("error reading field 4: ", err)
-} else {
-  p.ClassName = v
+func (p *RegisterTaskReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]*UDFClassPair, 0, size)
+  p.UDFClassPairs =  tSlice
+  for i := 0; i < size; i ++ {
+    _elem249 := &UDFClassPair{}
+    if err := _elem249.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem249), err)
+    }
+    p.UDFClassPairs = append(p.UDFClassPairs, _elem249)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
 }
+
+func (p *RegisterTaskReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]UDFType, 0, size)
+  p.Types =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem250 UDFType
+    if v, err := iprot.ReadI32(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    temp := UDFType(v)
+    _elem250 = temp
+}
+    p.Types = append(p.Types, _elem250)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
   return nil
 }
 
 func (p *RegisterTaskReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadI32(ctx); err != nil {
+  if v, err := iprot.ReadBinary(ctx); err != nil {
   return thrift.PrependError("error reading field 5: ", err)
 } else {
-  temp := UDFType(v)
-  p.Type = temp
+  p.ModuleFile = v
+}
+  return nil
+}
+
+func (p *RegisterTaskReq)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 6: ", err)
+} else {
+  p.IsRemote = v
 }
   return nil
 }
@@ -15738,6 +20523,7 @@ func (p *RegisterTaskReq) Write(ctx context.Context, oprot thrift.TProtocol) err
     if err := p.writeField3(ctx, oprot); err != nil { return err }
     if err := p.writeField4(ctx, oprot); err != nil { return err }
     if err := p.writeField5(ctx, oprot); err != nil { return err }
+    if err := p.writeField6(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -15757,42 +20543,69 @@ func (p *RegisterTaskReq) writeField1(ctx context.Context, oprot thrift.TProtoco
 }
 
 func (p *RegisterTaskReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "name", thrift.STRING, 2); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:name: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.Name)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.name (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "filePath", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:filePath: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.FilePath)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.filePath (2) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:name: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:filePath: ", p), err) }
   return err
 }
 
 func (p *RegisterTaskReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "filePath", thrift.STRING, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:filePath: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.FilePath)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.filePath (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "UDFClassPairs", thrift.LIST, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:UDFClassPairs: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.UDFClassPairs)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.UDFClassPairs {
+    if err := v.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+    }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:filePath: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:UDFClassPairs: ", p), err) }
   return err
 }
 
 func (p *RegisterTaskReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "className", thrift.STRING, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:className: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.ClassName)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.className (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "types", thrift.LIST, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:types: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.I32, len(p.Types)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.Types {
+    if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:className: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:types: ", p), err) }
   return err
 }
 
 func (p *RegisterTaskReq) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "type", thrift.I32, 5); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:type: ", p), err) }
-  if err := oprot.WriteI32(ctx, int32(p.Type)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.type (5) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "moduleFile", thrift.STRING, 5); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:moduleFile: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.ModuleFile); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.moduleFile (5) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 5:type: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 5:moduleFile: ", p), err) }
+  return err
+}
+
+func (p *RegisterTaskReq) writeField6(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "isRemote", thrift.BOOL, 6); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 6:isRemote: ", p), err) }
+  if err := oprot.WriteBool(ctx, bool(p.IsRemote)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.isRemote (6) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 6:isRemote: ", p), err) }
   return err
 }
 
@@ -15803,10 +20616,19 @@ func (p *RegisterTaskReq) Equals(other *RegisterTaskReq) bool {
     return false
   }
   if p.SessionId != other.SessionId { return false }
-  if p.Name != other.Name { return false }
   if p.FilePath != other.FilePath { return false }
-  if p.ClassName != other.ClassName { return false }
-  if p.Type != other.Type { return false }
+  if len(p.UDFClassPairs) != len(other.UDFClassPairs) { return false }
+  for i, _tgt := range p.UDFClassPairs {
+    _src251 := other.UDFClassPairs[i]
+    if !_tgt.Equals(_src251) { return false }
+  }
+  if len(p.Types) != len(other.Types) { return false }
+  for i, _tgt := range p.Types {
+    _src252 := other.Types[i]
+    if _tgt != _src252 { return false }
+  }
+  if bytes.Compare(p.ModuleFile, other.ModuleFile) != 0 { return false }
+  if p.IsRemote != other.IsRemote { return false }
   return true
 }
 
@@ -16072,16 +20894,164 @@ func (p *GetRegisterTaskInfoReq) String() string {
 }
 
 // Attributes:
+//  - IP
+//  - Port
+type IpPortPair struct {
+  IP string `thrift:"ip,1,required" db:"ip" json:"ip"`
+  Port int32 `thrift:"port,2,required" db:"port" json:"port"`
+}
+
+func NewIpPortPair() *IpPortPair {
+  return &IpPortPair{}
+}
+
+
+func (p *IpPortPair) GetIP() string {
+  return p.IP
+}
+
+func (p *IpPortPair) GetPort() int32 {
+  return p.Port
+}
+func (p *IpPortPair) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetIP bool = false;
+  var issetPort bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetIP = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetPort = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetIP{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IP is not set"));
+  }
+  if !issetPort{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Port is not set"));
+  }
+  return nil
+}
+
+func (p *IpPortPair)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.IP = v
+}
+  return nil
+}
+
+func (p *IpPortPair)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Port = v
+}
+  return nil
+}
+
+func (p *IpPortPair) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "IpPortPair"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IpPortPair) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "ip", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:ip: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.IP)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.ip (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:ip: ", p), err) }
+  return err
+}
+
+func (p *IpPortPair) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "port", thrift.I32, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:port: ", p), err) }
+  if err := oprot.WriteI32(ctx, int32(p.Port)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.port (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:port: ", p), err) }
+  return err
+}
+
+func (p *IpPortPair) Equals(other *IpPortPair) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.IP != other.IP { return false }
+  if p.Port != other.Port { return false }
+  return true
+}
+
+func (p *IpPortPair) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IpPortPair(%+v)", *p)
+}
+
+// Attributes:
 //  - Name
 //  - ClassName
 //  - FileName
-//  - IP
+//  - IpPortPair
 //  - Type
 type RegisterTaskInfo struct {
   Name string `thrift:"name,1,required" db:"name" json:"name"`
   ClassName string `thrift:"className,2,required" db:"className" json:"className"`
   FileName string `thrift:"fileName,3,required" db:"fileName" json:"fileName"`
-  IP string `thrift:"ip,4,required" db:"ip" json:"ip"`
+  IpPortPair []*IpPortPair `thrift:"ipPortPair,4,required" db:"ipPortPair" json:"ipPortPair"`
   Type UDFType `thrift:"type,5,required" db:"type" json:"type"`
 }
 
@@ -16102,8 +21072,8 @@ func (p *RegisterTaskInfo) GetFileName() string {
   return p.FileName
 }
 
-func (p *RegisterTaskInfo) GetIP() string {
-  return p.IP
+func (p *RegisterTaskInfo) GetIpPortPair() []*IpPortPair {
+  return p.IpPortPair
 }
 
 func (p *RegisterTaskInfo) GetType() UDFType {
@@ -16117,7 +21087,7 @@ func (p *RegisterTaskInfo) Read(ctx context.Context, iprot thrift.TProtocol) err
   var issetName bool = false;
   var issetClassName bool = false;
   var issetFileName bool = false;
-  var issetIP bool = false;
+  var issetIpPortPair bool = false;
   var issetType bool = false;
 
   for {
@@ -16161,11 +21131,11 @@ func (p *RegisterTaskInfo) Read(ctx context.Context, iprot thrift.TProtocol) err
         }
       }
     case 4:
-      if fieldTypeId == thrift.STRING {
+      if fieldTypeId == thrift.LIST {
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetIP = true
+        issetIpPortPair = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -16203,8 +21173,8 @@ func (p *RegisterTaskInfo) Read(ctx context.Context, iprot thrift.TProtocol) err
   if !issetFileName{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FileName is not set"));
   }
-  if !issetIP{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IP is not set"));
+  if !issetIpPortPair{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IpPortPair is not set"));
   }
   if !issetType{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Type is not set"));
@@ -16240,11 +21210,22 @@ func (p *RegisterTaskInfo)  ReadField3(ctx context.Context, iprot thrift.TProtoc
 }
 
 func (p *RegisterTaskInfo)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
-  if v, err := iprot.ReadString(ctx); err != nil {
-  return thrift.PrependError("error reading field 4: ", err)
-} else {
-  p.IP = v
-}
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]*IpPortPair, 0, size)
+  p.IpPortPair =  tSlice
+  for i := 0; i < size; i ++ {
+    _elem253 := &IpPortPair{}
+    if err := _elem253.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem253), err)
+    }
+    p.IpPortPair = append(p.IpPortPair, _elem253)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
   return nil
 }
 
@@ -16306,12 +21287,21 @@ func (p *RegisterTaskInfo) writeField3(ctx context.Context, oprot thrift.TProtoc
 }
 
 func (p *RegisterTaskInfo) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "ip", thrift.STRING, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:ip: ", p), err) }
-  if err := oprot.WriteString(ctx, string(p.IP)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.ip (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "ipPortPair", thrift.LIST, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:ipPortPair: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.IpPortPair)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.IpPortPair {
+    if err := v.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+    }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:ip: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:ipPortPair: ", p), err) }
   return err
 }
 
@@ -16334,7 +21324,11 @@ func (p *RegisterTaskInfo) Equals(other *RegisterTaskInfo) bool {
   if p.Name != other.Name { return false }
   if p.ClassName != other.ClassName { return false }
   if p.FileName != other.FileName { return false }
-  if p.IP != other.IP { return false }
+  if len(p.IpPortPair) != len(other.IpPortPair) { return false }
+  for i, _tgt := range p.IpPortPair {
+    _src254 := other.IpPortPair[i]
+    if !_tgt.Equals(_src254) { return false }
+  }
   if p.Type != other.Type { return false }
   return true
 }
@@ -16447,11 +21441,11 @@ func (p *GetRegisterTaskInfoResp)  ReadField2(ctx context.Context, iprot thrift.
   tSlice := make([]*RegisterTaskInfo, 0, size)
   p.RegisterTaskInfoList =  tSlice
   for i := 0; i < size; i ++ {
-    _elem203 := &RegisterTaskInfo{}
-    if err := _elem203.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem203), err)
+    _elem255 := &RegisterTaskInfo{}
+    if err := _elem255.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem255), err)
     }
-    p.RegisterTaskInfoList = append(p.RegisterTaskInfoList, _elem203)
+    p.RegisterTaskInfoList = append(p.RegisterTaskInfoList, _elem255)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -16514,8 +21508,8 @@ func (p *GetRegisterTaskInfoResp) Equals(other *GetRegisterTaskInfoResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.RegisterTaskInfoList) != len(other.RegisterTaskInfoList) { return false }
   for i, _tgt := range p.RegisterTaskInfoList {
-    _src204 := other.RegisterTaskInfoList[i]
-    if !_tgt.Equals(_src204) { return false }
+    _src256 := other.RegisterTaskInfoList[i]
+    if !_tgt.Equals(_src256) { return false }
   }
   return true
 }
@@ -16530,15 +21524,15 @@ func (p *GetRegisterTaskInfoResp) String() string {
 // Attributes:
 //  - SessionId
 //  - Paths
-//  - StartTime
-//  - EndTime
+//  - StartKey
+//  - EndKey
 //  - CurveQuery
 //  - CurveUnit
 type CurveMatchReq struct {
   SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
   Paths []string `thrift:"paths,2,required" db:"paths" json:"paths"`
-  StartTime int64 `thrift:"startTime,3,required" db:"startTime" json:"startTime"`
-  EndTime int64 `thrift:"endTime,4,required" db:"endTime" json:"endTime"`
+  StartKey int64 `thrift:"startKey,3,required" db:"startKey" json:"startKey"`
+  EndKey int64 `thrift:"endKey,4,required" db:"endKey" json:"endKey"`
   CurveQuery []float64 `thrift:"curveQuery,5,required" db:"curveQuery" json:"curveQuery"`
   CurveUnit int64 `thrift:"curveUnit,6,required" db:"curveUnit" json:"curveUnit"`
 }
@@ -16556,12 +21550,12 @@ func (p *CurveMatchReq) GetPaths() []string {
   return p.Paths
 }
 
-func (p *CurveMatchReq) GetStartTime() int64 {
-  return p.StartTime
+func (p *CurveMatchReq) GetStartKey() int64 {
+  return p.StartKey
 }
 
-func (p *CurveMatchReq) GetEndTime() int64 {
-  return p.EndTime
+func (p *CurveMatchReq) GetEndKey() int64 {
+  return p.EndKey
 }
 
 func (p *CurveMatchReq) GetCurveQuery() []float64 {
@@ -16578,8 +21572,8 @@ func (p *CurveMatchReq) Read(ctx context.Context, iprot thrift.TProtocol) error 
 
   var issetSessionId bool = false;
   var issetPaths bool = false;
-  var issetStartTime bool = false;
-  var issetEndTime bool = false;
+  var issetStartKey bool = false;
+  var issetEndKey bool = false;
   var issetCurveQuery bool = false;
   var issetCurveUnit bool = false;
 
@@ -16617,7 +21611,7 @@ func (p *CurveMatchReq) Read(ctx context.Context, iprot thrift.TProtocol) error 
         if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
-        issetStartTime = true
+        issetStartKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -16628,7 +21622,7 @@ func (p *CurveMatchReq) Read(ctx context.Context, iprot thrift.TProtocol) error 
         if err := p.ReadField4(ctx, iprot); err != nil {
           return err
         }
-        issetEndTime = true
+        issetEndKey = true
       } else {
         if err := iprot.Skip(ctx, fieldTypeId); err != nil {
           return err
@@ -16674,11 +21668,11 @@ func (p *CurveMatchReq) Read(ctx context.Context, iprot thrift.TProtocol) error 
   if !issetPaths{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Paths is not set"));
   }
-  if !issetStartTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTime is not set"));
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
   }
-  if !issetEndTime{
-    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndTime is not set"));
+  if !issetEndKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndKey is not set"));
   }
   if !issetCurveQuery{
     return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field CurveQuery is not set"));
@@ -16706,13 +21700,13 @@ func (p *CurveMatchReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem205 string
+var _elem257 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem205 = v
+    _elem257 = v
 }
-    p.Paths = append(p.Paths, _elem205)
+    p.Paths = append(p.Paths, _elem257)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -16724,7 +21718,7 @@ func (p *CurveMatchReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol)
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.StartTime = v
+  p.StartKey = v
 }
   return nil
 }
@@ -16733,7 +21727,7 @@ func (p *CurveMatchReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol)
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 4: ", err)
 } else {
-  p.EndTime = v
+  p.EndKey = v
 }
   return nil
 }
@@ -16746,13 +21740,13 @@ func (p *CurveMatchReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]float64, 0, size)
   p.CurveQuery =  tSlice
   for i := 0; i < size; i ++ {
-var _elem206 float64
+var _elem258 float64
     if v, err := iprot.ReadDouble(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem206 = v
+    _elem258 = v
 }
-    p.CurveQuery = append(p.CurveQuery, _elem206)
+    p.CurveQuery = append(p.CurveQuery, _elem258)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -16816,22 +21810,22 @@ func (p *CurveMatchReq) writeField2(ctx context.Context, oprot thrift.TProtocol)
 }
 
 func (p *CurveMatchReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "startTime", thrift.I64, 3); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.StartTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.startTime (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (3) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:startKey: ", p), err) }
   return err
 }
 
 func (p *CurveMatchReq) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if err := oprot.WriteFieldBegin(ctx, "endTime", thrift.I64, 4); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endTime: ", p), err) }
-  if err := oprot.WriteI64(ctx, int64(p.EndTime)); err != nil {
-  return thrift.PrependError(fmt.Sprintf("%T.endTime (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldBegin(ctx, "endKey", thrift.I64, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:endKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EndKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endKey (4) field write error: ", p), err) }
   if err := oprot.WriteFieldEnd(ctx); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endTime: ", p), err) }
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:endKey: ", p), err) }
   return err
 }
 
@@ -16872,15 +21866,15 @@ func (p *CurveMatchReq) Equals(other *CurveMatchReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src207 := other.Paths[i]
-    if _tgt != _src207 { return false }
+    _src259 := other.Paths[i]
+    if _tgt != _src259 { return false }
   }
-  if p.StartTime != other.StartTime { return false }
-  if p.EndTime != other.EndTime { return false }
+  if p.StartKey != other.StartKey { return false }
+  if p.EndKey != other.EndKey { return false }
   if len(p.CurveQuery) != len(other.CurveQuery) { return false }
   for i, _tgt := range p.CurveQuery {
-    _src208 := other.CurveQuery[i]
-    if _tgt != _src208 { return false }
+    _src260 := other.CurveQuery[i]
+    if _tgt != _src260 { return false }
   }
   if p.CurveUnit != other.CurveUnit { return false }
   return true
@@ -16896,11 +21890,11 @@ func (p *CurveMatchReq) String() string {
 // Attributes:
 //  - Status
 //  - MatchedPath
-//  - MatchedTimestamp
+//  - MatchedKey
 type CurveMatchResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
   MatchedPath *string `thrift:"matchedPath,2" db:"matchedPath" json:"matchedPath,omitempty"`
-  MatchedTimestamp *int64 `thrift:"matchedTimestamp,3" db:"matchedTimestamp" json:"matchedTimestamp,omitempty"`
+  MatchedKey *int64 `thrift:"matchedKey,3" db:"matchedKey" json:"matchedKey,omitempty"`
 }
 
 func NewCurveMatchResp() *CurveMatchResp {
@@ -16921,12 +21915,12 @@ func (p *CurveMatchResp) GetMatchedPath() string {
   }
 return *p.MatchedPath
 }
-var CurveMatchResp_MatchedTimestamp_DEFAULT int64
-func (p *CurveMatchResp) GetMatchedTimestamp() int64 {
-  if !p.IsSetMatchedTimestamp() {
-    return CurveMatchResp_MatchedTimestamp_DEFAULT
+var CurveMatchResp_MatchedKey_DEFAULT int64
+func (p *CurveMatchResp) GetMatchedKey() int64 {
+  if !p.IsSetMatchedKey() {
+    return CurveMatchResp_MatchedKey_DEFAULT
   }
-return *p.MatchedTimestamp
+return *p.MatchedKey
 }
 func (p *CurveMatchResp) IsSetStatus() bool {
   return p.Status != nil
@@ -16936,8 +21930,8 @@ func (p *CurveMatchResp) IsSetMatchedPath() bool {
   return p.MatchedPath != nil
 }
 
-func (p *CurveMatchResp) IsSetMatchedTimestamp() bool {
-  return p.MatchedTimestamp != nil
+func (p *CurveMatchResp) IsSetMatchedKey() bool {
+  return p.MatchedKey != nil
 }
 
 func (p *CurveMatchResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -17024,7 +22018,7 @@ func (p *CurveMatchResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol
   if v, err := iprot.ReadI64(ctx); err != nil {
   return thrift.PrependError("error reading field 3: ", err)
 } else {
-  p.MatchedTimestamp = &v
+  p.MatchedKey = &v
 }
   return nil
 }
@@ -17068,13 +22062,13 @@ func (p *CurveMatchResp) writeField2(ctx context.Context, oprot thrift.TProtocol
 }
 
 func (p *CurveMatchResp) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
-  if p.IsSetMatchedTimestamp() {
-    if err := oprot.WriteFieldBegin(ctx, "matchedTimestamp", thrift.I64, 3); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:matchedTimestamp: ", p), err) }
-    if err := oprot.WriteI64(ctx, int64(*p.MatchedTimestamp)); err != nil {
-    return thrift.PrependError(fmt.Sprintf("%T.matchedTimestamp (3) field write error: ", p), err) }
+  if p.IsSetMatchedKey() {
+    if err := oprot.WriteFieldBegin(ctx, "matchedKey", thrift.I64, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:matchedKey: ", p), err) }
+    if err := oprot.WriteI64(ctx, int64(*p.MatchedKey)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.matchedKey (3) field write error: ", p), err) }
     if err := oprot.WriteFieldEnd(ctx); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:matchedTimestamp: ", p), err) }
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:matchedKey: ", p), err) }
   }
   return err
 }
@@ -17092,11 +22086,11 @@ func (p *CurveMatchResp) Equals(other *CurveMatchResp) bool {
     }
     if (*p.MatchedPath) != (*other.MatchedPath) { return false }
   }
-  if p.MatchedTimestamp != other.MatchedTimestamp {
-    if p.MatchedTimestamp == nil || other.MatchedTimestamp == nil {
+  if p.MatchedKey != other.MatchedKey {
+    if p.MatchedKey == nil || other.MatchedKey == nil {
       return false
     }
-    if (*p.MatchedTimestamp) != (*other.MatchedTimestamp) { return false }
+    if (*p.MatchedKey) != (*other.MatchedKey) { return false }
   }
   return true
 }
@@ -17106,6 +22100,2971 @@ func (p *CurveMatchResp) String() string {
     return "<nil>"
   }
   return fmt.Sprintf("CurveMatchResp(%+v)", *p)
+}
+
+// Attributes:
+//  - ByCache
+type GetMetaReq struct {
+  ByCache bool `thrift:"byCache,1,required" db:"byCache" json:"byCache"`
+}
+
+func NewGetMetaReq() *GetMetaReq {
+  return &GetMetaReq{}
+}
+
+
+func (p *GetMetaReq) GetByCache() bool {
+  return p.ByCache
+}
+func (p *GetMetaReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetByCache bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetByCache = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetByCache{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ByCache is not set"));
+  }
+  return nil
+}
+
+func (p *GetMetaReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.ByCache = v
+}
+  return nil
+}
+
+func (p *GetMetaReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "GetMetaReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *GetMetaReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "byCache", thrift.BOOL, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:byCache: ", p), err) }
+  if err := oprot.WriteBool(ctx, bool(p.ByCache)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.byCache (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:byCache: ", p), err) }
+  return err
+}
+
+func (p *GetMetaReq) Equals(other *GetMetaReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.ByCache != other.ByCache { return false }
+  return true
+}
+
+func (p *GetMetaReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("GetMetaReq(%+v)", *p)
+}
+
+// Attributes:
+//  - StorageUnitId
+//  - StartKey
+//  - EndKey
+//  - StartTs
+//  - EndTs
+type Fragment struct {
+  StorageUnitId string `thrift:"storageUnitId,1,required" db:"storageUnitId" json:"storageUnitId"`
+  StartKey int64 `thrift:"startKey,2,required" db:"startKey" json:"startKey"`
+  EndKey int64 `thrift:"endKey,3,required" db:"endKey" json:"endKey"`
+  StartTs string `thrift:"startTs,4,required" db:"startTs" json:"startTs"`
+  EndTs string `thrift:"endTs,5,required" db:"endTs" json:"endTs"`
+}
+
+func NewFragment() *Fragment {
+  return &Fragment{}
+}
+
+
+func (p *Fragment) GetStorageUnitId() string {
+  return p.StorageUnitId
+}
+
+func (p *Fragment) GetStartKey() int64 {
+  return p.StartKey
+}
+
+func (p *Fragment) GetEndKey() int64 {
+  return p.EndKey
+}
+
+func (p *Fragment) GetStartTs() string {
+  return p.StartTs
+}
+
+func (p *Fragment) GetEndTs() string {
+  return p.EndTs
+}
+func (p *Fragment) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetStorageUnitId bool = false;
+  var issetStartKey bool = false;
+  var issetEndKey bool = false;
+  var issetStartTs bool = false;
+  var issetEndTs bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetStorageUnitId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetStartKey = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetEndKey = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetStartTs = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 5:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField5(ctx, iprot); err != nil {
+          return err
+        }
+        issetEndTs = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetStorageUnitId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StorageUnitId is not set"));
+  }
+  if !issetStartKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartKey is not set"));
+  }
+  if !issetEndKey{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndKey is not set"));
+  }
+  if !issetStartTs{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StartTs is not set"));
+  }
+  if !issetEndTs{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field EndTs is not set"));
+  }
+  return nil
+}
+
+func (p *Fragment)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.StorageUnitId = v
+}
+  return nil
+}
+
+func (p *Fragment)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.StartKey = v
+}
+  return nil
+}
+
+func (p *Fragment)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.EndKey = v
+}
+  return nil
+}
+
+func (p *Fragment)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.StartTs = v
+}
+  return nil
+}
+
+func (p *Fragment)  ReadField5(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 5: ", err)
+} else {
+  p.EndTs = v
+}
+  return nil
+}
+
+func (p *Fragment) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "Fragment"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+    if err := p.writeField5(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *Fragment) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "storageUnitId", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:storageUnitId: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.StorageUnitId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.storageUnitId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:storageUnitId: ", p), err) }
+  return err
+}
+
+func (p *Fragment) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "startKey", thrift.I64, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:startKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StartKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startKey (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:startKey: ", p), err) }
+  return err
+}
+
+func (p *Fragment) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "endKey", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:endKey: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.EndKey)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endKey (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:endKey: ", p), err) }
+  return err
+}
+
+func (p *Fragment) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "startTs", thrift.STRING, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:startTs: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.StartTs)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.startTs (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:startTs: ", p), err) }
+  return err
+}
+
+func (p *Fragment) writeField5(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "endTs", thrift.STRING, 5); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 5:endTs: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.EndTs)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.endTs (5) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 5:endTs: ", p), err) }
+  return err
+}
+
+func (p *Fragment) Equals(other *Fragment) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.StorageUnitId != other.StorageUnitId { return false }
+  if p.StartKey != other.StartKey { return false }
+  if p.EndKey != other.EndKey { return false }
+  if p.StartTs != other.StartTs { return false }
+  if p.EndTs != other.EndTs { return false }
+  return true
+}
+
+func (p *Fragment) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("Fragment(%+v)", *p)
+}
+
+// Attributes:
+//  - ID
+//  - IP
+//  - Port
+//  - Type
+type Storage struct {
+  ID int64 `thrift:"id,1,required" db:"id" json:"id"`
+  IP string `thrift:"ip,2,required" db:"ip" json:"ip"`
+  Port int64 `thrift:"port,3,required" db:"port" json:"port"`
+  Type StorageEngineType `thrift:"type,4,required" db:"type" json:"type"`
+}
+
+func NewStorage() *Storage {
+  return &Storage{}
+}
+
+
+func (p *Storage) GetID() int64 {
+  return p.ID
+}
+
+func (p *Storage) GetIP() string {
+  return p.IP
+}
+
+func (p *Storage) GetPort() int64 {
+  return p.Port
+}
+
+func (p *Storage) GetType() StorageEngineType {
+  return p.Type
+}
+func (p *Storage) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetID bool = false;
+  var issetIP bool = false;
+  var issetPort bool = false;
+  var issetType bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetID = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetIP = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetPort = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetType = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetID{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"));
+  }
+  if !issetIP{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IP is not set"));
+  }
+  if !issetPort{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Port is not set"));
+  }
+  if !issetType{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Type is not set"));
+  }
+  return nil
+}
+
+func (p *Storage)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.ID = v
+}
+  return nil
+}
+
+func (p *Storage)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.IP = v
+}
+  return nil
+}
+
+func (p *Storage)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.Port = v
+}
+  return nil
+}
+
+func (p *Storage)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  temp := StorageEngineType(v)
+  p.Type = temp
+}
+  return nil
+}
+
+func (p *Storage) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "Storage"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *Storage) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "id", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.ID)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err) }
+  return err
+}
+
+func (p *Storage) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "ip", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:ip: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.IP)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.ip (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:ip: ", p), err) }
+  return err
+}
+
+func (p *Storage) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "port", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:port: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.Port)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.port (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:port: ", p), err) }
+  return err
+}
+
+func (p *Storage) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "type", thrift.I32, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:type: ", p), err) }
+  if err := oprot.WriteI32(ctx, int32(p.Type)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.type (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:type: ", p), err) }
+  return err
+}
+
+func (p *Storage) Equals(other *Storage) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.ID != other.ID { return false }
+  if p.IP != other.IP { return false }
+  if p.Port != other.Port { return false }
+  if p.Type != other.Type { return false }
+  return true
+}
+
+func (p *Storage) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("Storage(%+v)", *p)
+}
+
+// Attributes:
+//  - ID
+//  - MasterId
+//  - StorageId
+type StorageUnit struct {
+  ID string `thrift:"id,1,required" db:"id" json:"id"`
+  MasterId string `thrift:"masterId,2,required" db:"masterId" json:"masterId"`
+  StorageId int64 `thrift:"storageId,3,required" db:"storageId" json:"storageId"`
+}
+
+func NewStorageUnit() *StorageUnit {
+  return &StorageUnit{}
+}
+
+
+func (p *StorageUnit) GetID() string {
+  return p.ID
+}
+
+func (p *StorageUnit) GetMasterId() string {
+  return p.MasterId
+}
+
+func (p *StorageUnit) GetStorageId() int64 {
+  return p.StorageId
+}
+func (p *StorageUnit) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetID bool = false;
+  var issetMasterId bool = false;
+  var issetStorageId bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetID = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetMasterId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetStorageId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetID{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ID is not set"));
+  }
+  if !issetMasterId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field MasterId is not set"));
+  }
+  if !issetStorageId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StorageId is not set"));
+  }
+  return nil
+}
+
+func (p *StorageUnit)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.ID = v
+}
+  return nil
+}
+
+func (p *StorageUnit)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.MasterId = v
+}
+  return nil
+}
+
+func (p *StorageUnit)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.StorageId = v
+}
+  return nil
+}
+
+func (p *StorageUnit) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "StorageUnit"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *StorageUnit) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "id", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:id: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.ID)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.id (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:id: ", p), err) }
+  return err
+}
+
+func (p *StorageUnit) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "masterId", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:masterId: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.MasterId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.masterId (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:masterId: ", p), err) }
+  return err
+}
+
+func (p *StorageUnit) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "storageId", thrift.I64, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:storageId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.StorageId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.storageId (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:storageId: ", p), err) }
+  return err
+}
+
+func (p *StorageUnit) Equals(other *StorageUnit) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.ID != other.ID { return false }
+  if p.MasterId != other.MasterId { return false }
+  if p.StorageId != other.StorageId { return false }
+  return true
+}
+
+func (p *StorageUnit) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("StorageUnit(%+v)", *p)
+}
+
+// Attributes:
+//  - Fragments
+//  - Storages
+//  - StorageUnits
+type GetMetaResp struct {
+  Fragments []*Fragment `thrift:"fragments,1,required" db:"fragments" json:"fragments"`
+  Storages []*Storage `thrift:"storages,2,required" db:"storages" json:"storages"`
+  StorageUnits []*StorageUnit `thrift:"storageUnits,3,required" db:"storageUnits" json:"storageUnits"`
+}
+
+func NewGetMetaResp() *GetMetaResp {
+  return &GetMetaResp{}
+}
+
+
+func (p *GetMetaResp) GetFragments() []*Fragment {
+  return p.Fragments
+}
+
+func (p *GetMetaResp) GetStorages() []*Storage {
+  return p.Storages
+}
+
+func (p *GetMetaResp) GetStorageUnits() []*StorageUnit {
+  return p.StorageUnits
+}
+func (p *GetMetaResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetFragments bool = false;
+  var issetStorages bool = false;
+  var issetStorageUnits bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetFragments = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetStorages = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetStorageUnits = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetFragments{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Fragments is not set"));
+  }
+  if !issetStorages{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Storages is not set"));
+  }
+  if !issetStorageUnits{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field StorageUnits is not set"));
+  }
+  return nil
+}
+
+func (p *GetMetaResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]*Fragment, 0, size)
+  p.Fragments =  tSlice
+  for i := 0; i < size; i ++ {
+    _elem261 := &Fragment{}
+    if err := _elem261.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem261), err)
+    }
+    p.Fragments = append(p.Fragments, _elem261)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *GetMetaResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]*Storage, 0, size)
+  p.Storages =  tSlice
+  for i := 0; i < size; i ++ {
+    _elem262 := &Storage{}
+    if err := _elem262.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem262), err)
+    }
+    p.Storages = append(p.Storages, _elem262)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *GetMetaResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]*StorageUnit, 0, size)
+  p.StorageUnits =  tSlice
+  for i := 0; i < size; i ++ {
+    _elem263 := &StorageUnit{}
+    if err := _elem263.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem263), err)
+    }
+    p.StorageUnits = append(p.StorageUnits, _elem263)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *GetMetaResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "GetMetaResp"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *GetMetaResp) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "fragments", thrift.LIST, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:fragments: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Fragments)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.Fragments {
+    if err := v.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+    }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:fragments: ", p), err) }
+  return err
+}
+
+func (p *GetMetaResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "storages", thrift.LIST, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:storages: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.Storages)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.Storages {
+    if err := v.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+    }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:storages: ", p), err) }
+  return err
+}
+
+func (p *GetMetaResp) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "storageUnits", thrift.LIST, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:storageUnits: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.StorageUnits)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.StorageUnits {
+    if err := v.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+    }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:storageUnits: ", p), err) }
+  return err
+}
+
+func (p *GetMetaResp) Equals(other *GetMetaResp) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if len(p.Fragments) != len(other.Fragments) { return false }
+  for i, _tgt := range p.Fragments {
+    _src264 := other.Fragments[i]
+    if !_tgt.Equals(_src264) { return false }
+  }
+  if len(p.Storages) != len(other.Storages) { return false }
+  for i, _tgt := range p.Storages {
+    _src265 := other.Storages[i]
+    if !_tgt.Equals(_src265) { return false }
+  }
+  if len(p.StorageUnits) != len(other.StorageUnits) { return false }
+  for i, _tgt := range p.StorageUnits {
+    _src266 := other.StorageUnits[i]
+    if !_tgt.Equals(_src266) { return false }
+  }
+  return true
+}
+
+func (p *GetMetaResp) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("GetMetaResp(%+v)", *p)
+}
+
+// Attributes:
+//  - PayloadType
+//  - Payload
+type DebugInfoReq struct {
+  PayloadType DebugInfoType `thrift:"payloadType,1,required" db:"payloadType" json:"payloadType"`
+  Payload []byte `thrift:"payload,2,required" db:"payload" json:"payload"`
+}
+
+func NewDebugInfoReq() *DebugInfoReq {
+  return &DebugInfoReq{}
+}
+
+
+func (p *DebugInfoReq) GetPayloadType() DebugInfoType {
+  return p.PayloadType
+}
+
+func (p *DebugInfoReq) GetPayload() []byte {
+  return p.Payload
+}
+func (p *DebugInfoReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetPayloadType bool = false;
+  var issetPayload bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetPayloadType = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetPayload = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetPayloadType{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field PayloadType is not set"));
+  }
+  if !issetPayload{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Payload is not set"));
+  }
+  return nil
+}
+
+func (p *DebugInfoReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  temp := DebugInfoType(v)
+  p.PayloadType = temp
+}
+  return nil
+}
+
+func (p *DebugInfoReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBinary(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Payload = v
+}
+  return nil
+}
+
+func (p *DebugInfoReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "DebugInfoReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *DebugInfoReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "payloadType", thrift.I32, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:payloadType: ", p), err) }
+  if err := oprot.WriteI32(ctx, int32(p.PayloadType)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.payloadType (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:payloadType: ", p), err) }
+  return err
+}
+
+func (p *DebugInfoReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "payload", thrift.STRING, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:payload: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Payload); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.payload (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:payload: ", p), err) }
+  return err
+}
+
+func (p *DebugInfoReq) Equals(other *DebugInfoReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.PayloadType != other.PayloadType { return false }
+  if bytes.Compare(p.Payload, other.Payload) != 0 { return false }
+  return true
+}
+
+func (p *DebugInfoReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("DebugInfoReq(%+v)", *p)
+}
+
+// Attributes:
+//  - Status
+//  - Payload
+type DebugInfoResp struct {
+  Status *Status `thrift:"status,1,required" db:"status" json:"status"`
+  Payload []byte `thrift:"payload,2" db:"payload" json:"payload,omitempty"`
+}
+
+func NewDebugInfoResp() *DebugInfoResp {
+  return &DebugInfoResp{}
+}
+
+var DebugInfoResp_Status_DEFAULT *Status
+func (p *DebugInfoResp) GetStatus() *Status {
+  if !p.IsSetStatus() {
+    return DebugInfoResp_Status_DEFAULT
+  }
+return p.Status
+}
+var DebugInfoResp_Payload_DEFAULT []byte
+
+func (p *DebugInfoResp) GetPayload() []byte {
+  return p.Payload
+}
+func (p *DebugInfoResp) IsSetStatus() bool {
+  return p.Status != nil
+}
+
+func (p *DebugInfoResp) IsSetPayload() bool {
+  return p.Payload != nil
+}
+
+func (p *DebugInfoResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetStatus bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatus = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetStatus{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"));
+  }
+  return nil
+}
+
+func (p *DebugInfoResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Status = &Status{}
+  if err := p.Status.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Status), err)
+  }
+  return nil
+}
+
+func (p *DebugInfoResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBinary(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Payload = v
+}
+  return nil
+}
+
+func (p *DebugInfoResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "DebugInfoResp"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *DebugInfoResp) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "status", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err) }
+  if err := p.Status.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Status), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err) }
+  return err
+}
+
+func (p *DebugInfoResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetPayload() {
+    if err := oprot.WriteFieldBegin(ctx, "payload", thrift.STRING, 2); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:payload: ", p), err) }
+    if err := oprot.WriteBinary(ctx, p.Payload); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.payload (2) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 2:payload: ", p), err) }
+  }
+  return err
+}
+
+func (p *DebugInfoResp) Equals(other *DebugInfoResp) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if !p.Status.Equals(other.Status) { return false }
+  if bytes.Compare(p.Payload, other.Payload) != 0 { return false }
+  return true
+}
+
+func (p *DebugInfoResp) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("DebugInfoResp(%+v)", *p)
+}
+
+// Attributes:
+//  - IP
+//  - Port
+//  - SchemaPrefix
+//  - DataPrefix
+type RemovedStorageEngineInfo struct {
+  IP string `thrift:"ip,1,required" db:"ip" json:"ip"`
+  Port int32 `thrift:"port,2,required" db:"port" json:"port"`
+  SchemaPrefix string `thrift:"schemaPrefix,3,required" db:"schemaPrefix" json:"schemaPrefix"`
+  DataPrefix string `thrift:"dataPrefix,4,required" db:"dataPrefix" json:"dataPrefix"`
+}
+
+func NewRemovedStorageEngineInfo() *RemovedStorageEngineInfo {
+  return &RemovedStorageEngineInfo{}
+}
+
+
+func (p *RemovedStorageEngineInfo) GetIP() string {
+  return p.IP
+}
+
+func (p *RemovedStorageEngineInfo) GetPort() int32 {
+  return p.Port
+}
+
+func (p *RemovedStorageEngineInfo) GetSchemaPrefix() string {
+  return p.SchemaPrefix
+}
+
+func (p *RemovedStorageEngineInfo) GetDataPrefix() string {
+  return p.DataPrefix
+}
+func (p *RemovedStorageEngineInfo) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetIP bool = false;
+  var issetPort bool = false;
+  var issetSchemaPrefix bool = false;
+  var issetDataPrefix bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetIP = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetPort = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetSchemaPrefix = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetDataPrefix = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetIP{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field IP is not set"));
+  }
+  if !issetPort{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Port is not set"));
+  }
+  if !issetSchemaPrefix{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SchemaPrefix is not set"));
+  }
+  if !issetDataPrefix{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field DataPrefix is not set"));
+  }
+  return nil
+}
+
+func (p *RemovedStorageEngineInfo)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.IP = v
+}
+  return nil
+}
+
+func (p *RemovedStorageEngineInfo)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Port = v
+}
+  return nil
+}
+
+func (p *RemovedStorageEngineInfo)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.SchemaPrefix = v
+}
+  return nil
+}
+
+func (p *RemovedStorageEngineInfo)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.DataPrefix = v
+}
+  return nil
+}
+
+func (p *RemovedStorageEngineInfo) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "RemovedStorageEngineInfo"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *RemovedStorageEngineInfo) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "ip", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:ip: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.IP)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.ip (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:ip: ", p), err) }
+  return err
+}
+
+func (p *RemovedStorageEngineInfo) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "port", thrift.I32, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:port: ", p), err) }
+  if err := oprot.WriteI32(ctx, int32(p.Port)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.port (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:port: ", p), err) }
+  return err
+}
+
+func (p *RemovedStorageEngineInfo) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "schemaPrefix", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:schemaPrefix: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.SchemaPrefix)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.schemaPrefix (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:schemaPrefix: ", p), err) }
+  return err
+}
+
+func (p *RemovedStorageEngineInfo) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "dataPrefix", thrift.STRING, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:dataPrefix: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.DataPrefix)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.dataPrefix (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:dataPrefix: ", p), err) }
+  return err
+}
+
+func (p *RemovedStorageEngineInfo) Equals(other *RemovedStorageEngineInfo) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.IP != other.IP { return false }
+  if p.Port != other.Port { return false }
+  if p.SchemaPrefix != other.SchemaPrefix { return false }
+  if p.DataPrefix != other.DataPrefix { return false }
+  return true
+}
+
+func (p *RemovedStorageEngineInfo) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("RemovedStorageEngineInfo(%+v)", *p)
+}
+
+// Attributes:
+//  - SessionId
+//  - RemovedStorageEngineInfoList
+//  - ForAllIginx
+type RemoveStorageEngineReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+  RemovedStorageEngineInfoList []*RemovedStorageEngineInfo `thrift:"removedStorageEngineInfoList,2,required" db:"removedStorageEngineInfoList" json:"removedStorageEngineInfoList"`
+  ForAllIginx bool `thrift:"forAllIginx,3,required" db:"forAllIginx" json:"forAllIginx"`
+}
+
+func NewRemoveStorageEngineReq() *RemoveStorageEngineReq {
+  return &RemoveStorageEngineReq{}
+}
+
+
+func (p *RemoveStorageEngineReq) GetSessionId() int64 {
+  return p.SessionId
+}
+
+func (p *RemoveStorageEngineReq) GetRemovedStorageEngineInfoList() []*RemovedStorageEngineInfo {
+  return p.RemovedStorageEngineInfoList
+}
+
+func (p *RemoveStorageEngineReq) GetForAllIginx() bool {
+  return p.ForAllIginx
+}
+func (p *RemoveStorageEngineReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+  var issetRemovedStorageEngineInfoList bool = false;
+  var issetForAllIginx bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetRemovedStorageEngineInfoList = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetForAllIginx = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  if !issetRemovedStorageEngineInfoList{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field RemovedStorageEngineInfoList is not set"));
+  }
+  if !issetForAllIginx{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ForAllIginx is not set"));
+  }
+  return nil
+}
+
+func (p *RemoveStorageEngineReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *RemoveStorageEngineReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]*RemovedStorageEngineInfo, 0, size)
+  p.RemovedStorageEngineInfoList =  tSlice
+  for i := 0; i < size; i ++ {
+    _elem267 := &RemovedStorageEngineInfo{}
+    if err := _elem267.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem267), err)
+    }
+    p.RemovedStorageEngineInfoList = append(p.RemovedStorageEngineInfoList, _elem267)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *RemoveStorageEngineReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.ForAllIginx = v
+}
+  return nil
+}
+
+func (p *RemoveStorageEngineReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "RemoveStorageEngineReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *RemoveStorageEngineReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *RemoveStorageEngineReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "removedStorageEngineInfoList", thrift.LIST, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:removedStorageEngineInfoList: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.STRUCT, len(p.RemovedStorageEngineInfoList)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.RemovedStorageEngineInfoList {
+    if err := v.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", v), err)
+    }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:removedStorageEngineInfoList: ", p), err) }
+  return err
+}
+
+func (p *RemoveStorageEngineReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "forAllIginx", thrift.BOOL, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:forAllIginx: ", p), err) }
+  if err := oprot.WriteBool(ctx, bool(p.ForAllIginx)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.forAllIginx (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:forAllIginx: ", p), err) }
+  return err
+}
+
+func (p *RemoveStorageEngineReq) Equals(other *RemoveStorageEngineReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  if len(p.RemovedStorageEngineInfoList) != len(other.RemovedStorageEngineInfoList) { return false }
+  for i, _tgt := range p.RemovedStorageEngineInfoList {
+    _src268 := other.RemovedStorageEngineInfoList[i]
+    if !_tgt.Equals(_src268) { return false }
+  }
+  if p.ForAllIginx != other.ForAllIginx { return false }
+  return true
+}
+
+func (p *RemoveStorageEngineReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("RemoveStorageEngineReq(%+v)", *p)
+}
+
+// Attributes:
+//  - SessionId
+type ShowSessionIDReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+}
+
+func NewShowSessionIDReq() *ShowSessionIDReq {
+  return &ShowSessionIDReq{}
+}
+
+
+func (p *ShowSessionIDReq) GetSessionId() int64 {
+  return p.SessionId
+}
+func (p *ShowSessionIDReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  return nil
+}
+
+func (p *ShowSessionIDReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *ShowSessionIDReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "ShowSessionIDReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *ShowSessionIDReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *ShowSessionIDReq) Equals(other *ShowSessionIDReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  return true
+}
+
+func (p *ShowSessionIDReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("ShowSessionIDReq(%+v)", *p)
+}
+
+// Attributes:
+//  - Status
+//  - SessionIDList
+type ShowSessionIDResp struct {
+  Status *Status `thrift:"status,1,required" db:"status" json:"status"`
+  SessionIDList []int64 `thrift:"sessionIDList,2,required" db:"sessionIDList" json:"sessionIDList"`
+}
+
+func NewShowSessionIDResp() *ShowSessionIDResp {
+  return &ShowSessionIDResp{}
+}
+
+var ShowSessionIDResp_Status_DEFAULT *Status
+func (p *ShowSessionIDResp) GetStatus() *Status {
+  if !p.IsSetStatus() {
+    return ShowSessionIDResp_Status_DEFAULT
+  }
+return p.Status
+}
+
+func (p *ShowSessionIDResp) GetSessionIDList() []int64 {
+  return p.SessionIDList
+}
+func (p *ShowSessionIDResp) IsSetStatus() bool {
+  return p.Status != nil
+}
+
+func (p *ShowSessionIDResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetStatus bool = false;
+  var issetSessionIDList bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatus = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionIDList = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetStatus{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"));
+  }
+  if !issetSessionIDList{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionIDList is not set"));
+  }
+  return nil
+}
+
+func (p *ShowSessionIDResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Status = &Status{}
+  if err := p.Status.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Status), err)
+  }
+  return nil
+}
+
+func (p *ShowSessionIDResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]int64, 0, size)
+  p.SessionIDList =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem269 int64
+    if v, err := iprot.ReadI64(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _elem269 = v
+}
+    p.SessionIDList = append(p.SessionIDList, _elem269)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *ShowSessionIDResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "ShowSessionIDResp"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *ShowSessionIDResp) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "status", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err) }
+  if err := p.Status.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Status), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err) }
+  return err
+}
+
+func (p *ShowSessionIDResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionIDList", thrift.LIST, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:sessionIDList: ", p), err) }
+  if err := oprot.WriteListBegin(ctx, thrift.I64, len(p.SessionIDList)); err != nil {
+    return thrift.PrependError("error writing list begin: ", err)
+  }
+  for _, v := range p.SessionIDList {
+    if err := oprot.WriteI64(ctx, int64(v)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+  }
+  if err := oprot.WriteListEnd(ctx); err != nil {
+    return thrift.PrependError("error writing list end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:sessionIDList: ", p), err) }
+  return err
+}
+
+func (p *ShowSessionIDResp) Equals(other *ShowSessionIDResp) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if !p.Status.Equals(other.Status) { return false }
+  if len(p.SessionIDList) != len(other.SessionIDList) { return false }
+  for i, _tgt := range p.SessionIDList {
+    _src270 := other.SessionIDList[i]
+    if _tgt != _src270 { return false }
+  }
+  return true
+}
+
+func (p *ShowSessionIDResp) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("ShowSessionIDResp(%+v)", *p)
+}
+
+// Attributes:
+//  - SessionId
+type ShowRulesReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+}
+
+func NewShowRulesReq() *ShowRulesReq {
+  return &ShowRulesReq{}
+}
+
+
+func (p *ShowRulesReq) GetSessionId() int64 {
+  return p.SessionId
+}
+func (p *ShowRulesReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  return nil
+}
+
+func (p *ShowRulesReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *ShowRulesReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "ShowRulesReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *ShowRulesReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *ShowRulesReq) Equals(other *ShowRulesReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  return true
+}
+
+func (p *ShowRulesReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("ShowRulesReq(%+v)", *p)
+}
+
+// Attributes:
+//  - Status
+//  - Rules
+type ShowRulesResp struct {
+  Status *Status `thrift:"status,1,required" db:"status" json:"status"`
+  Rules map[string]bool `thrift:"rules,2,required" db:"rules" json:"rules"`
+}
+
+func NewShowRulesResp() *ShowRulesResp {
+  return &ShowRulesResp{}
+}
+
+var ShowRulesResp_Status_DEFAULT *Status
+func (p *ShowRulesResp) GetStatus() *Status {
+  if !p.IsSetStatus() {
+    return ShowRulesResp_Status_DEFAULT
+  }
+return p.Status
+}
+
+func (p *ShowRulesResp) GetRules() map[string]bool {
+  return p.Rules
+}
+func (p *ShowRulesResp) IsSetStatus() bool {
+  return p.Status != nil
+}
+
+func (p *ShowRulesResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetStatus bool = false;
+  var issetRules bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetStatus = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.MAP {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetRules = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetStatus{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Status is not set"));
+  }
+  if !issetRules{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Rules is not set"));
+  }
+  return nil
+}
+
+func (p *ShowRulesResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Status = &Status{}
+  if err := p.Status.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Status), err)
+  }
+  return nil
+}
+
+func (p *ShowRulesResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  _, _, size, err := iprot.ReadMapBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading map begin: ", err)
+  }
+  tMap := make(map[string]bool, size)
+  p.Rules =  tMap
+  for i := 0; i < size; i ++ {
+var _key271 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _key271 = v
+}
+var _val272 bool
+    if v, err := iprot.ReadBool(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _val272 = v
+}
+    p.Rules[_key271] = _val272
+  }
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
+  }
+  return nil
+}
+
+func (p *ShowRulesResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "ShowRulesResp"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *ShowRulesResp) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "status", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:status: ", p), err) }
+  if err := p.Status.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Status), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:status: ", p), err) }
+  return err
+}
+
+func (p *ShowRulesResp) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "rules", thrift.MAP, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:rules: ", p), err) }
+  if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.BOOL, len(p.Rules)); err != nil {
+    return thrift.PrependError("error writing map begin: ", err)
+  }
+  for k, v := range p.Rules {
+    if err := oprot.WriteString(ctx, string(k)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(v)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+  }
+  if err := oprot.WriteMapEnd(ctx); err != nil {
+    return thrift.PrependError("error writing map end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:rules: ", p), err) }
+  return err
+}
+
+func (p *ShowRulesResp) Equals(other *ShowRulesResp) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if !p.Status.Equals(other.Status) { return false }
+  if len(p.Rules) != len(other.Rules) { return false }
+  for k, _tgt := range p.Rules {
+    _src273 := other.Rules[k]
+    if _tgt != _src273 { return false }
+  }
+  return true
+}
+
+func (p *ShowRulesResp) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("ShowRulesResp(%+v)", *p)
+}
+
+// Attributes:
+//  - SessionId
+//  - RulesChange
+type SetRulesReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+  RulesChange map[string]bool `thrift:"rulesChange,2,required" db:"rulesChange" json:"rulesChange"`
+}
+
+func NewSetRulesReq() *SetRulesReq {
+  return &SetRulesReq{}
+}
+
+
+func (p *SetRulesReq) GetSessionId() int64 {
+  return p.SessionId
+}
+
+func (p *SetRulesReq) GetRulesChange() map[string]bool {
+  return p.RulesChange
+}
+func (p *SetRulesReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+  var issetRulesChange bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.MAP {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetRulesChange = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  if !issetRulesChange{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field RulesChange is not set"));
+  }
+  return nil
+}
+
+func (p *SetRulesReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *SetRulesReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  _, _, size, err := iprot.ReadMapBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading map begin: ", err)
+  }
+  tMap := make(map[string]bool, size)
+  p.RulesChange =  tMap
+  for i := 0; i < size; i ++ {
+var _key274 string
+    if v, err := iprot.ReadString(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _key274 = v
+}
+var _val275 bool
+    if v, err := iprot.ReadBool(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    _val275 = v
+}
+    p.RulesChange[_key274] = _val275
+  }
+  if err := iprot.ReadMapEnd(ctx); err != nil {
+    return thrift.PrependError("error reading map end: ", err)
+  }
+  return nil
+}
+
+func (p *SetRulesReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "SetRulesReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *SetRulesReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *SetRulesReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "rulesChange", thrift.MAP, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:rulesChange: ", p), err) }
+  if err := oprot.WriteMapBegin(ctx, thrift.STRING, thrift.BOOL, len(p.RulesChange)); err != nil {
+    return thrift.PrependError("error writing map begin: ", err)
+  }
+  for k, v := range p.RulesChange {
+    if err := oprot.WriteString(ctx, string(k)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(v)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+  }
+  if err := oprot.WriteMapEnd(ctx); err != nil {
+    return thrift.PrependError("error writing map end: ", err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:rulesChange: ", p), err) }
+  return err
+}
+
+func (p *SetRulesReq) Equals(other *SetRulesReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  if len(p.RulesChange) != len(other.RulesChange) { return false }
+  for k, _tgt := range p.RulesChange {
+    _src276 := other.RulesChange[k]
+    if _tgt != _src276 { return false }
+  }
+  return true
+}
+
+func (p *SetRulesReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("SetRulesReq(%+v)", *p)
+}
+
+// Attributes:
+//  - FileName
+//  - Offset
+//  - Data
+//  - ChunkSize
+type FileChunk struct {
+  FileName string `thrift:"fileName,1,required" db:"fileName" json:"fileName"`
+  Offset int64 `thrift:"offset,2,required" db:"offset" json:"offset"`
+  Data []byte `thrift:"data,3,required" db:"data" json:"data"`
+  ChunkSize int64 `thrift:"chunkSize,4,required" db:"chunkSize" json:"chunkSize"`
+}
+
+func NewFileChunk() *FileChunk {
+  return &FileChunk{}
+}
+
+
+func (p *FileChunk) GetFileName() string {
+  return p.FileName
+}
+
+func (p *FileChunk) GetOffset() int64 {
+  return p.Offset
+}
+
+func (p *FileChunk) GetData() []byte {
+  return p.Data
+}
+
+func (p *FileChunk) GetChunkSize() int64 {
+  return p.ChunkSize
+}
+func (p *FileChunk) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetFileName bool = false;
+  var issetOffset bool = false;
+  var issetData bool = false;
+  var issetChunkSize bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetFileName = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetOffset = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.STRING {
+        if err := p.ReadField3(ctx, iprot); err != nil {
+          return err
+        }
+        issetData = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 4:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField4(ctx, iprot); err != nil {
+          return err
+        }
+        issetChunkSize = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetFileName{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FileName is not set"));
+  }
+  if !issetOffset{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Offset is not set"));
+  }
+  if !issetData{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field Data is not set"));
+  }
+  if !issetChunkSize{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field ChunkSize is not set"));
+  }
+  return nil
+}
+
+func (p *FileChunk)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadString(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.FileName = v
+}
+  return nil
+}
+
+func (p *FileChunk)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 2: ", err)
+} else {
+  p.Offset = v
+}
+  return nil
+}
+
+func (p *FileChunk)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBinary(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.Data = v
+}
+  return nil
+}
+
+func (p *FileChunk)  ReadField4(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 4: ", err)
+} else {
+  p.ChunkSize = v
+}
+  return nil
+}
+
+func (p *FileChunk) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "FileChunk"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
+    if err := p.writeField4(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *FileChunk) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "fileName", thrift.STRING, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:fileName: ", p), err) }
+  if err := oprot.WriteString(ctx, string(p.FileName)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.fileName (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:fileName: ", p), err) }
+  return err
+}
+
+func (p *FileChunk) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "offset", thrift.I64, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:offset: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.Offset)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.offset (2) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:offset: ", p), err) }
+  return err
+}
+
+func (p *FileChunk) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "data", thrift.STRING, 3); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:data: ", p), err) }
+  if err := oprot.WriteBinary(ctx, p.Data); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.data (3) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 3:data: ", p), err) }
+  return err
+}
+
+func (p *FileChunk) writeField4(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "chunkSize", thrift.I64, 4); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 4:chunkSize: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.ChunkSize)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.chunkSize (4) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 4:chunkSize: ", p), err) }
+  return err
+}
+
+func (p *FileChunk) Equals(other *FileChunk) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.FileName != other.FileName { return false }
+  if p.Offset != other.Offset { return false }
+  if bytes.Compare(p.Data, other.Data) != 0 { return false }
+  if p.ChunkSize != other.ChunkSize { return false }
+  return true
+}
+
+func (p *FileChunk) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("FileChunk(%+v)", *p)
+}
+
+// Attributes:
+//  - SessionId
+//  - FileChunk
+type UploadFileReq struct {
+  SessionId int64 `thrift:"sessionId,1,required" db:"sessionId" json:"sessionId"`
+  FileChunk *FileChunk `thrift:"fileChunk,2,required" db:"fileChunk" json:"fileChunk"`
+}
+
+func NewUploadFileReq() *UploadFileReq {
+  return &UploadFileReq{}
+}
+
+
+func (p *UploadFileReq) GetSessionId() int64 {
+  return p.SessionId
+}
+var UploadFileReq_FileChunk_DEFAULT *FileChunk
+func (p *UploadFileReq) GetFileChunk() *FileChunk {
+  if !p.IsSetFileChunk() {
+    return UploadFileReq_FileChunk_DEFAULT
+  }
+return p.FileChunk
+}
+func (p *UploadFileReq) IsSetFileChunk() bool {
+  return p.FileChunk != nil
+}
+
+func (p *UploadFileReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+  var issetSessionId bool = false;
+  var issetFileChunk bool = false;
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.I64 {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+        issetSessionId = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 2:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+        issetFileChunk = true
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  if !issetSessionId{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field SessionId is not set"));
+  }
+  if !issetFileChunk{
+    return thrift.NewTProtocolExceptionWithType(thrift.INVALID_DATA, fmt.Errorf("Required field FileChunk is not set"));
+  }
+  return nil
+}
+
+func (p *UploadFileReq)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI64(ctx); err != nil {
+  return thrift.PrependError("error reading field 1: ", err)
+} else {
+  p.SessionId = v
+}
+  return nil
+}
+
+func (p *UploadFileReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) error {
+  p.FileChunk = &FileChunk{}
+  if err := p.FileChunk.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.FileChunk), err)
+  }
+  return nil
+}
+
+func (p *UploadFileReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "UploadFileReq"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+    if err := p.writeField2(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *UploadFileReq) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "sessionId", thrift.I64, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:sessionId: ", p), err) }
+  if err := oprot.WriteI64(ctx, int64(p.SessionId)); err != nil {
+  return thrift.PrependError(fmt.Sprintf("%T.sessionId (1) field write error: ", p), err) }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:sessionId: ", p), err) }
+  return err
+}
+
+func (p *UploadFileReq) writeField2(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "fileChunk", thrift.STRUCT, 2); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 2:fileChunk: ", p), err) }
+  if err := p.FileChunk.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.FileChunk), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 2:fileChunk: ", p), err) }
+  return err
+}
+
+func (p *UploadFileReq) Equals(other *UploadFileReq) bool {
+  if p == other {
+    return true
+  } else if p == nil || other == nil {
+    return false
+  }
+  if p.SessionId != other.SessionId { return false }
+  if !p.FileChunk.Equals(other.FileChunk) { return false }
+  return true
+}
+
+func (p *UploadFileReq) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("UploadFileReq(%+v)", *p)
 }
 
 type IService interface {
@@ -17139,6 +25098,12 @@ type IService interface {
   // Parameters:
   //  - Req
   AddStorageEngines(ctx context.Context, req *AddStorageEnginesReq) (_r *Status, _err error)
+  // Parameters:
+  //  - Req
+  AlterStorageEngine(ctx context.Context, req *AlterStorageEngineReq) (_r *Status, _err error)
+  // Parameters:
+  //  - Req
+  RemoveStorageEngine(ctx context.Context, req *RemoveStorageEngineReq) (_r *Status, _err error)
   // Parameters:
   //  - Req
   AggregateQuery(ctx context.Context, req *AggregateQueryReq) (_r *AggregateQueryResp, _err error)
@@ -17180,6 +25145,12 @@ type IService interface {
   FetchResults(ctx context.Context, req *FetchResultsReq) (_r *FetchResultsResp, _err error)
   // Parameters:
   //  - Req
+  LoadCSV(ctx context.Context, req *LoadCSVReq) (_r *LoadCSVResp, _err error)
+  // Parameters:
+  //  - Req
+  LoadUDF(ctx context.Context, req *LoadUDFReq) (_r *LoadUDFResp, _err error)
+  // Parameters:
+  //  - Req
   CloseStatement(ctx context.Context, req *CloseStatementReq) (_r *Status, _err error)
   // Parameters:
   //  - Req
@@ -17205,6 +25176,21 @@ type IService interface {
   // Parameters:
   //  - Req
   CurveMatch(ctx context.Context, req *CurveMatchReq) (_r *CurveMatchResp, _err error)
+  // Parameters:
+  //  - Req
+  DebugInfo(ctx context.Context, req *DebugInfoReq) (_r *DebugInfoResp, _err error)
+  // Parameters:
+  //  - Req
+  ShowSessionID(ctx context.Context, req *ShowSessionIDReq) (_r *ShowSessionIDResp, _err error)
+  // Parameters:
+  //  - Req
+  ShowRules(ctx context.Context, req *ShowRulesReq) (_r *ShowRulesResp, _err error)
+  // Parameters:
+  //  - Req
+  SetRules(ctx context.Context, req *SetRulesReq) (_r *Status, _err error)
+  // Parameters:
+  //  - Req
+  UploadFileChunk(ctx context.Context, req *UploadFileReq) (_r *Status, _err error)
 }
 
 type IServiceClient struct {
@@ -17245,317 +25231,11 @@ func (p *IServiceClient) SetLastResponseMeta_(meta thrift.ResponseMeta) {
 // Parameters:
 //  - Req
 func (p *IServiceClient) OpenSession(ctx context.Context, req *OpenSessionReq) (_r *OpenSessionResp, _err error) {
-  var _args209 IServiceOpenSessionArgs
-  _args209.Req = req
-  var _result211 IServiceOpenSessionResult
-  var _meta210 thrift.ResponseMeta
-  _meta210, _err = p.Client_().Call(ctx, "openSession", &_args209, &_result211)
-  p.SetLastResponseMeta_(_meta210)
-  if _err != nil {
-    return
-  }
-  if _ret212 := _result211.GetSuccess(); _ret212 != nil {
-    return _ret212, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "openSession failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) CloseSession(ctx context.Context, req *CloseSessionReq) (_r *Status, _err error) {
-  var _args213 IServiceCloseSessionArgs
-  _args213.Req = req
-  var _result215 IServiceCloseSessionResult
-  var _meta214 thrift.ResponseMeta
-  _meta214, _err = p.Client_().Call(ctx, "closeSession", &_args213, &_result215)
-  p.SetLastResponseMeta_(_meta214)
-  if _err != nil {
-    return
-  }
-  if _ret216 := _result215.GetSuccess(); _ret216 != nil {
-    return _ret216, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeSession failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) DeleteColumns(ctx context.Context, req *DeleteColumnsReq) (_r *Status, _err error) {
-  var _args217 IServiceDeleteColumnsArgs
-  _args217.Req = req
-  var _result219 IServiceDeleteColumnsResult
-  var _meta218 thrift.ResponseMeta
-  _meta218, _err = p.Client_().Call(ctx, "deleteColumns", &_args217, &_result219)
-  p.SetLastResponseMeta_(_meta218)
-  if _err != nil {
-    return
-  }
-  if _ret220 := _result219.GetSuccess(); _ret220 != nil {
-    return _ret220, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteColumns failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) InsertColumnRecords(ctx context.Context, req *InsertColumnRecordsReq) (_r *Status, _err error) {
-  var _args221 IServiceInsertColumnRecordsArgs
-  _args221.Req = req
-  var _result223 IServiceInsertColumnRecordsResult
-  var _meta222 thrift.ResponseMeta
-  _meta222, _err = p.Client_().Call(ctx, "insertColumnRecords", &_args221, &_result223)
-  p.SetLastResponseMeta_(_meta222)
-  if _err != nil {
-    return
-  }
-  if _ret224 := _result223.GetSuccess(); _ret224 != nil {
-    return _ret224, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertColumnRecords failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) InsertNonAlignedColumnRecords(ctx context.Context, req *InsertNonAlignedColumnRecordsReq) (_r *Status, _err error) {
-  var _args225 IServiceInsertNonAlignedColumnRecordsArgs
-  _args225.Req = req
-  var _result227 IServiceInsertNonAlignedColumnRecordsResult
-  var _meta226 thrift.ResponseMeta
-  _meta226, _err = p.Client_().Call(ctx, "insertNonAlignedColumnRecords", &_args225, &_result227)
-  p.SetLastResponseMeta_(_meta226)
-  if _err != nil {
-    return
-  }
-  if _ret228 := _result227.GetSuccess(); _ret228 != nil {
-    return _ret228, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedColumnRecords failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) InsertRowRecords(ctx context.Context, req *InsertRowRecordsReq) (_r *Status, _err error) {
-  var _args229 IServiceInsertRowRecordsArgs
-  _args229.Req = req
-  var _result231 IServiceInsertRowRecordsResult
-  var _meta230 thrift.ResponseMeta
-  _meta230, _err = p.Client_().Call(ctx, "insertRowRecords", &_args229, &_result231)
-  p.SetLastResponseMeta_(_meta230)
-  if _err != nil {
-    return
-  }
-  if _ret232 := _result231.GetSuccess(); _ret232 != nil {
-    return _ret232, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertRowRecords failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) InsertNonAlignedRowRecords(ctx context.Context, req *InsertNonAlignedRowRecordsReq) (_r *Status, _err error) {
-  var _args233 IServiceInsertNonAlignedRowRecordsArgs
-  _args233.Req = req
-  var _result235 IServiceInsertNonAlignedRowRecordsResult
-  var _meta234 thrift.ResponseMeta
-  _meta234, _err = p.Client_().Call(ctx, "insertNonAlignedRowRecords", &_args233, &_result235)
-  p.SetLastResponseMeta_(_meta234)
-  if _err != nil {
-    return
-  }
-  if _ret236 := _result235.GetSuccess(); _ret236 != nil {
-    return _ret236, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedRowRecords failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) DeleteDataInColumns(ctx context.Context, req *DeleteDataInColumnsReq) (_r *Status, _err error) {
-  var _args237 IServiceDeleteDataInColumnsArgs
-  _args237.Req = req
-  var _result239 IServiceDeleteDataInColumnsResult
-  var _meta238 thrift.ResponseMeta
-  _meta238, _err = p.Client_().Call(ctx, "deleteDataInColumns", &_args237, &_result239)
-  p.SetLastResponseMeta_(_meta238)
-  if _err != nil {
-    return
-  }
-  if _ret240 := _result239.GetSuccess(); _ret240 != nil {
-    return _ret240, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteDataInColumns failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) QueryData(ctx context.Context, req *QueryDataReq) (_r *QueryDataResp, _err error) {
-  var _args241 IServiceQueryDataArgs
-  _args241.Req = req
-  var _result243 IServiceQueryDataResult
-  var _meta242 thrift.ResponseMeta
-  _meta242, _err = p.Client_().Call(ctx, "queryData", &_args241, &_result243)
-  p.SetLastResponseMeta_(_meta242)
-  if _err != nil {
-    return
-  }
-  if _ret244 := _result243.GetSuccess(); _ret244 != nil {
-    return _ret244, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryData failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) AddStorageEngines(ctx context.Context, req *AddStorageEnginesReq) (_r *Status, _err error) {
-  var _args245 IServiceAddStorageEnginesArgs
-  _args245.Req = req
-  var _result247 IServiceAddStorageEnginesResult
-  var _meta246 thrift.ResponseMeta
-  _meta246, _err = p.Client_().Call(ctx, "addStorageEngines", &_args245, &_result247)
-  p.SetLastResponseMeta_(_meta246)
-  if _err != nil {
-    return
-  }
-  if _ret248 := _result247.GetSuccess(); _ret248 != nil {
-    return _ret248, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addStorageEngines failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) AggregateQuery(ctx context.Context, req *AggregateQueryReq) (_r *AggregateQueryResp, _err error) {
-  var _args249 IServiceAggregateQueryArgs
-  _args249.Req = req
-  var _result251 IServiceAggregateQueryResult
-  var _meta250 thrift.ResponseMeta
-  _meta250, _err = p.Client_().Call(ctx, "aggregateQuery", &_args249, &_result251)
-  p.SetLastResponseMeta_(_meta250)
-  if _err != nil {
-    return
-  }
-  if _ret252 := _result251.GetSuccess(); _ret252 != nil {
-    return _ret252, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "aggregateQuery failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) LastQuery(ctx context.Context, req *LastQueryReq) (_r *LastQueryResp, _err error) {
-  var _args253 IServiceLastQueryArgs
-  _args253.Req = req
-  var _result255 IServiceLastQueryResult
-  var _meta254 thrift.ResponseMeta
-  _meta254, _err = p.Client_().Call(ctx, "lastQuery", &_args253, &_result255)
-  p.SetLastResponseMeta_(_meta254)
-  if _err != nil {
-    return
-  }
-  if _ret256 := _result255.GetSuccess(); _ret256 != nil {
-    return _ret256, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "lastQuery failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) DownsampleQuery(ctx context.Context, req *DownsampleQueryReq) (_r *DownsampleQueryResp, _err error) {
-  var _args257 IServiceDownsampleQueryArgs
-  _args257.Req = req
-  var _result259 IServiceDownsampleQueryResult
-  var _meta258 thrift.ResponseMeta
-  _meta258, _err = p.Client_().Call(ctx, "downsampleQuery", &_args257, &_result259)
-  p.SetLastResponseMeta_(_meta258)
-  if _err != nil {
-    return
-  }
-  if _ret260 := _result259.GetSuccess(); _ret260 != nil {
-    return _ret260, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "downsampleQuery failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) ShowColumns(ctx context.Context, req *ShowColumnsReq) (_r *ShowColumnsResp, _err error) {
-  var _args261 IServiceShowColumnsArgs
-  _args261.Req = req
-  var _result263 IServiceShowColumnsResult
-  var _meta262 thrift.ResponseMeta
-  _meta262, _err = p.Client_().Call(ctx, "showColumns", &_args261, &_result263)
-  p.SetLastResponseMeta_(_meta262)
-  if _err != nil {
-    return
-  }
-  if _ret264 := _result263.GetSuccess(); _ret264 != nil {
-    return _ret264, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showColumns failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) GetReplicaNum(ctx context.Context, req *GetReplicaNumReq) (_r *GetReplicaNumResp, _err error) {
-  var _args265 IServiceGetReplicaNumArgs
-  _args265.Req = req
-  var _result267 IServiceGetReplicaNumResult
-  var _meta266 thrift.ResponseMeta
-  _meta266, _err = p.Client_().Call(ctx, "getReplicaNum", &_args265, &_result267)
-  p.SetLastResponseMeta_(_meta266)
-  if _err != nil {
-    return
-  }
-  if _ret268 := _result267.GetSuccess(); _ret268 != nil {
-    return _ret268, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getReplicaNum failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) ExecuteSql(ctx context.Context, req *ExecuteSqlReq) (_r *ExecuteSqlResp, _err error) {
-  var _args269 IServiceExecuteSqlArgs
-  _args269.Req = req
-  var _result271 IServiceExecuteSqlResult
-  var _meta270 thrift.ResponseMeta
-  _meta270, _err = p.Client_().Call(ctx, "executeSql", &_args269, &_result271)
-  p.SetLastResponseMeta_(_meta270)
-  if _err != nil {
-    return
-  }
-  if _ret272 := _result271.GetSuccess(); _ret272 != nil {
-    return _ret272, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeSql failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) UpdateUser(ctx context.Context, req *UpdateUserReq) (_r *Status, _err error) {
-  var _args273 IServiceUpdateUserArgs
-  _args273.Req = req
-  var _result275 IServiceUpdateUserResult
-  var _meta274 thrift.ResponseMeta
-  _meta274, _err = p.Client_().Call(ctx, "updateUser", &_args273, &_result275)
-  p.SetLastResponseMeta_(_meta274)
-  if _err != nil {
-    return
-  }
-  if _ret276 := _result275.GetSuccess(); _ret276 != nil {
-    return _ret276, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "updateUser failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) AddUser(ctx context.Context, req *AddUserReq) (_r *Status, _err error) {
-  var _args277 IServiceAddUserArgs
+  var _args277 IServiceOpenSessionArgs
   _args277.Req = req
-  var _result279 IServiceAddUserResult
+  var _result279 IServiceOpenSessionResult
   var _meta278 thrift.ResponseMeta
-  _meta278, _err = p.Client_().Call(ctx, "addUser", &_args277, &_result279)
+  _meta278, _err = p.Client_().Call(ctx, "openSession", &_args277, &_result279)
   p.SetLastResponseMeta_(_meta278)
   if _err != nil {
     return
@@ -17563,17 +25243,17 @@ func (p *IServiceClient) AddUser(ctx context.Context, req *AddUserReq) (_r *Stat
   if _ret280 := _result279.GetSuccess(); _ret280 != nil {
     return _ret280, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "openSession failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DeleteUser(ctx context.Context, req *DeleteUserReq) (_r *Status, _err error) {
-  var _args281 IServiceDeleteUserArgs
+func (p *IServiceClient) CloseSession(ctx context.Context, req *CloseSessionReq) (_r *Status, _err error) {
+  var _args281 IServiceCloseSessionArgs
   _args281.Req = req
-  var _result283 IServiceDeleteUserResult
+  var _result283 IServiceCloseSessionResult
   var _meta282 thrift.ResponseMeta
-  _meta282, _err = p.Client_().Call(ctx, "deleteUser", &_args281, &_result283)
+  _meta282, _err = p.Client_().Call(ctx, "closeSession", &_args281, &_result283)
   p.SetLastResponseMeta_(_meta282)
   if _err != nil {
     return
@@ -17581,17 +25261,17 @@ func (p *IServiceClient) DeleteUser(ctx context.Context, req *DeleteUserReq) (_r
   if _ret284 := _result283.GetSuccess(); _ret284 != nil {
     return _ret284, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeSession failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetUser(ctx context.Context, req *GetUserReq) (_r *GetUserResp, _err error) {
-  var _args285 IServiceGetUserArgs
+func (p *IServiceClient) DeleteColumns(ctx context.Context, req *DeleteColumnsReq) (_r *Status, _err error) {
+  var _args285 IServiceDeleteColumnsArgs
   _args285.Req = req
-  var _result287 IServiceGetUserResult
+  var _result287 IServiceDeleteColumnsResult
   var _meta286 thrift.ResponseMeta
-  _meta286, _err = p.Client_().Call(ctx, "getUser", &_args285, &_result287)
+  _meta286, _err = p.Client_().Call(ctx, "deleteColumns", &_args285, &_result287)
   p.SetLastResponseMeta_(_meta286)
   if _err != nil {
     return
@@ -17599,17 +25279,17 @@ func (p *IServiceClient) GetUser(ctx context.Context, req *GetUserReq) (_r *GetU
   if _ret288 := _result287.GetSuccess(); _ret288 != nil {
     return _ret288, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteColumns failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetClusterInfo(ctx context.Context, req *GetClusterInfoReq) (_r *GetClusterInfoResp, _err error) {
-  var _args289 IServiceGetClusterInfoArgs
+func (p *IServiceClient) InsertColumnRecords(ctx context.Context, req *InsertColumnRecordsReq) (_r *Status, _err error) {
+  var _args289 IServiceInsertColumnRecordsArgs
   _args289.Req = req
-  var _result291 IServiceGetClusterInfoResult
+  var _result291 IServiceInsertColumnRecordsResult
   var _meta290 thrift.ResponseMeta
-  _meta290, _err = p.Client_().Call(ctx, "getClusterInfo", &_args289, &_result291)
+  _meta290, _err = p.Client_().Call(ctx, "insertColumnRecords", &_args289, &_result291)
   p.SetLastResponseMeta_(_meta290)
   if _err != nil {
     return
@@ -17617,17 +25297,17 @@ func (p *IServiceClient) GetClusterInfo(ctx context.Context, req *GetClusterInfo
   if _ret292 := _result291.GetSuccess(); _ret292 != nil {
     return _ret292, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getClusterInfo failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertColumnRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ExecuteStatement(ctx context.Context, req *ExecuteStatementReq) (_r *ExecuteStatementResp, _err error) {
-  var _args293 IServiceExecuteStatementArgs
+func (p *IServiceClient) InsertNonAlignedColumnRecords(ctx context.Context, req *InsertNonAlignedColumnRecordsReq) (_r *Status, _err error) {
+  var _args293 IServiceInsertNonAlignedColumnRecordsArgs
   _args293.Req = req
-  var _result295 IServiceExecuteStatementResult
+  var _result295 IServiceInsertNonAlignedColumnRecordsResult
   var _meta294 thrift.ResponseMeta
-  _meta294, _err = p.Client_().Call(ctx, "executeStatement", &_args293, &_result295)
+  _meta294, _err = p.Client_().Call(ctx, "insertNonAlignedColumnRecords", &_args293, &_result295)
   p.SetLastResponseMeta_(_meta294)
   if _err != nil {
     return
@@ -17635,17 +25315,17 @@ func (p *IServiceClient) ExecuteStatement(ctx context.Context, req *ExecuteState
   if _ret296 := _result295.GetSuccess(); _ret296 != nil {
     return _ret296, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeStatement failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedColumnRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) FetchResults(ctx context.Context, req *FetchResultsReq) (_r *FetchResultsResp, _err error) {
-  var _args297 IServiceFetchResultsArgs
+func (p *IServiceClient) InsertRowRecords(ctx context.Context, req *InsertRowRecordsReq) (_r *Status, _err error) {
+  var _args297 IServiceInsertRowRecordsArgs
   _args297.Req = req
-  var _result299 IServiceFetchResultsResult
+  var _result299 IServiceInsertRowRecordsResult
   var _meta298 thrift.ResponseMeta
-  _meta298, _err = p.Client_().Call(ctx, "fetchResults", &_args297, &_result299)
+  _meta298, _err = p.Client_().Call(ctx, "insertRowRecords", &_args297, &_result299)
   p.SetLastResponseMeta_(_meta298)
   if _err != nil {
     return
@@ -17653,17 +25333,17 @@ func (p *IServiceClient) FetchResults(ctx context.Context, req *FetchResultsReq)
   if _ret300 := _result299.GetSuccess(); _ret300 != nil {
     return _ret300, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "fetchResults failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertRowRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CloseStatement(ctx context.Context, req *CloseStatementReq) (_r *Status, _err error) {
-  var _args301 IServiceCloseStatementArgs
+func (p *IServiceClient) InsertNonAlignedRowRecords(ctx context.Context, req *InsertNonAlignedRowRecordsReq) (_r *Status, _err error) {
+  var _args301 IServiceInsertNonAlignedRowRecordsArgs
   _args301.Req = req
-  var _result303 IServiceCloseStatementResult
+  var _result303 IServiceInsertNonAlignedRowRecordsResult
   var _meta302 thrift.ResponseMeta
-  _meta302, _err = p.Client_().Call(ctx, "closeStatement", &_args301, &_result303)
+  _meta302, _err = p.Client_().Call(ctx, "insertNonAlignedRowRecords", &_args301, &_result303)
   p.SetLastResponseMeta_(_meta302)
   if _err != nil {
     return
@@ -17671,17 +25351,17 @@ func (p *IServiceClient) CloseStatement(ctx context.Context, req *CloseStatement
   if _ret304 := _result303.GetSuccess(); _ret304 != nil {
     return _ret304, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeStatement failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedRowRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CommitTransformJob(ctx context.Context, req *CommitTransformJobReq) (_r *CommitTransformJobResp, _err error) {
-  var _args305 IServiceCommitTransformJobArgs
+func (p *IServiceClient) DeleteDataInColumns(ctx context.Context, req *DeleteDataInColumnsReq) (_r *Status, _err error) {
+  var _args305 IServiceDeleteDataInColumnsArgs
   _args305.Req = req
-  var _result307 IServiceCommitTransformJobResult
+  var _result307 IServiceDeleteDataInColumnsResult
   var _meta306 thrift.ResponseMeta
-  _meta306, _err = p.Client_().Call(ctx, "commitTransformJob", &_args305, &_result307)
+  _meta306, _err = p.Client_().Call(ctx, "deleteDataInColumns", &_args305, &_result307)
   p.SetLastResponseMeta_(_meta306)
   if _err != nil {
     return
@@ -17689,17 +25369,17 @@ func (p *IServiceClient) CommitTransformJob(ctx context.Context, req *CommitTran
   if _ret308 := _result307.GetSuccess(); _ret308 != nil {
     return _ret308, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "commitTransformJob failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteDataInColumns failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) QueryTransformJobStatus(ctx context.Context, req *QueryTransformJobStatusReq) (_r *QueryTransformJobStatusResp, _err error) {
-  var _args309 IServiceQueryTransformJobStatusArgs
+func (p *IServiceClient) QueryData(ctx context.Context, req *QueryDataReq) (_r *QueryDataResp, _err error) {
+  var _args309 IServiceQueryDataArgs
   _args309.Req = req
-  var _result311 IServiceQueryTransformJobStatusResult
+  var _result311 IServiceQueryDataResult
   var _meta310 thrift.ResponseMeta
-  _meta310, _err = p.Client_().Call(ctx, "queryTransformJobStatus", &_args309, &_result311)
+  _meta310, _err = p.Client_().Call(ctx, "queryData", &_args309, &_result311)
   p.SetLastResponseMeta_(_meta310)
   if _err != nil {
     return
@@ -17707,17 +25387,17 @@ func (p *IServiceClient) QueryTransformJobStatus(ctx context.Context, req *Query
   if _ret312 := _result311.GetSuccess(); _ret312 != nil {
     return _ret312, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryTransformJobStatus failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryData failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ShowEligibleJob(ctx context.Context, req *ShowEligibleJobReq) (_r *ShowEligibleJobResp, _err error) {
-  var _args313 IServiceShowEligibleJobArgs
+func (p *IServiceClient) AddStorageEngines(ctx context.Context, req *AddStorageEnginesReq) (_r *Status, _err error) {
+  var _args313 IServiceAddStorageEnginesArgs
   _args313.Req = req
-  var _result315 IServiceShowEligibleJobResult
+  var _result315 IServiceAddStorageEnginesResult
   var _meta314 thrift.ResponseMeta
-  _meta314, _err = p.Client_().Call(ctx, "showEligibleJob", &_args313, &_result315)
+  _meta314, _err = p.Client_().Call(ctx, "addStorageEngines", &_args313, &_result315)
   p.SetLastResponseMeta_(_meta314)
   if _err != nil {
     return
@@ -17725,17 +25405,17 @@ func (p *IServiceClient) ShowEligibleJob(ctx context.Context, req *ShowEligibleJ
   if _ret316 := _result315.GetSuccess(); _ret316 != nil {
     return _ret316, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showEligibleJob failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addStorageEngines failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CancelTransformJob(ctx context.Context, req *CancelTransformJobReq) (_r *Status, _err error) {
-  var _args317 IServiceCancelTransformJobArgs
+func (p *IServiceClient) AlterStorageEngine(ctx context.Context, req *AlterStorageEngineReq) (_r *Status, _err error) {
+  var _args317 IServiceAlterStorageEngineArgs
   _args317.Req = req
-  var _result319 IServiceCancelTransformJobResult
+  var _result319 IServiceAlterStorageEngineResult
   var _meta318 thrift.ResponseMeta
-  _meta318, _err = p.Client_().Call(ctx, "cancelTransformJob", &_args317, &_result319)
+  _meta318, _err = p.Client_().Call(ctx, "alterStorageEngine", &_args317, &_result319)
   p.SetLastResponseMeta_(_meta318)
   if _err != nil {
     return
@@ -17743,17 +25423,17 @@ func (p *IServiceClient) CancelTransformJob(ctx context.Context, req *CancelTran
   if _ret320 := _result319.GetSuccess(); _ret320 != nil {
     return _ret320, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "cancelTransformJob failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "alterStorageEngine failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) RegisterTask(ctx context.Context, req *RegisterTaskReq) (_r *Status, _err error) {
-  var _args321 IServiceRegisterTaskArgs
+func (p *IServiceClient) RemoveStorageEngine(ctx context.Context, req *RemoveStorageEngineReq) (_r *Status, _err error) {
+  var _args321 IServiceRemoveStorageEngineArgs
   _args321.Req = req
-  var _result323 IServiceRegisterTaskResult
+  var _result323 IServiceRemoveStorageEngineResult
   var _meta322 thrift.ResponseMeta
-  _meta322, _err = p.Client_().Call(ctx, "registerTask", &_args321, &_result323)
+  _meta322, _err = p.Client_().Call(ctx, "removeStorageEngine", &_args321, &_result323)
   p.SetLastResponseMeta_(_meta322)
   if _err != nil {
     return
@@ -17761,17 +25441,17 @@ func (p *IServiceClient) RegisterTask(ctx context.Context, req *RegisterTaskReq)
   if _ret324 := _result323.GetSuccess(); _ret324 != nil {
     return _ret324, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "registerTask failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "removeStorageEngine failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DropTask(ctx context.Context, req *DropTaskReq) (_r *Status, _err error) {
-  var _args325 IServiceDropTaskArgs
+func (p *IServiceClient) AggregateQuery(ctx context.Context, req *AggregateQueryReq) (_r *AggregateQueryResp, _err error) {
+  var _args325 IServiceAggregateQueryArgs
   _args325.Req = req
-  var _result327 IServiceDropTaskResult
+  var _result327 IServiceAggregateQueryResult
   var _meta326 thrift.ResponseMeta
-  _meta326, _err = p.Client_().Call(ctx, "dropTask", &_args325, &_result327)
+  _meta326, _err = p.Client_().Call(ctx, "aggregateQuery", &_args325, &_result327)
   p.SetLastResponseMeta_(_meta326)
   if _err != nil {
     return
@@ -17779,17 +25459,17 @@ func (p *IServiceClient) DropTask(ctx context.Context, req *DropTaskReq) (_r *St
   if _ret328 := _result327.GetSuccess(); _ret328 != nil {
     return _ret328, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "dropTask failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "aggregateQuery failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetRegisterTaskInfo(ctx context.Context, req *GetRegisterTaskInfoReq) (_r *GetRegisterTaskInfoResp, _err error) {
-  var _args329 IServiceGetRegisterTaskInfoArgs
+func (p *IServiceClient) LastQuery(ctx context.Context, req *LastQueryReq) (_r *LastQueryResp, _err error) {
+  var _args329 IServiceLastQueryArgs
   _args329.Req = req
-  var _result331 IServiceGetRegisterTaskInfoResult
+  var _result331 IServiceLastQueryResult
   var _meta330 thrift.ResponseMeta
-  _meta330, _err = p.Client_().Call(ctx, "getRegisterTaskInfo", &_args329, &_result331)
+  _meta330, _err = p.Client_().Call(ctx, "lastQuery", &_args329, &_result331)
   p.SetLastResponseMeta_(_meta330)
   if _err != nil {
     return
@@ -17797,17 +25477,17 @@ func (p *IServiceClient) GetRegisterTaskInfo(ctx context.Context, req *GetRegist
   if _ret332 := _result331.GetSuccess(); _ret332 != nil {
     return _ret332, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getRegisterTaskInfo failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "lastQuery failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CurveMatch(ctx context.Context, req *CurveMatchReq) (_r *CurveMatchResp, _err error) {
-  var _args333 IServiceCurveMatchArgs
+func (p *IServiceClient) DownsampleQuery(ctx context.Context, req *DownsampleQueryReq) (_r *DownsampleQueryResp, _err error) {
+  var _args333 IServiceDownsampleQueryArgs
   _args333.Req = req
-  var _result335 IServiceCurveMatchResult
+  var _result335 IServiceDownsampleQueryResult
   var _meta334 thrift.ResponseMeta
-  _meta334, _err = p.Client_().Call(ctx, "curveMatch", &_args333, &_result335)
+  _meta334, _err = p.Client_().Call(ctx, "downsampleQuery", &_args333, &_result335)
   p.SetLastResponseMeta_(_meta334)
   if _err != nil {
     return
@@ -17815,7 +25495,475 @@ func (p *IServiceClient) CurveMatch(ctx context.Context, req *CurveMatchReq) (_r
   if _ret336 := _result335.GetSuccess(); _ret336 != nil {
     return _ret336, nil
   }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "downsampleQuery failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) ShowColumns(ctx context.Context, req *ShowColumnsReq) (_r *ShowColumnsResp, _err error) {
+  var _args337 IServiceShowColumnsArgs
+  _args337.Req = req
+  var _result339 IServiceShowColumnsResult
+  var _meta338 thrift.ResponseMeta
+  _meta338, _err = p.Client_().Call(ctx, "showColumns", &_args337, &_result339)
+  p.SetLastResponseMeta_(_meta338)
+  if _err != nil {
+    return
+  }
+  if _ret340 := _result339.GetSuccess(); _ret340 != nil {
+    return _ret340, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showColumns failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) GetReplicaNum(ctx context.Context, req *GetReplicaNumReq) (_r *GetReplicaNumResp, _err error) {
+  var _args341 IServiceGetReplicaNumArgs
+  _args341.Req = req
+  var _result343 IServiceGetReplicaNumResult
+  var _meta342 thrift.ResponseMeta
+  _meta342, _err = p.Client_().Call(ctx, "getReplicaNum", &_args341, &_result343)
+  p.SetLastResponseMeta_(_meta342)
+  if _err != nil {
+    return
+  }
+  if _ret344 := _result343.GetSuccess(); _ret344 != nil {
+    return _ret344, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getReplicaNum failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) ExecuteSql(ctx context.Context, req *ExecuteSqlReq) (_r *ExecuteSqlResp, _err error) {
+  var _args345 IServiceExecuteSqlArgs
+  _args345.Req = req
+  var _result347 IServiceExecuteSqlResult
+  var _meta346 thrift.ResponseMeta
+  _meta346, _err = p.Client_().Call(ctx, "executeSql", &_args345, &_result347)
+  p.SetLastResponseMeta_(_meta346)
+  if _err != nil {
+    return
+  }
+  if _ret348 := _result347.GetSuccess(); _ret348 != nil {
+    return _ret348, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeSql failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) UpdateUser(ctx context.Context, req *UpdateUserReq) (_r *Status, _err error) {
+  var _args349 IServiceUpdateUserArgs
+  _args349.Req = req
+  var _result351 IServiceUpdateUserResult
+  var _meta350 thrift.ResponseMeta
+  _meta350, _err = p.Client_().Call(ctx, "updateUser", &_args349, &_result351)
+  p.SetLastResponseMeta_(_meta350)
+  if _err != nil {
+    return
+  }
+  if _ret352 := _result351.GetSuccess(); _ret352 != nil {
+    return _ret352, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "updateUser failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) AddUser(ctx context.Context, req *AddUserReq) (_r *Status, _err error) {
+  var _args353 IServiceAddUserArgs
+  _args353.Req = req
+  var _result355 IServiceAddUserResult
+  var _meta354 thrift.ResponseMeta
+  _meta354, _err = p.Client_().Call(ctx, "addUser", &_args353, &_result355)
+  p.SetLastResponseMeta_(_meta354)
+  if _err != nil {
+    return
+  }
+  if _ret356 := _result355.GetSuccess(); _ret356 != nil {
+    return _ret356, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addUser failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) DeleteUser(ctx context.Context, req *DeleteUserReq) (_r *Status, _err error) {
+  var _args357 IServiceDeleteUserArgs
+  _args357.Req = req
+  var _result359 IServiceDeleteUserResult
+  var _meta358 thrift.ResponseMeta
+  _meta358, _err = p.Client_().Call(ctx, "deleteUser", &_args357, &_result359)
+  p.SetLastResponseMeta_(_meta358)
+  if _err != nil {
+    return
+  }
+  if _ret360 := _result359.GetSuccess(); _ret360 != nil {
+    return _ret360, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteUser failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) GetUser(ctx context.Context, req *GetUserReq) (_r *GetUserResp, _err error) {
+  var _args361 IServiceGetUserArgs
+  _args361.Req = req
+  var _result363 IServiceGetUserResult
+  var _meta362 thrift.ResponseMeta
+  _meta362, _err = p.Client_().Call(ctx, "getUser", &_args361, &_result363)
+  p.SetLastResponseMeta_(_meta362)
+  if _err != nil {
+    return
+  }
+  if _ret364 := _result363.GetSuccess(); _ret364 != nil {
+    return _ret364, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getUser failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) GetClusterInfo(ctx context.Context, req *GetClusterInfoReq) (_r *GetClusterInfoResp, _err error) {
+  var _args365 IServiceGetClusterInfoArgs
+  _args365.Req = req
+  var _result367 IServiceGetClusterInfoResult
+  var _meta366 thrift.ResponseMeta
+  _meta366, _err = p.Client_().Call(ctx, "getClusterInfo", &_args365, &_result367)
+  p.SetLastResponseMeta_(_meta366)
+  if _err != nil {
+    return
+  }
+  if _ret368 := _result367.GetSuccess(); _ret368 != nil {
+    return _ret368, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getClusterInfo failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) ExecuteStatement(ctx context.Context, req *ExecuteStatementReq) (_r *ExecuteStatementResp, _err error) {
+  var _args369 IServiceExecuteStatementArgs
+  _args369.Req = req
+  var _result371 IServiceExecuteStatementResult
+  var _meta370 thrift.ResponseMeta
+  _meta370, _err = p.Client_().Call(ctx, "executeStatement", &_args369, &_result371)
+  p.SetLastResponseMeta_(_meta370)
+  if _err != nil {
+    return
+  }
+  if _ret372 := _result371.GetSuccess(); _ret372 != nil {
+    return _ret372, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeStatement failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) FetchResults(ctx context.Context, req *FetchResultsReq) (_r *FetchResultsResp, _err error) {
+  var _args373 IServiceFetchResultsArgs
+  _args373.Req = req
+  var _result375 IServiceFetchResultsResult
+  var _meta374 thrift.ResponseMeta
+  _meta374, _err = p.Client_().Call(ctx, "fetchResults", &_args373, &_result375)
+  p.SetLastResponseMeta_(_meta374)
+  if _err != nil {
+    return
+  }
+  if _ret376 := _result375.GetSuccess(); _ret376 != nil {
+    return _ret376, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "fetchResults failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) LoadCSV(ctx context.Context, req *LoadCSVReq) (_r *LoadCSVResp, _err error) {
+  var _args377 IServiceLoadCSVArgs
+  _args377.Req = req
+  var _result379 IServiceLoadCSVResult
+  var _meta378 thrift.ResponseMeta
+  _meta378, _err = p.Client_().Call(ctx, "loadCSV", &_args377, &_result379)
+  p.SetLastResponseMeta_(_meta378)
+  if _err != nil {
+    return
+  }
+  if _ret380 := _result379.GetSuccess(); _ret380 != nil {
+    return _ret380, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "loadCSV failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) LoadUDF(ctx context.Context, req *LoadUDFReq) (_r *LoadUDFResp, _err error) {
+  var _args381 IServiceLoadUDFArgs
+  _args381.Req = req
+  var _result383 IServiceLoadUDFResult
+  var _meta382 thrift.ResponseMeta
+  _meta382, _err = p.Client_().Call(ctx, "loadUDF", &_args381, &_result383)
+  p.SetLastResponseMeta_(_meta382)
+  if _err != nil {
+    return
+  }
+  if _ret384 := _result383.GetSuccess(); _ret384 != nil {
+    return _ret384, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "loadUDF failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) CloseStatement(ctx context.Context, req *CloseStatementReq) (_r *Status, _err error) {
+  var _args385 IServiceCloseStatementArgs
+  _args385.Req = req
+  var _result387 IServiceCloseStatementResult
+  var _meta386 thrift.ResponseMeta
+  _meta386, _err = p.Client_().Call(ctx, "closeStatement", &_args385, &_result387)
+  p.SetLastResponseMeta_(_meta386)
+  if _err != nil {
+    return
+  }
+  if _ret388 := _result387.GetSuccess(); _ret388 != nil {
+    return _ret388, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeStatement failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) CommitTransformJob(ctx context.Context, req *CommitTransformJobReq) (_r *CommitTransformJobResp, _err error) {
+  var _args389 IServiceCommitTransformJobArgs
+  _args389.Req = req
+  var _result391 IServiceCommitTransformJobResult
+  var _meta390 thrift.ResponseMeta
+  _meta390, _err = p.Client_().Call(ctx, "commitTransformJob", &_args389, &_result391)
+  p.SetLastResponseMeta_(_meta390)
+  if _err != nil {
+    return
+  }
+  if _ret392 := _result391.GetSuccess(); _ret392 != nil {
+    return _ret392, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "commitTransformJob failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) QueryTransformJobStatus(ctx context.Context, req *QueryTransformJobStatusReq) (_r *QueryTransformJobStatusResp, _err error) {
+  var _args393 IServiceQueryTransformJobStatusArgs
+  _args393.Req = req
+  var _result395 IServiceQueryTransformJobStatusResult
+  var _meta394 thrift.ResponseMeta
+  _meta394, _err = p.Client_().Call(ctx, "queryTransformJobStatus", &_args393, &_result395)
+  p.SetLastResponseMeta_(_meta394)
+  if _err != nil {
+    return
+  }
+  if _ret396 := _result395.GetSuccess(); _ret396 != nil {
+    return _ret396, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryTransformJobStatus failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) ShowEligibleJob(ctx context.Context, req *ShowEligibleJobReq) (_r *ShowEligibleJobResp, _err error) {
+  var _args397 IServiceShowEligibleJobArgs
+  _args397.Req = req
+  var _result399 IServiceShowEligibleJobResult
+  var _meta398 thrift.ResponseMeta
+  _meta398, _err = p.Client_().Call(ctx, "showEligibleJob", &_args397, &_result399)
+  p.SetLastResponseMeta_(_meta398)
+  if _err != nil {
+    return
+  }
+  if _ret400 := _result399.GetSuccess(); _ret400 != nil {
+    return _ret400, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showEligibleJob failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) CancelTransformJob(ctx context.Context, req *CancelTransformJobReq) (_r *Status, _err error) {
+  var _args401 IServiceCancelTransformJobArgs
+  _args401.Req = req
+  var _result403 IServiceCancelTransformJobResult
+  var _meta402 thrift.ResponseMeta
+  _meta402, _err = p.Client_().Call(ctx, "cancelTransformJob", &_args401, &_result403)
+  p.SetLastResponseMeta_(_meta402)
+  if _err != nil {
+    return
+  }
+  if _ret404 := _result403.GetSuccess(); _ret404 != nil {
+    return _ret404, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "cancelTransformJob failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) RegisterTask(ctx context.Context, req *RegisterTaskReq) (_r *Status, _err error) {
+  var _args405 IServiceRegisterTaskArgs
+  _args405.Req = req
+  var _result407 IServiceRegisterTaskResult
+  var _meta406 thrift.ResponseMeta
+  _meta406, _err = p.Client_().Call(ctx, "registerTask", &_args405, &_result407)
+  p.SetLastResponseMeta_(_meta406)
+  if _err != nil {
+    return
+  }
+  if _ret408 := _result407.GetSuccess(); _ret408 != nil {
+    return _ret408, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "registerTask failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) DropTask(ctx context.Context, req *DropTaskReq) (_r *Status, _err error) {
+  var _args409 IServiceDropTaskArgs
+  _args409.Req = req
+  var _result411 IServiceDropTaskResult
+  var _meta410 thrift.ResponseMeta
+  _meta410, _err = p.Client_().Call(ctx, "dropTask", &_args409, &_result411)
+  p.SetLastResponseMeta_(_meta410)
+  if _err != nil {
+    return
+  }
+  if _ret412 := _result411.GetSuccess(); _ret412 != nil {
+    return _ret412, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "dropTask failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) GetRegisterTaskInfo(ctx context.Context, req *GetRegisterTaskInfoReq) (_r *GetRegisterTaskInfoResp, _err error) {
+  var _args413 IServiceGetRegisterTaskInfoArgs
+  _args413.Req = req
+  var _result415 IServiceGetRegisterTaskInfoResult
+  var _meta414 thrift.ResponseMeta
+  _meta414, _err = p.Client_().Call(ctx, "getRegisterTaskInfo", &_args413, &_result415)
+  p.SetLastResponseMeta_(_meta414)
+  if _err != nil {
+    return
+  }
+  if _ret416 := _result415.GetSuccess(); _ret416 != nil {
+    return _ret416, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getRegisterTaskInfo failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) CurveMatch(ctx context.Context, req *CurveMatchReq) (_r *CurveMatchResp, _err error) {
+  var _args417 IServiceCurveMatchArgs
+  _args417.Req = req
+  var _result419 IServiceCurveMatchResult
+  var _meta418 thrift.ResponseMeta
+  _meta418, _err = p.Client_().Call(ctx, "curveMatch", &_args417, &_result419)
+  p.SetLastResponseMeta_(_meta418)
+  if _err != nil {
+    return
+  }
+  if _ret420 := _result419.GetSuccess(); _ret420 != nil {
+    return _ret420, nil
+  }
   return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "curveMatch failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) DebugInfo(ctx context.Context, req *DebugInfoReq) (_r *DebugInfoResp, _err error) {
+  var _args421 IServiceDebugInfoArgs
+  _args421.Req = req
+  var _result423 IServiceDebugInfoResult
+  var _meta422 thrift.ResponseMeta
+  _meta422, _err = p.Client_().Call(ctx, "debugInfo", &_args421, &_result423)
+  p.SetLastResponseMeta_(_meta422)
+  if _err != nil {
+    return
+  }
+  if _ret424 := _result423.GetSuccess(); _ret424 != nil {
+    return _ret424, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "debugInfo failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) ShowSessionID(ctx context.Context, req *ShowSessionIDReq) (_r *ShowSessionIDResp, _err error) {
+  var _args425 IServiceShowSessionIDArgs
+  _args425.Req = req
+  var _result427 IServiceShowSessionIDResult
+  var _meta426 thrift.ResponseMeta
+  _meta426, _err = p.Client_().Call(ctx, "showSessionID", &_args425, &_result427)
+  p.SetLastResponseMeta_(_meta426)
+  if _err != nil {
+    return
+  }
+  if _ret428 := _result427.GetSuccess(); _ret428 != nil {
+    return _ret428, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showSessionID failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) ShowRules(ctx context.Context, req *ShowRulesReq) (_r *ShowRulesResp, _err error) {
+  var _args429 IServiceShowRulesArgs
+  _args429.Req = req
+  var _result431 IServiceShowRulesResult
+  var _meta430 thrift.ResponseMeta
+  _meta430, _err = p.Client_().Call(ctx, "showRules", &_args429, &_result431)
+  p.SetLastResponseMeta_(_meta430)
+  if _err != nil {
+    return
+  }
+  if _ret432 := _result431.GetSuccess(); _ret432 != nil {
+    return _ret432, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showRules failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) SetRules(ctx context.Context, req *SetRulesReq) (_r *Status, _err error) {
+  var _args433 IServiceSetRulesArgs
+  _args433.Req = req
+  var _result435 IServiceSetRulesResult
+  var _meta434 thrift.ResponseMeta
+  _meta434, _err = p.Client_().Call(ctx, "setRules", &_args433, &_result435)
+  p.SetLastResponseMeta_(_meta434)
+  if _err != nil {
+    return
+  }
+  if _ret436 := _result435.GetSuccess(); _ret436 != nil {
+    return _ret436, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "setRules failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) UploadFileChunk(ctx context.Context, req *UploadFileReq) (_r *Status, _err error) {
+  var _args437 IServiceUploadFileChunkArgs
+  _args437.Req = req
+  var _result439 IServiceUploadFileChunkResult
+  var _meta438 thrift.ResponseMeta
+  _meta438, _err = p.Client_().Call(ctx, "uploadFileChunk", &_args437, &_result439)
+  p.SetLastResponseMeta_(_meta438)
+  if _err != nil {
+    return
+  }
+  if _ret440 := _result439.GetSuccess(); _ret440 != nil {
+    return _ret440, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "uploadFileChunk failed: unknown result")
 }
 
 type IServiceProcessor struct {
@@ -17838,40 +25986,49 @@ func (p *IServiceProcessor) ProcessorMap() map[string]thrift.TProcessorFunction 
 
 func NewIServiceProcessor(handler IService) *IServiceProcessor {
 
-  self337 := &IServiceProcessor{handler:handler, processorMap:make(map[string]thrift.TProcessorFunction)}
-  self337.processorMap["openSession"] = &iServiceProcessorOpenSession{handler:handler}
-  self337.processorMap["closeSession"] = &iServiceProcessorCloseSession{handler:handler}
-  self337.processorMap["deleteColumns"] = &iServiceProcessorDeleteColumns{handler:handler}
-  self337.processorMap["insertColumnRecords"] = &iServiceProcessorInsertColumnRecords{handler:handler}
-  self337.processorMap["insertNonAlignedColumnRecords"] = &iServiceProcessorInsertNonAlignedColumnRecords{handler:handler}
-  self337.processorMap["insertRowRecords"] = &iServiceProcessorInsertRowRecords{handler:handler}
-  self337.processorMap["insertNonAlignedRowRecords"] = &iServiceProcessorInsertNonAlignedRowRecords{handler:handler}
-  self337.processorMap["deleteDataInColumns"] = &iServiceProcessorDeleteDataInColumns{handler:handler}
-  self337.processorMap["queryData"] = &iServiceProcessorQueryData{handler:handler}
-  self337.processorMap["addStorageEngines"] = &iServiceProcessorAddStorageEngines{handler:handler}
-  self337.processorMap["aggregateQuery"] = &iServiceProcessorAggregateQuery{handler:handler}
-  self337.processorMap["lastQuery"] = &iServiceProcessorLastQuery{handler:handler}
-  self337.processorMap["downsampleQuery"] = &iServiceProcessorDownsampleQuery{handler:handler}
-  self337.processorMap["showColumns"] = &iServiceProcessorShowColumns{handler:handler}
-  self337.processorMap["getReplicaNum"] = &iServiceProcessorGetReplicaNum{handler:handler}
-  self337.processorMap["executeSql"] = &iServiceProcessorExecuteSql{handler:handler}
-  self337.processorMap["updateUser"] = &iServiceProcessorUpdateUser{handler:handler}
-  self337.processorMap["addUser"] = &iServiceProcessorAddUser{handler:handler}
-  self337.processorMap["deleteUser"] = &iServiceProcessorDeleteUser{handler:handler}
-  self337.processorMap["getUser"] = &iServiceProcessorGetUser{handler:handler}
-  self337.processorMap["getClusterInfo"] = &iServiceProcessorGetClusterInfo{handler:handler}
-  self337.processorMap["executeStatement"] = &iServiceProcessorExecuteStatement{handler:handler}
-  self337.processorMap["fetchResults"] = &iServiceProcessorFetchResults{handler:handler}
-  self337.processorMap["closeStatement"] = &iServiceProcessorCloseStatement{handler:handler}
-  self337.processorMap["commitTransformJob"] = &iServiceProcessorCommitTransformJob{handler:handler}
-  self337.processorMap["queryTransformJobStatus"] = &iServiceProcessorQueryTransformJobStatus{handler:handler}
-  self337.processorMap["showEligibleJob"] = &iServiceProcessorShowEligibleJob{handler:handler}
-  self337.processorMap["cancelTransformJob"] = &iServiceProcessorCancelTransformJob{handler:handler}
-  self337.processorMap["registerTask"] = &iServiceProcessorRegisterTask{handler:handler}
-  self337.processorMap["dropTask"] = &iServiceProcessorDropTask{handler:handler}
-  self337.processorMap["getRegisterTaskInfo"] = &iServiceProcessorGetRegisterTaskInfo{handler:handler}
-  self337.processorMap["curveMatch"] = &iServiceProcessorCurveMatch{handler:handler}
-return self337
+  self441 := &IServiceProcessor{handler:handler, processorMap:make(map[string]thrift.TProcessorFunction)}
+  self441.processorMap["openSession"] = &iServiceProcessorOpenSession{handler:handler}
+  self441.processorMap["closeSession"] = &iServiceProcessorCloseSession{handler:handler}
+  self441.processorMap["deleteColumns"] = &iServiceProcessorDeleteColumns{handler:handler}
+  self441.processorMap["insertColumnRecords"] = &iServiceProcessorInsertColumnRecords{handler:handler}
+  self441.processorMap["insertNonAlignedColumnRecords"] = &iServiceProcessorInsertNonAlignedColumnRecords{handler:handler}
+  self441.processorMap["insertRowRecords"] = &iServiceProcessorInsertRowRecords{handler:handler}
+  self441.processorMap["insertNonAlignedRowRecords"] = &iServiceProcessorInsertNonAlignedRowRecords{handler:handler}
+  self441.processorMap["deleteDataInColumns"] = &iServiceProcessorDeleteDataInColumns{handler:handler}
+  self441.processorMap["queryData"] = &iServiceProcessorQueryData{handler:handler}
+  self441.processorMap["addStorageEngines"] = &iServiceProcessorAddStorageEngines{handler:handler}
+  self441.processorMap["alterStorageEngine"] = &iServiceProcessorAlterStorageEngine{handler:handler}
+  self441.processorMap["removeStorageEngine"] = &iServiceProcessorRemoveStorageEngine{handler:handler}
+  self441.processorMap["aggregateQuery"] = &iServiceProcessorAggregateQuery{handler:handler}
+  self441.processorMap["lastQuery"] = &iServiceProcessorLastQuery{handler:handler}
+  self441.processorMap["downsampleQuery"] = &iServiceProcessorDownsampleQuery{handler:handler}
+  self441.processorMap["showColumns"] = &iServiceProcessorShowColumns{handler:handler}
+  self441.processorMap["getReplicaNum"] = &iServiceProcessorGetReplicaNum{handler:handler}
+  self441.processorMap["executeSql"] = &iServiceProcessorExecuteSql{handler:handler}
+  self441.processorMap["updateUser"] = &iServiceProcessorUpdateUser{handler:handler}
+  self441.processorMap["addUser"] = &iServiceProcessorAddUser{handler:handler}
+  self441.processorMap["deleteUser"] = &iServiceProcessorDeleteUser{handler:handler}
+  self441.processorMap["getUser"] = &iServiceProcessorGetUser{handler:handler}
+  self441.processorMap["getClusterInfo"] = &iServiceProcessorGetClusterInfo{handler:handler}
+  self441.processorMap["executeStatement"] = &iServiceProcessorExecuteStatement{handler:handler}
+  self441.processorMap["fetchResults"] = &iServiceProcessorFetchResults{handler:handler}
+  self441.processorMap["loadCSV"] = &iServiceProcessorLoadCSV{handler:handler}
+  self441.processorMap["loadUDF"] = &iServiceProcessorLoadUDF{handler:handler}
+  self441.processorMap["closeStatement"] = &iServiceProcessorCloseStatement{handler:handler}
+  self441.processorMap["commitTransformJob"] = &iServiceProcessorCommitTransformJob{handler:handler}
+  self441.processorMap["queryTransformJobStatus"] = &iServiceProcessorQueryTransformJobStatus{handler:handler}
+  self441.processorMap["showEligibleJob"] = &iServiceProcessorShowEligibleJob{handler:handler}
+  self441.processorMap["cancelTransformJob"] = &iServiceProcessorCancelTransformJob{handler:handler}
+  self441.processorMap["registerTask"] = &iServiceProcessorRegisterTask{handler:handler}
+  self441.processorMap["dropTask"] = &iServiceProcessorDropTask{handler:handler}
+  self441.processorMap["getRegisterTaskInfo"] = &iServiceProcessorGetRegisterTaskInfo{handler:handler}
+  self441.processorMap["curveMatch"] = &iServiceProcessorCurveMatch{handler:handler}
+  self441.processorMap["debugInfo"] = &iServiceProcessorDebugInfo{handler:handler}
+  self441.processorMap["showSessionID"] = &iServiceProcessorShowSessionID{handler:handler}
+  self441.processorMap["showRules"] = &iServiceProcessorShowRules{handler:handler}
+  self441.processorMap["setRules"] = &iServiceProcessorSetRules{handler:handler}
+  self441.processorMap["uploadFileChunk"] = &iServiceProcessorUploadFileChunk{handler:handler}
+return self441
 }
 
 func (p *IServiceProcessor) Process(ctx context.Context, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
@@ -17882,12 +26039,12 @@ func (p *IServiceProcessor) Process(ctx context.Context, iprot, oprot thrift.TPr
   }
   iprot.Skip(ctx, thrift.STRUCT)
   iprot.ReadMessageEnd(ctx)
-  x338 := thrift.NewTApplicationException(thrift.UNKNOWN_METHOD, "Unknown function " + name)
+  x442 := thrift.NewTApplicationException(thrift.UNKNOWN_METHOD, "Unknown function " + name)
   oprot.WriteMessageBegin(ctx, name, thrift.EXCEPTION, seqId)
-  x338.Write(ctx, oprot)
+  x442.Write(ctx, oprot)
   oprot.WriteMessageEnd(ctx)
   oprot.Flush(ctx)
-  return false, x338
+  return false, x442
 
 }
 
@@ -18664,6 +26821,164 @@ func (p *iServiceProcessorAddStorageEngines) Process(ctx context.Context, seqId 
   }
   tickerCancel()
   if err2 = oprot.WriteMessageBegin(ctx, "addStorageEngines", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorAlterStorageEngine struct {
+  handler IService
+}
+
+func (p *iServiceProcessorAlterStorageEngine) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceAlterStorageEngineArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "alterStorageEngine", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceAlterStorageEngineResult{}
+  var retval *Status
+  if retval, err2 = p.handler.AlterStorageEngine(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing alterStorageEngine: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "alterStorageEngine", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "alterStorageEngine", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorRemoveStorageEngine struct {
+  handler IService
+}
+
+func (p *iServiceProcessorRemoveStorageEngine) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceRemoveStorageEngineArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "removeStorageEngine", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceRemoveStorageEngineResult{}
+  var retval *Status
+  if retval, err2 = p.handler.RemoveStorageEngine(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing removeStorageEngine: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "removeStorageEngine", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "removeStorageEngine", thrift.REPLY, seqId); err2 != nil {
     err = thrift.WrapTException(err2)
   }
   if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
@@ -19708,6 +28023,164 @@ func (p *iServiceProcessorFetchResults) Process(ctx context.Context, seqId int32
   return true, err
 }
 
+type iServiceProcessorLoadCSV struct {
+  handler IService
+}
+
+func (p *iServiceProcessorLoadCSV) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceLoadCSVArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "loadCSV", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceLoadCSVResult{}
+  var retval *LoadCSVResp
+  if retval, err2 = p.handler.LoadCSV(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing loadCSV: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "loadCSV", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "loadCSV", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorLoadUDF struct {
+  handler IService
+}
+
+func (p *iServiceProcessorLoadUDF) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceLoadUDFArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "loadUDF", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceLoadUDFResult{}
+  var retval *LoadUDFResp
+  if retval, err2 = p.handler.LoadUDF(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing loadUDF: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "loadUDF", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "loadUDF", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
 type iServiceProcessorCloseStatement struct {
   handler IService
 }
@@ -20402,6 +28875,401 @@ func (p *iServiceProcessorCurveMatch) Process(ctx context.Context, seqId int32, 
   }
   tickerCancel()
   if err2 = oprot.WriteMessageBegin(ctx, "curveMatch", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorDebugInfo struct {
+  handler IService
+}
+
+func (p *iServiceProcessorDebugInfo) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceDebugInfoArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "debugInfo", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceDebugInfoResult{}
+  var retval *DebugInfoResp
+  if retval, err2 = p.handler.DebugInfo(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing debugInfo: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "debugInfo", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "debugInfo", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorShowSessionID struct {
+  handler IService
+}
+
+func (p *iServiceProcessorShowSessionID) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceShowSessionIDArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "showSessionID", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceShowSessionIDResult{}
+  var retval *ShowSessionIDResp
+  if retval, err2 = p.handler.ShowSessionID(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing showSessionID: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "showSessionID", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "showSessionID", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorShowRules struct {
+  handler IService
+}
+
+func (p *iServiceProcessorShowRules) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceShowRulesArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "showRules", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceShowRulesResult{}
+  var retval *ShowRulesResp
+  if retval, err2 = p.handler.ShowRules(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing showRules: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "showRules", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "showRules", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorSetRules struct {
+  handler IService
+}
+
+func (p *iServiceProcessorSetRules) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceSetRulesArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "setRules", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceSetRulesResult{}
+  var retval *Status
+  if retval, err2 = p.handler.SetRules(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing setRules: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "setRules", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "setRules", thrift.REPLY, seqId); err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.WriteMessageEnd(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err2 = oprot.Flush(ctx); err == nil && err2 != nil {
+    err = thrift.WrapTException(err2)
+  }
+  if err != nil {
+    return
+  }
+  return true, err
+}
+
+type iServiceProcessorUploadFileChunk struct {
+  handler IService
+}
+
+func (p *iServiceProcessorUploadFileChunk) Process(ctx context.Context, seqId int32, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
+  args := IServiceUploadFileChunkArgs{}
+  var err2 error
+  if err2 = args.Read(ctx, iprot); err2 != nil {
+    iprot.ReadMessageEnd(ctx)
+    x := thrift.NewTApplicationException(thrift.PROTOCOL_ERROR, err2.Error())
+    oprot.WriteMessageBegin(ctx, "uploadFileChunk", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return false, thrift.WrapTException(err2)
+  }
+  iprot.ReadMessageEnd(ctx)
+
+  tickerCancel := func() {}
+  // Start a goroutine to do server side connectivity check.
+  if thrift.ServerConnectivityCheckInterval > 0 {
+    var cancel context.CancelFunc
+    ctx, cancel = context.WithCancel(ctx)
+    defer cancel()
+    var tickerCtx context.Context
+    tickerCtx, tickerCancel = context.WithCancel(context.Background())
+    defer tickerCancel()
+    go func(ctx context.Context, cancel context.CancelFunc) {
+      ticker := time.NewTicker(thrift.ServerConnectivityCheckInterval)
+      defer ticker.Stop()
+      for {
+        select {
+        case <-ctx.Done():
+          return
+        case <-ticker.C:
+          if !iprot.Transport().IsOpen() {
+            cancel()
+            return
+          }
+        }
+      }
+    }(tickerCtx, cancel)
+  }
+
+  result := IServiceUploadFileChunkResult{}
+  var retval *Status
+  if retval, err2 = p.handler.UploadFileChunk(ctx, args.Req); err2 != nil {
+    tickerCancel()
+    if err2 == thrift.ErrAbandonRequest {
+      return false, thrift.WrapTException(err2)
+    }
+    x := thrift.NewTApplicationException(thrift.INTERNAL_ERROR, "Internal error processing uploadFileChunk: " + err2.Error())
+    oprot.WriteMessageBegin(ctx, "uploadFileChunk", thrift.EXCEPTION, seqId)
+    x.Write(ctx, oprot)
+    oprot.WriteMessageEnd(ctx)
+    oprot.Flush(ctx)
+    return true, thrift.WrapTException(err2)
+  } else {
+    result.Success = retval
+  }
+  tickerCancel()
+  if err2 = oprot.WriteMessageBegin(ctx, "uploadFileChunk", thrift.REPLY, seqId); err2 != nil {
     err = thrift.WrapTException(err2)
   }
   if err2 = result.Write(ctx, oprot); err == nil && err2 != nil {
@@ -22400,6 +31268,402 @@ func (p *IServiceAddStorageEnginesResult) String() string {
     return "<nil>"
   }
   return fmt.Sprintf("IServiceAddStorageEnginesResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceAlterStorageEngineArgs struct {
+  Req *AlterStorageEngineReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceAlterStorageEngineArgs() *IServiceAlterStorageEngineArgs {
+  return &IServiceAlterStorageEngineArgs{}
+}
+
+var IServiceAlterStorageEngineArgs_Req_DEFAULT *AlterStorageEngineReq
+func (p *IServiceAlterStorageEngineArgs) GetReq() *AlterStorageEngineReq {
+  if !p.IsSetReq() {
+    return IServiceAlterStorageEngineArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceAlterStorageEngineArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceAlterStorageEngineArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceAlterStorageEngineArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &AlterStorageEngineReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceAlterStorageEngineArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "alterStorageEngine_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceAlterStorageEngineArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceAlterStorageEngineArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceAlterStorageEngineArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceAlterStorageEngineResult struct {
+  Success *Status `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceAlterStorageEngineResult() *IServiceAlterStorageEngineResult {
+  return &IServiceAlterStorageEngineResult{}
+}
+
+var IServiceAlterStorageEngineResult_Success_DEFAULT *Status
+func (p *IServiceAlterStorageEngineResult) GetSuccess() *Status {
+  if !p.IsSetSuccess() {
+    return IServiceAlterStorageEngineResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceAlterStorageEngineResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceAlterStorageEngineResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceAlterStorageEngineResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &Status{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceAlterStorageEngineResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "alterStorageEngine_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceAlterStorageEngineResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceAlterStorageEngineResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceAlterStorageEngineResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceRemoveStorageEngineArgs struct {
+  Req *RemoveStorageEngineReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceRemoveStorageEngineArgs() *IServiceRemoveStorageEngineArgs {
+  return &IServiceRemoveStorageEngineArgs{}
+}
+
+var IServiceRemoveStorageEngineArgs_Req_DEFAULT *RemoveStorageEngineReq
+func (p *IServiceRemoveStorageEngineArgs) GetReq() *RemoveStorageEngineReq {
+  if !p.IsSetReq() {
+    return IServiceRemoveStorageEngineArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceRemoveStorageEngineArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceRemoveStorageEngineArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceRemoveStorageEngineArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &RemoveStorageEngineReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceRemoveStorageEngineArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "removeStorageEngine_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceRemoveStorageEngineArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceRemoveStorageEngineArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceRemoveStorageEngineArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceRemoveStorageEngineResult struct {
+  Success *Status `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceRemoveStorageEngineResult() *IServiceRemoveStorageEngineResult {
+  return &IServiceRemoveStorageEngineResult{}
+}
+
+var IServiceRemoveStorageEngineResult_Success_DEFAULT *Status
+func (p *IServiceRemoveStorageEngineResult) GetSuccess() *Status {
+  if !p.IsSetSuccess() {
+    return IServiceRemoveStorageEngineResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceRemoveStorageEngineResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceRemoveStorageEngineResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceRemoveStorageEngineResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &Status{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceRemoveStorageEngineResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "removeStorageEngine_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceRemoveStorageEngineResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceRemoveStorageEngineResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceRemoveStorageEngineResult(%+v)", *p)
 }
 
 // Attributes:
@@ -24978,6 +34242,402 @@ func (p *IServiceFetchResultsResult) String() string {
 
 // Attributes:
 //  - Req
+type IServiceLoadCSVArgs struct {
+  Req *LoadCSVReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceLoadCSVArgs() *IServiceLoadCSVArgs {
+  return &IServiceLoadCSVArgs{}
+}
+
+var IServiceLoadCSVArgs_Req_DEFAULT *LoadCSVReq
+func (p *IServiceLoadCSVArgs) GetReq() *LoadCSVReq {
+  if !p.IsSetReq() {
+    return IServiceLoadCSVArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceLoadCSVArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceLoadCSVArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadCSVArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &LoadCSVReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadCSVArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "loadCSV_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceLoadCSVArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceLoadCSVArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceLoadCSVArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceLoadCSVResult struct {
+  Success *LoadCSVResp `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceLoadCSVResult() *IServiceLoadCSVResult {
+  return &IServiceLoadCSVResult{}
+}
+
+var IServiceLoadCSVResult_Success_DEFAULT *LoadCSVResp
+func (p *IServiceLoadCSVResult) GetSuccess() *LoadCSVResp {
+  if !p.IsSetSuccess() {
+    return IServiceLoadCSVResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceLoadCSVResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceLoadCSVResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadCSVResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &LoadCSVResp{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadCSVResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "loadCSV_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceLoadCSVResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceLoadCSVResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceLoadCSVResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceLoadUDFArgs struct {
+  Req *LoadUDFReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceLoadUDFArgs() *IServiceLoadUDFArgs {
+  return &IServiceLoadUDFArgs{}
+}
+
+var IServiceLoadUDFArgs_Req_DEFAULT *LoadUDFReq
+func (p *IServiceLoadUDFArgs) GetReq() *LoadUDFReq {
+  if !p.IsSetReq() {
+    return IServiceLoadUDFArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceLoadUDFArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceLoadUDFArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadUDFArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &LoadUDFReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadUDFArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "loadUDF_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceLoadUDFArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceLoadUDFArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceLoadUDFArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceLoadUDFResult struct {
+  Success *LoadUDFResp `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceLoadUDFResult() *IServiceLoadUDFResult {
+  return &IServiceLoadUDFResult{}
+}
+
+var IServiceLoadUDFResult_Success_DEFAULT *LoadUDFResp
+func (p *IServiceLoadUDFResult) GetSuccess() *LoadUDFResp {
+  if !p.IsSetSuccess() {
+    return IServiceLoadUDFResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceLoadUDFResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceLoadUDFResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadUDFResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &LoadUDFResp{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceLoadUDFResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "loadUDF_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceLoadUDFResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceLoadUDFResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceLoadUDFResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
 type IServiceCloseStatementArgs struct {
   Req *CloseStatementReq `thrift:"req,1" db:"req" json:"req"`
 }
@@ -26756,6 +36416,996 @@ func (p *IServiceCurveMatchResult) String() string {
     return "<nil>"
   }
   return fmt.Sprintf("IServiceCurveMatchResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceDebugInfoArgs struct {
+  Req *DebugInfoReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceDebugInfoArgs() *IServiceDebugInfoArgs {
+  return &IServiceDebugInfoArgs{}
+}
+
+var IServiceDebugInfoArgs_Req_DEFAULT *DebugInfoReq
+func (p *IServiceDebugInfoArgs) GetReq() *DebugInfoReq {
+  if !p.IsSetReq() {
+    return IServiceDebugInfoArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceDebugInfoArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceDebugInfoArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceDebugInfoArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &DebugInfoReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceDebugInfoArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "debugInfo_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceDebugInfoArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceDebugInfoArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceDebugInfoArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceDebugInfoResult struct {
+  Success *DebugInfoResp `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceDebugInfoResult() *IServiceDebugInfoResult {
+  return &IServiceDebugInfoResult{}
+}
+
+var IServiceDebugInfoResult_Success_DEFAULT *DebugInfoResp
+func (p *IServiceDebugInfoResult) GetSuccess() *DebugInfoResp {
+  if !p.IsSetSuccess() {
+    return IServiceDebugInfoResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceDebugInfoResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceDebugInfoResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceDebugInfoResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &DebugInfoResp{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceDebugInfoResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "debugInfo_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceDebugInfoResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceDebugInfoResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceDebugInfoResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceShowSessionIDArgs struct {
+  Req *ShowSessionIDReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceShowSessionIDArgs() *IServiceShowSessionIDArgs {
+  return &IServiceShowSessionIDArgs{}
+}
+
+var IServiceShowSessionIDArgs_Req_DEFAULT *ShowSessionIDReq
+func (p *IServiceShowSessionIDArgs) GetReq() *ShowSessionIDReq {
+  if !p.IsSetReq() {
+    return IServiceShowSessionIDArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceShowSessionIDArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceShowSessionIDArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowSessionIDArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &ShowSessionIDReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowSessionIDArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "showSessionID_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceShowSessionIDArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceShowSessionIDArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceShowSessionIDArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceShowSessionIDResult struct {
+  Success *ShowSessionIDResp `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceShowSessionIDResult() *IServiceShowSessionIDResult {
+  return &IServiceShowSessionIDResult{}
+}
+
+var IServiceShowSessionIDResult_Success_DEFAULT *ShowSessionIDResp
+func (p *IServiceShowSessionIDResult) GetSuccess() *ShowSessionIDResp {
+  if !p.IsSetSuccess() {
+    return IServiceShowSessionIDResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceShowSessionIDResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceShowSessionIDResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowSessionIDResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &ShowSessionIDResp{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowSessionIDResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "showSessionID_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceShowSessionIDResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceShowSessionIDResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceShowSessionIDResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceShowRulesArgs struct {
+  Req *ShowRulesReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceShowRulesArgs() *IServiceShowRulesArgs {
+  return &IServiceShowRulesArgs{}
+}
+
+var IServiceShowRulesArgs_Req_DEFAULT *ShowRulesReq
+func (p *IServiceShowRulesArgs) GetReq() *ShowRulesReq {
+  if !p.IsSetReq() {
+    return IServiceShowRulesArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceShowRulesArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceShowRulesArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowRulesArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &ShowRulesReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowRulesArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "showRules_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceShowRulesArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceShowRulesArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceShowRulesArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceShowRulesResult struct {
+  Success *ShowRulesResp `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceShowRulesResult() *IServiceShowRulesResult {
+  return &IServiceShowRulesResult{}
+}
+
+var IServiceShowRulesResult_Success_DEFAULT *ShowRulesResp
+func (p *IServiceShowRulesResult) GetSuccess() *ShowRulesResp {
+  if !p.IsSetSuccess() {
+    return IServiceShowRulesResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceShowRulesResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceShowRulesResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowRulesResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &ShowRulesResp{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceShowRulesResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "showRules_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceShowRulesResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceShowRulesResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceShowRulesResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceSetRulesArgs struct {
+  Req *SetRulesReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceSetRulesArgs() *IServiceSetRulesArgs {
+  return &IServiceSetRulesArgs{}
+}
+
+var IServiceSetRulesArgs_Req_DEFAULT *SetRulesReq
+func (p *IServiceSetRulesArgs) GetReq() *SetRulesReq {
+  if !p.IsSetReq() {
+    return IServiceSetRulesArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceSetRulesArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceSetRulesArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceSetRulesArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &SetRulesReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceSetRulesArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "setRules_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceSetRulesArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceSetRulesArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceSetRulesArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceSetRulesResult struct {
+  Success *Status `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceSetRulesResult() *IServiceSetRulesResult {
+  return &IServiceSetRulesResult{}
+}
+
+var IServiceSetRulesResult_Success_DEFAULT *Status
+func (p *IServiceSetRulesResult) GetSuccess() *Status {
+  if !p.IsSetSuccess() {
+    return IServiceSetRulesResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceSetRulesResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceSetRulesResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceSetRulesResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &Status{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceSetRulesResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "setRules_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceSetRulesResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceSetRulesResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceSetRulesResult(%+v)", *p)
+}
+
+// Attributes:
+//  - Req
+type IServiceUploadFileChunkArgs struct {
+  Req *UploadFileReq `thrift:"req,1" db:"req" json:"req"`
+}
+
+func NewIServiceUploadFileChunkArgs() *IServiceUploadFileChunkArgs {
+  return &IServiceUploadFileChunkArgs{}
+}
+
+var IServiceUploadFileChunkArgs_Req_DEFAULT *UploadFileReq
+func (p *IServiceUploadFileChunkArgs) GetReq() *UploadFileReq {
+  if !p.IsSetReq() {
+    return IServiceUploadFileChunkArgs_Req_DEFAULT
+  }
+return p.Req
+}
+func (p *IServiceUploadFileChunkArgs) IsSetReq() bool {
+  return p.Req != nil
+}
+
+func (p *IServiceUploadFileChunkArgs) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 1:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField1(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceUploadFileChunkArgs)  ReadField1(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Req = &UploadFileReq{}
+  if err := p.Req.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Req), err)
+  }
+  return nil
+}
+
+func (p *IServiceUploadFileChunkArgs) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "uploadFileChunk_args"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField1(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceUploadFileChunkArgs) writeField1(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if err := oprot.WriteFieldBegin(ctx, "req", thrift.STRUCT, 1); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field begin error 1:req: ", p), err) }
+  if err := p.Req.Write(ctx, oprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Req), err)
+  }
+  if err := oprot.WriteFieldEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write field end error 1:req: ", p), err) }
+  return err
+}
+
+func (p *IServiceUploadFileChunkArgs) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceUploadFileChunkArgs(%+v)", *p)
+}
+
+// Attributes:
+//  - Success
+type IServiceUploadFileChunkResult struct {
+  Success *Status `thrift:"success,0" db:"success" json:"success,omitempty"`
+}
+
+func NewIServiceUploadFileChunkResult() *IServiceUploadFileChunkResult {
+  return &IServiceUploadFileChunkResult{}
+}
+
+var IServiceUploadFileChunkResult_Success_DEFAULT *Status
+func (p *IServiceUploadFileChunkResult) GetSuccess() *Status {
+  if !p.IsSetSuccess() {
+    return IServiceUploadFileChunkResult_Success_DEFAULT
+  }
+return p.Success
+}
+func (p *IServiceUploadFileChunkResult) IsSetSuccess() bool {
+  return p.Success != nil
+}
+
+func (p *IServiceUploadFileChunkResult) Read(ctx context.Context, iprot thrift.TProtocol) error {
+  if _, err := iprot.ReadStructBegin(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read error: ", p), err)
+  }
+
+
+  for {
+    _, fieldTypeId, fieldId, err := iprot.ReadFieldBegin(ctx)
+    if err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T field %d read error: ", p, fieldId), err)
+    }
+    if fieldTypeId == thrift.STOP { break; }
+    switch fieldId {
+    case 0:
+      if fieldTypeId == thrift.STRUCT {
+        if err := p.ReadField0(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    default:
+      if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+        return err
+      }
+    }
+    if err := iprot.ReadFieldEnd(ctx); err != nil {
+      return err
+    }
+  }
+  if err := iprot.ReadStructEnd(ctx); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T read struct end error: ", p), err)
+  }
+  return nil
+}
+
+func (p *IServiceUploadFileChunkResult)  ReadField0(ctx context.Context, iprot thrift.TProtocol) error {
+  p.Success = &Status{}
+  if err := p.Success.Read(ctx, iprot); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", p.Success), err)
+  }
+  return nil
+}
+
+func (p *IServiceUploadFileChunkResult) Write(ctx context.Context, oprot thrift.TProtocol) error {
+  if err := oprot.WriteStructBegin(ctx, "uploadFileChunk_result"); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
+  if p != nil {
+    if err := p.writeField0(ctx, oprot); err != nil { return err }
+  }
+  if err := oprot.WriteFieldStop(ctx); err != nil {
+    return thrift.PrependError("write field stop error: ", err) }
+  if err := oprot.WriteStructEnd(ctx); err != nil {
+    return thrift.PrependError("write struct stop error: ", err) }
+  return nil
+}
+
+func (p *IServiceUploadFileChunkResult) writeField0(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetSuccess() {
+    if err := oprot.WriteFieldBegin(ctx, "success", thrift.STRUCT, 0); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 0:success: ", p), err) }
+    if err := p.Success.Write(ctx, oprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error writing struct: ", p.Success), err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 0:success: ", p), err) }
+  }
+  return err
+}
+
+func (p *IServiceUploadFileChunkResult) String() string {
+  if p == nil {
+    return "<nil>"
+  }
+  return fmt.Sprintf("IServiceUploadFileChunkResult(%+v)", *p)
 }
 
 

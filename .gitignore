@@ -7,6 +7,3 @@
 *.iml
 out
 gen
-
-# Go files
-go.sum

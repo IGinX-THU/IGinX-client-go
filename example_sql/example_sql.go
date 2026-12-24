@@ -84,7 +84,7 @@ func showClusterInfo() {
 func insertData() {
 	fmt.Println("insertData")
 
-	sql := "INSERT INTO test.go (TIMESTAMP, a, b, c, d, e, f) VALUES " +
+	sql := "INSERT INTO test.go (KEY, a, b, c, d, e, f) VALUES " +
 		"(1, 'one', 1, 1, 1.1, 1.1, true), " +
 		"(2, 'two', 2, 2, 2.1, 2.1, false), " +
 		"(3, 'three', 3, 3, 3.1, 3.1, true), " +
@@ -109,7 +109,7 @@ func insertData() {
 func showTimeSeries() {
 	fmt.Println("show time series:")
 
-	sql := "SHOW TIME SERIES;"
+	sql := "SHOW COLUMNS;"
 	resp, err := session.ExecuteSQL(sql)
 	if err != nil {
 		log.Fatal(err)
@@ -160,7 +160,7 @@ func valueFilterQuery() {
 func downSampleQuery() {
 	fmt.Println("downSample query:")
 
-	sql := "SELECT MAX(b), MAX(e) FROM test.go GROUP [0, 10) BY 5ms;"
+	sql := "SELECT MAX(b), MAX(e) FROM test.go OVER WINDOW (SIZE 5 IN [0, 10));"
 	resp, err := session.ExecuteSQL(sql)
 	if err != nil {
 		log.Fatal(err)
@@ -172,7 +172,7 @@ func downSampleQuery() {
 func aggregateQuery() {
 	fmt.Println("aggregate query:")
 
-	sql := "SELECT MAX(a), MAX(b) FROM test.go WHERE TIME >= 0 AND TIME < 10;"
+	sql := "SELECT MAX(a), MAX(b) FROM test.go WHERE KEY >= 0 AND KEY < 10;"
 	resp, err := session.ExecuteSQL(sql)
 	if err != nil {
 		log.Fatal(err)
@@ -184,7 +184,7 @@ func aggregateQuery() {
 func lastQuery() {
 	fmt.Println("last query:")
 
-	sql := "SELECT LAST(a), LAST(b), LAST(c) FROM test.go WHERE TIME >= 5;"
+	sql := "SELECT LAST(a), LAST(b), LAST(c) FROM test.go WHERE KEY >= 5;"
 	resp, err := session.ExecuteSQL(sql)
 	if err != nil {
 		log.Fatal(err)
@@ -196,7 +196,7 @@ func lastQuery() {
 func deleteData() {
 	fmt.Println("deleteData")
 
-	sql := "DELETE FROM test.go.* WHERE TIME >= 10 AND TIME < 15;"
+	sql := "DELETE FROM test.go.* WHERE KEY >= 10 AND KEY < 15;"
 	_, err := session.ExecuteSQL(sql)
 	if err != nil {
 		log.Fatal(err)
@@ -207,7 +207,7 @@ func deleteData() {
 func deleteTimeSeries() {
 	fmt.Println("deleteTimeSeries")
 
-	sql := "DELETE TIME SERIES test.go.f;"
+	sql := "DELETE COLUMNS test.go.f;"
 	_, err := session.ExecuteSQL(sql)
 	if err != nil {
 		log.Fatal(err)

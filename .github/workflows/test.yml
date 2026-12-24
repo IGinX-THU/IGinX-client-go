@@ -95,7 +95,7 @@ jobs:
           java-version: 8
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.11.15" # IGinX pins it too: later ones crashed with pemja
       - name: Find the commit of IGinX
         id: iginx
         run: echo "commit=$(git -C iginx rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -107,13 +107,15 @@ jobs:
       - name: Build IGinX
         if: steps.cache.outputs.cache-hit != 'true'
         working-directory: iginx
+        # dependency installs pemja, which is not in Maven Central
         run: |
-          mvn -B -q package -pl core,dataSource/filesystem -am -DskipTests -P-format
+          mvn -B -q package -pl dependency,core,dataSource/filesystem -am -DskipTests -P-format
           mv core/target/iginx-core-*/ ../server
       - name: Start IGinX
+        id: start
         run: |
-          # what the Python functions need
-          pip install -q pemjax==0.2.4 numpy pandas
+          # what the Python functions need, in the versions that IGinX tests with
+          pip install -q pemjax==0.2.4 numpy==2.3.2 pandas==2.3.1
           cd server
           chmod +x sbin/start_iginx.sh
           nohup sbin/start_iginx.sh > "$RUNNER_TEMP/iginx.log" 2>&1 &
@@ -138,5 +140,5 @@ jobs:
           go run ./example
           go run ./example_sql
       - name: Show the log of IGinX
-        if: failure()
+        if: failure() && steps.start.outcome != 'skipped'
         run: tail -n 500 "$RUNNER_TEMP/iginx.log"

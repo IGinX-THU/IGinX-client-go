@@ -68,8 +68,11 @@ func RowValuesToBytes(values []interface{}, types []rpc.DataType) ([]byte, error
 				size := len(s)
 				binary.Write(buffer, binary.BigEndian, int32(size))
 				binary.Write(buffer, binary.BigEndian, []byte(s))
+			case []byte:
+				binary.Write(buffer, binary.BigEndian, int32(len(s)))
+				buffer.Write(s)
 			default:
-				return nil, fmt.Errorf("values[%d] %v(%v) must be string", i, value, reflect.TypeOf(value))
+				return nil, fmt.Errorf("values[%d] %v(%v) must be string or []byte", i, value, reflect.TypeOf(value))
 			}
 		default:
 			return nil, fmt.Errorf("types[%d] is incorrect, it must in (BOOLEAN, INT32, INT64, FLOAT, DOUBLE, TEXT)", i)
@@ -126,8 +129,11 @@ func ColumnValuesToBytes(values []interface{}, dataType rpc.DataType) ([]byte, e
 				size := len(s)
 				binary.Write(buffer, binary.BigEndian, int32(size))
 				binary.Write(buffer, binary.BigEndian, []byte(s))
+			case []byte:
+				binary.Write(buffer, binary.BigEndian, int32(len(s)))
+				buffer.Write(s)
 			default:
-				return nil, fmt.Errorf("values[%d] %v(%v) must be string", i, value, reflect.TypeOf(value))
+				return nil, fmt.Errorf("values[%d] %v(%v) must be string or []byte", i, value, reflect.TypeOf(value))
 			}
 		default:
 			return nil, fmt.Errorf("types[%d] is incorrect, it must in (BOOLEAN, INT32, INT64, FLOAT, DOUBLE, TEXT)", i)
@@ -196,4 +202,17 @@ func bytesToInt64(bys []byte) int64 {
 	var data int64
 	binary.Read(bytebuff, binary.BigEndian, &data)
 	return int64(data)
+}
+
+func valueToExportBytes(value interface{}) []byte {
+	switch v := value.(type) {
+	case nil:
+		return []byte{}
+	case string:
+		return []byte(v)
+	default:
+		buffer := &bytes.Buffer{}
+		binary.Write(buffer, binary.LittleEndian, v)
+		return buffer.Bytes()
+	}
 }

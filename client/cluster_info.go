@@ -8,16 +8,20 @@ import (
 )
 
 type IginxInfo struct {
-	Id   int64
-	Ip   string
-	Port int32
+	Id          int64
+	Ip          string
+	Port        int32
+	Connectable string
 }
 
 type StorageEngineInfo struct {
-	Id   int64
-	Ip   string
-	Port int32
-	Type string
+	Id           int64
+	Ip           string
+	Port         int32
+	Type         string
+	Connectable  string
+	SchemaPrefix string // empty if there is none
+	DataPrefix   string // empty if there is none
 }
 
 type MetaStorageInfo struct {
@@ -56,9 +60,10 @@ func NewClusterInfo(
 	var iginxInfoList []IginxInfo
 	for _, info := range iginxInfos {
 		iginxInfo := IginxInfo{
-			Id:   info.ID,
-			Ip:   info.IP,
-			Port: info.Port,
+			Id:          info.ID,
+			Ip:          info.IP,
+			Port:        info.Port,
+			Connectable: info.Connectable,
 		}
 		iginxInfoList = append(iginxInfoList, iginxInfo)
 	}
@@ -66,10 +71,13 @@ func NewClusterInfo(
 	var storageEngineInfoList []StorageEngineInfo
 	for _, info := range storageEngineInfos {
 		storageInfo := StorageEngineInfo{
-			Id:   info.ID,
-			Ip:   info.IP,
-			Port: info.Port,
-			Type: info.Type,
+			Id:           info.ID,
+			Ip:           info.IP,
+			Port:         info.Port,
+			Type:         info.Type.String(),
+			Connectable:  info.Connectable,
+			SchemaPrefix: prefixOf(info.GetSchemaPrefix()),
+			DataPrefix:   prefixOf(info.GetDataPrefix()),
 		}
 		storageEngineInfoList = append(storageEngineInfoList, storageInfo)
 	}
@@ -99,8 +107,37 @@ func NewClusterInfo(
 	}
 }
 
+// prefixOf returns a prefix as it has to be given to IGinX, which names the lack of one "null".
+func prefixOf(prefix string) string {
+	if prefix == "null" {
+		return ""
+	}
+	return prefix
+}
+
 func (c *ClusterInfo) IsUseLocalMetaStorage() bool {
 	return c.localMetaStorageInfo != nil
+}
+
+func (c *ClusterInfo) GetIginxInfos() []IginxInfo {
+	return c.iginxInfo
+}
+
+func (c *ClusterInfo) GetStorageEngineInfos() []StorageEngineInfo {
+	return c.storageEngineInfo
+}
+
+func (c *ClusterInfo) GetMetaStorageInfos() []MetaStorageInfo {
+	return c.metaStorageInfo
+}
+
+// GetLocalMetaStorageInfo returns nil unless IsUseLocalMetaStorage.
+func (c *ClusterInfo) GetLocalMetaStorageInfo() *LocalMetaStorageInfo {
+	return c.localMetaStorageInfo
+}
+
+func (l *LocalMetaStorageInfo) GetPath() string {
+	return l.path
 }
 
 func (i *IginxInfo) ToString() string {

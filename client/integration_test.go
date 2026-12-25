@@ -17,8 +17,9 @@ import (
 	"github.com/THUIGinX/IGinX-client-go/rpc"
 )
 
-// The tests in this file need an IGinX that runs on this host, whose address is given by the
-// environment variable IGINX_TEST_ADDRESS, such as 127.0.0.1:6888. They are skipped without it.
+// The integration tests need an IGinX, whose address is given by the environment variable
+// IGINX_TEST_ADDRESS, such as 127.0.0.1:6888. They are skipped without it. If it runs on another
+// host, the tests of features that need to share files with it are skipped.
 // They only touch columns, users, functions and storage engines whose names start with "gotest".
 
 func integrationAddress(t *testing.T) (host, port string) {
@@ -53,6 +54,21 @@ func integrationSession(t *testing.T) (session *Session, prefix string) {
 	return session, prefix
 }
 
+func needSameHost(t *testing.T, session *Session) {
+	t.Helper()
+	if !isLocalHost(session.GetHost()) {
+		t.Skip("IGinX runs on another host")
+	}
+}
+
+// needFix skips a test that a bug of IGinX v0.9.0, which later versions do not have, makes fail.
+func needFix(t *testing.T, bug string) {
+	t.Helper()
+	if os.Getenv("IGINX_TEST_VERSION") == "v0.9.0" {
+		t.Skip("bug of IGinX v0.9.0: " + bug)
+	}
+}
+
 func must(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
@@ -72,6 +88,9 @@ func execute(t *testing.T, session *Session, sql string) *SQLDataSet {
 	dataSet, err := session.ExecuteSQL(sql)
 	if err != nil {
 		t.Fatalf("%s: %v", sql, err)
+	}
+	if dataSet.GetParseErrorMsg() != "" {
+		t.Fatalf("%s: %s", sql, dataSet.GetParseErrorMsg())
 	}
 	return dataSet
 }
@@ -248,13 +267,18 @@ func TestIntegrationSQL(t *testing.T) {
 
 func TestIntegrationStream(t *testing.T) {
 	session, prefix := integrationSession(t)
-	dataSet, err := session.ExecuteQuery("INSERT INTO " + prefix + " (key, a) VALUES (1, 1), (2, 2), (3, 3), (4, 4), (5, 5);")
-	must(t, err)
-	equal(t, dataSet.HasMore(), false)
-	must(t, dataSet.Err())
+	insert := "INSERT INTO " + prefix + " (key, a) VALUES (1, 1), (2, 2), (3, 3), (4, 4), (5, 5);"
+	execute(t, session, insert)
+	t.Run("statement without rows", func(t *testing.T) {
+		needFix(t, "fails for statements that return no rows")
+		dataSet, err := session.ExecuteQuery(insert)
+		must(t, err)
+		equal(t, dataSet.HasMore(), false)
+		must(t, dataSet.Err())
+	})
 
 	for _, fetchSize := range []int32{1, 2, 5, 100} {
-		dataSet, err = session.ExecuteQueryWithFetchSize("SELECT a FROM "+prefix+";", fetchSize)
+		dataSet, err := session.ExecuteQueryWithFetchSize("SELECT a FROM "+prefix+";", fetchSize)
 		must(t, err)
 		equal(t, dataSet.GetColumnList(), []string{"key", prefix + ".a"})
 		equal(t, dataSet.GetDataTypeList(), []rpc.DataType{rpc.DataType_LONG, rpc.DataType_LONG})
@@ -266,7 +290,7 @@ func TestIntegrationStream(t *testing.T) {
 		must(t, dataSet.Close())
 	}
 
-	dataSet, err = session.ExecuteQuery("SELECT a FROM " + prefix + ` INTO OUTFILE "out.csv" AS CSV WITH HEADER;`)
+	dataSet, err := session.ExecuteQuery("SELECT a FROM " + prefix + ` INTO OUTFILE "out.csv" AS CSV WITH HEADER;`)
 	must(t, err)
 	if export := dataSet.GetExportCSV(); export == nil || export.ExportCsvPath != "out.csv" || !export.IsExportHeader {
 		t.Fatalf("unexpected export: %v", export)
@@ -308,7 +332,10 @@ func TestIntegrationUsers(t *testing.T) {
 	users, err := session.GetUsers(name)
 	must(t, err)
 	equal(t, users, []User{{Username: name, Type: rpc.UserType_OrdinaryUser, Auths: []rpc.AuthType{rpc.AuthType_Read}}})
-	equal(t, execute(t, session, "SHOW USER "+name+";").GetUsers(), users)
+	t.Run("SHOW USER", func(t *testing.T) {
+		needFix(t, "SHOW USER returns all users")
+		equal(t, execute(t, session, "SHOW USER "+name+";").GetUsers(), users)
+	})
 
 	login := func(password string) error {
 		user := NewSession(session.GetHost(), session.GetPort(), name, password)
@@ -338,41 +365,97 @@ func TestIntegrationUsers(t *testing.T) {
 	}
 }
 
-func TestIntegrationRegisterTask(t *testing.T) {
-	session, _ := integrationSession(t)
+// writePython writes the files of the Python functions the tests use to the working directory.
+func writePython(t *testing.T) {
+	t.Helper()
 	cwd, err := os.Getwd()
 	must(t, err)
 	must(t, os.Chdir(t.TempDir()))
-	defer os.Chdir(cwd)
-	functions := func() map[string]string {
-		names := map[string]string{}
-		for _, task := range execute(t, session, "SHOW FUNCTIONS;").GetRegisterTasks() {
-			names[task.Name] = task.FileName
+	t.Cleanup(func() { _ = os.Chdir(cwd) }) // before the directory is removed
+	// The first two rows of the data are the names and the types of the columns, the first column is
+	// the key. IGinX only returns the columns that are named like a call of the function.
+	const plus = `
+class Plus:
+    def transform(self, data, args, kvargs):
+        names = data[0][:1] + ["plus(" + name + ")" for name in data[0][1:]]
+        return [names, data[1]] + [row[:1] + [value + NUMBER for value in row[1:]] for row in data[2:]]
+`
+	for name, content := range map[string]string{
+		"gotest_plus.py":                "NUMBER = 1\n" + plus,
+		"gotest_module/__init__.py":     "",
+		"gotest_module/sub/__init__.py": "NUMBER = 100\n",
+		"gotest_module/sub/plus.py":     "from gotest_module.sub import NUMBER\n" + plus,
+		"gotest_transform.py": `
+class Plus:
+    def transform(self, rows):
+        return rows[:1] + [row[:1] + [value + 1 for value in row[1:]] for row in rows[1:]]
+`,
+	} {
+		must(t, os.MkdirAll(filepath.Dir(name), 0o755))
+		must(t, os.WriteFile(name, []byte(content), 0o644))
+	}
+}
+
+func functions(t *testing.T, session *Session) map[string]string {
+	t.Helper()
+	names := map[string]string{}
+	for _, task := range execute(t, session, "SHOW FUNCTIONS;").GetRegisterTasks() {
+		names[task.Name] = task.FileName
+	}
+	return names
+}
+
+// register creates a function for the time of the test.
+func register(t *testing.T, session *Session, name, statement string, isRemote bool) {
+	t.Helper()
+	if _, exists := functions(t, session)[name]; exists {
+		execute(t, session, `DROP FUNCTION "`+name+`";`) // of a run that failed
+	}
+	must(t, session.ExecuteRegisterTaskWithRemote(statement, isRemote))
+	t.Cleanup(func() {
+		execute(t, session, `DROP FUNCTION "`+name+`";`)
+		if _, exists := functions(t, session)[name]; exists {
+			t.Error("the function was not dropped")
 		}
-		return names
+	})
+}
+
+func TestIntegrationRegisterTask(t *testing.T) {
+	session, prefix := integrationSession(t)
+	writePython(t)
+	execute(t, session, "INSERT INTO "+prefix+" (key, a) VALUES (1, 11), (2, 22);")
+
+	for _, test := range []struct {
+		class, path string
+		plus        int64
+	}{{"Plus", "gotest_plus.py", 1}, {"gotest_module.sub.plus.Plus", "gotest_module", 100}} {
+		for _, isRemote := range []bool{false, true} {
+			name := fmt.Sprintf("gotest_%d_%v", test.plus, isRemote)
+			t.Run(name, func(t *testing.T) {
+				if !isRemote {
+					needSameHost(t, session)
+				}
+				register(t, session, name, fmt.Sprintf(`CREATE FUNCTION UDSF "%s" FROM "%s" IN "%s";`, name, test.class, test.path), isRemote)
+				equal(t, functions(t, session)[name], test.path)
+				dataSet := execute(t, session, fmt.Sprintf("SELECT %s(a) FROM %s;", name, prefix)).GetQueryDataSet()
+				equal(t, dataSet.Paths, []string{name + "(" + prefix + ".a)"})
+				equal(t, dataSet.Values, [][]interface{}{{11 + test.plus}, {22 + test.plus}})
+			})
+		}
 	}
 
-	for i, isRemote := range []bool{false, true} {
-		name := fmt.Sprintf("gotest_udf_%d", i)
-		file := name + ".py"
-		must(t, os.WriteFile(file, []byte("class A:\n    def transform(self, data, args, kvargs):\n        return data\n"), 0o644))
-		if _, exists := functions()[name]; exists {
-			execute(t, session, `DROP FUNCTION "`+name+`";`)
-		}
-		must(t, session.ExecuteRegisterTaskWithRemote(fmt.Sprintf(`CREATE FUNCTION UDSF "%s" FROM "A" IN "%s";`, name, file), isRemote))
-		equal(t, functions()[name], file)
-		execute(t, session, `DROP FUNCTION "`+name+`";`)
-		if _, exists := functions()[name]; exists {
-			t.Fatal("the function was not dropped")
-		}
-	}
-	if session.ExecuteRegisterTask(`CREATE FUNCTION UDSF "gotest" FROM "A" IN "missing.py";`) == nil {
-		t.Fatal("expected an error")
+	// sends the file if it has to
+	name := "gotest_automatic"
+	must(t, session.ExecuteRegisterTask(`CREATE FUNCTION UDSF "`+name+`" FROM "Plus" IN "gotest_plus.py";`))
+	execute(t, session, `DROP FUNCTION "`+name+`";`)
+	if err := session.ExecuteRegisterTask(`CREATE FUNCTION UDSF "gotest" FROM "A" IN "missing.py";`); !os.IsNotExist(err) {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }
 
 func TestIntegrationTransform(t *testing.T) {
 	session, prefix := integrationSession(t)
+	needSameHost(t, session)
 	execute(t, session, "INSERT INTO "+prefix+" (key, a) VALUES (1, 11), (2, 22);")
 	dir := t.TempDir()
 	query := "SELECT a FROM " + prefix + ";"
@@ -391,12 +474,14 @@ func TestIntegrationTransform(t *testing.T) {
 		}
 		t.Fatalf("job %d is %s", id, state)
 	}
-	exported := func(file string) {
+	exported := func(file string, values ...string) {
 		t.Helper()
 		content, err := os.ReadFile(file)
 		must(t, err)
-		if !strings.Contains(string(content), "11") || !strings.Contains(string(content), "22") {
-			t.Fatalf("unexpected export: %s", content)
+		for _, value := range values {
+			if !strings.Contains(string(content), value) {
+				t.Fatalf("unexpected export: %s", content)
+			}
 		}
 	}
 
@@ -404,7 +489,7 @@ func TestIntegrationTransform(t *testing.T) {
 	id, err := session.CommitTransformTasks(tasks, rpc.ExportType_FILE, file, "", true)
 	must(t, err)
 	finish(id)
-	exported(file)
+	exported(file, "11", "22")
 	equal(t, execute(t, session, fmt.Sprintf("SHOW TRANSFORM JOB STATUS %d;", id)).GetJobState(), rpc.JobState_JOB_FINISHED)
 
 	file = filepath.ToSlash(filepath.Join(dir, "yaml.txt"))
@@ -413,7 +498,16 @@ func TestIntegrationTransform(t *testing.T) {
 	id, err = session.CommitTransformJob(`COMMIT TRANSFORM JOB "` + yaml + `";`)
 	must(t, err)
 	finish(id)
-	exported(file)
+	exported(file, "11", "22")
+
+	writePython(t)
+	register(t, session, "gotest_transform", `CREATE FUNCTION TRANSFORM "gotest_transform" FROM "Plus" IN "gotest_transform.py";`, true)
+	file = filepath.ToSlash(filepath.Join(dir, "python.txt"))
+	python := &rpc.TaskInfo{TaskType: rpc.TaskType_PYTHON, DataFlowType: rpc.DataFlowType_BATCH, PyTaskName: optionalString("gotest_transform")}
+	id, err = session.CommitTransformTasks([]*rpc.TaskInfo{tasks[0], python}, rpc.ExportType_FILE, file, "", true)
+	must(t, err)
+	finish(id)
+	exported(file, "12", "23")
 
 	id, err = session.CommitTransformTasks(tasks, rpc.ExportType_LOG, "", "every 1 hour", false)
 	must(t, err)
@@ -461,9 +555,14 @@ func TestIntegrationCurveMatch(t *testing.T) {
 
 func TestIntegrationStorageEngine(t *testing.T) {
 	session, _ := integrationSession(t)
-	dir, err := os.MkdirTemp("", "gotest")
+	needSameHost(t, session)
+	parent, err := os.MkdirTemp("", "gotest")
 	must(t, err)
-	defer os.RemoveAll(dir)
+	defer os.RemoveAll(parent)
+	// IGinX walks through the parent of a directory to query it, so that should not be the one of
+	// all temporary files
+	dir := filepath.Join(parent, "data")
+	must(t, os.Mkdir(dir, 0o755))
 	must(t, os.WriteFile(filepath.Join(dir, "a.txt"), []byte("data"), 0o644))
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	must(t, err)
@@ -503,6 +602,10 @@ func TestIntegrationStorageEngine(t *testing.T) {
 	engine := find()
 	if engine == nil || engine.Type != "filesystem" || strconv.Itoa(int(engine.Port)) != port {
 		t.Fatalf("unexpected engine: %v", engine)
+	}
+	data := execute(t, session, "SELECT * FROM gotest_engine;").GetQueryDataSet()
+	if len(data.Values) != 1 || data.Values[0][len(data.Paths)-1] != "data" {
+		t.Fatalf("unexpected content of the file: %v %v", data.Paths, data.Values)
 	}
 	must(t, remove(engine))
 	if engine = find(); engine != nil {

@@ -232,3 +232,63 @@ func TestPoolEndpoints(t *testing.T) {
 		}
 	}
 }
+
+// Connections that fail while many goroutines use the pool must neither lose nor mix up requests.
+func TestPoolUnderLoadWhileConnectionsFail(t *testing.T) {
+	server := startFakeServer(t, 1)
+	server.handle = func(req interface{}) (interface{}, error) {
+		num := int64(len(req.(*rpc.ExecuteSqlReq).Statement))
+		return &rpc.ExecuteSqlResp{Status: ok(), Type: rpc.SqlType_CountPoints, PointsNum: &num}, nil
+	}
+	host, port := server.address()
+	pool, err := NewSessionPool(host, port, "user", "secret")
+	must(t, err)
+	defer pool.Close()
+
+	var done int32
+	var group sync.WaitGroup
+	for i := 1; i <= 2*DefaultPoolSize; i++ {
+		group.Add(1)
+		go func(length int) {
+			defer group.Done()
+			for j := 0; j < 50; j++ {
+				err := pool.Do(func(session *Session) error {
+					dataSet, err := session.ExecuteSQL(string(make([]byte, length)))
+					if err == nil && dataSet.GetPointsNum() != int64(length) {
+						t.Errorf("request %d got %d", length, dataSet.GetPointsNum())
+					}
+					return err
+				})
+				if err != nil {
+					t.Error(err)
+				}
+				atomic.AddInt32(&done, 1)
+			}
+		}(i)
+	}
+	// twice, as a request is given up after 3 attempts
+	for _, at := range []int32{200, 600} {
+		for atomic.LoadInt32(&done) < at {
+			time.Sleep(time.Millisecond)
+		}
+		server.dropConnections()
+	}
+	group.Wait()
+	equal(t, done, int32(50*2*DefaultPoolSize))
+	equal(t, pool.OccupiedSize(), 0)
+	equal(t, server.login.GetUsername(), "user")
+}
+
+func TestPoolConfigInvalid(t *testing.T) {
+	endpoint := []Endpoint{{Host: "h", Port: "1"}}
+	for name, config := range map[string]SessionPoolConfig{
+		"no endpoint":         {},
+		"size":                {Endpoints: endpoint, MaxSize: -1},
+		"timeout":             {Endpoints: endpoint, WaitTimeout: -1},
+		"size of an endpoint": {Endpoints: []Endpoint{{Host: "h", Port: "1", MaxSessions: -1}}},
+	} {
+		if _, err := NewSessionPoolWithConfig(config); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}

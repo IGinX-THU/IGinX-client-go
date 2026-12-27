@@ -349,6 +349,9 @@ func TestLogin(t *testing.T) {
 		session.GetUsername() != "user" || session.GetPassword() != "secret" {
 		t.Fatalf("unexpected login: %v", server.login)
 	}
+	if server.login.GetProtocolVersion() != rpc.PROTOCOL_VERSION {
+		t.Fatalf("unexpected protocol version: %v", server.login)
+	}
 	must(t, session.Open()) // does nothing
 	if opened, _ := server.sessions(); len(opened) != 1 {
 		t.Fatalf("opened %v", opened)

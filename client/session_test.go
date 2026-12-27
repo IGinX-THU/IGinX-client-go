@@ -343,6 +343,27 @@ func TestStreamDataSet(t *testing.T) {
 	}
 }
 
+func TestCSVHeader(t *testing.T) {
+	server := startFakeServer(t, 1)
+	session := openSession(t, server)
+	columns := []string{"key", "KEY", "a.key", "Key", "a.v"}
+	roles := []rpc.ColumnRole{rpc.ColumnRole_ROW_KEY, rpc.ColumnRole_VALUE, rpc.ColumnRole_VALUE, rpc.ColumnRole_ROW_KEY, rpc.ColumnRole_VALUE}
+	server.handle = func(interface{}) (interface{}, error) {
+		return &rpc.ExecuteStatementResp{Status: ok(), Type: rpc.SqlType_Query, Columns: columns, ColumnRoles: roles}, nil
+	}
+	dataSet, err := session.ExecuteQuery("SELECT ...;")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(dataSet.GetColumnList(), columns) || !reflect.DeepEqual(dataSet.GetColumnRoles(), roles) {
+		t.Fatalf("unexpected columns: %v", dataSet)
+	}
+	want := []string{"key", "`KEY`", "a.key", "Key", "a.v"}
+	if header := dataSet.GetCSVHeader(); !reflect.DeepEqual(header, want) {
+		t.Fatalf("got %v", header)
+	}
+}
+
 func TestExecuteQueryWithoutRows(t *testing.T) {
 	server := startFakeServer(t, 1)
 	session := openSession(t, server)

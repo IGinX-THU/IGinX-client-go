@@ -2,6 +2,7 @@ package client
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/THUIGinX/IGinX-client-go/rpc"
 )
@@ -137,6 +138,7 @@ type StreamDataSet struct {
 	warningMsg      string
 	exportStreamDir string
 	exportCSV       *rpc.ExportCSV
+	columnRoles     []rpc.ColumnRole
 }
 
 func NewStreamDataSet(session *Session, fetchSize int32, queryId int64, columns []string, types []rpc.DataType, valuesList, bitmapList [][]byte) *StreamDataSet {
@@ -195,9 +197,15 @@ func (s *StreamDataSet) Err() error {
 	return s.err
 }
 
-// GetColumnList returns the names of the columns. The key, if there is one, is the first of them.
+// GetColumnList returns the names of the columns, in the order of the statement. Both the row key
+// and an ordinary column may be named key, see GetColumnRoles.
 func (s *StreamDataSet) GetColumnList() []string {
 	return s.columns
+}
+
+// GetColumnRoles tells for each column whether it is the row key or an ordinary column.
+func (s *StreamDataSet) GetColumnRoles() []rpc.ColumnRole {
+	return s.columnRoles
 }
 
 func (s *StreamDataSet) GetDataTypeList() []rpc.DataType {
@@ -217,6 +225,20 @@ func (s *StreamDataSet) GetExportStreamDir() string {
 // is up to the caller to write the rows to the file.
 func (s *StreamDataSet) GetExportCSV() *rpc.ExportCSV {
 	return s.exportCSV
+}
+
+// GetCSVHeader returns the names of the columns as LOAD DATA reads them from a CSV file. There, the
+// first column named key, in any case, is the row key. Backquotes mark an ordinary column.
+func (s *StreamDataSet) GetCSVHeader() []string {
+	header := make([]string, len(s.columns))
+	for i, name := range s.columns {
+		isRowKey := i < len(s.columnRoles) && s.columnRoles[i] == rpc.ColumnRole_ROW_KEY
+		if !isRowKey && strings.EqualFold(name, "key") {
+			name = "`" + name + "`"
+		}
+		header[i] = name
+	}
+	return header
 }
 
 // GetActualSize returns the number of rows in the batch that was fetched last.

@@ -158,9 +158,11 @@ func (s *Session) login() (*rpc.Status, error) {
 	oprot := protocolFactory.GetProtocol(transport)
 	s.client = rpc.NewIServiceClient(thrift.NewTStandardClient(iprot, oprot))
 
+	version := int32(rpc.PROTOCOL_VERSION)
 	resp, err := s.client.OpenSession(context.Background(), &rpc.OpenSessionReq{
-		Username: &s.username,
-		Password: &s.password,
+		Username:        &s.username,
+		Password:        &s.password,
+		ProtocolVersion: &version,
 	})
 	if err != nil {
 		return nil, err
@@ -589,6 +591,7 @@ func (s *Session) ExecuteQueryWithFetchSize(statement string, fetchSize int32) (
 	ret.warningMsg = resp.GetWarningMsg()
 	ret.exportStreamDir = resp.GetExportStreamDir()
 	ret.exportCSV = resp.GetExportCSV()
+	ret.columnRoles = resp.GetColumnRoles()
 	return ret, nil
 }
 

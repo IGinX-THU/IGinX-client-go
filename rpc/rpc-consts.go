@@ -17,6 +17,7 @@ var _ = context.Background
 var _ = time.Now
 var _ = bytes.Equal
 
+const PROTOCOL_VERSION = 1
 
 func init() {
 }

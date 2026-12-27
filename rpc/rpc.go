@@ -84,6 +84,62 @@ func (p * DataType) Value() (driver.Value, error) {
   }
 return int64(*p), nil
 }
+type ColumnRole int64
+const (
+  ColumnRole_ROW_KEY ColumnRole = 0
+  ColumnRole_SOURCE_KEY ColumnRole = 1
+  ColumnRole_VALUE ColumnRole = 2
+)
+
+func (p ColumnRole) String() string {
+  switch p {
+  case ColumnRole_ROW_KEY: return "ROW_KEY"
+  case ColumnRole_SOURCE_KEY: return "SOURCE_KEY"
+  case ColumnRole_VALUE: return "VALUE"
+  }
+  return "<UNSET>"
+}
+
+func ColumnRoleFromString(s string) (ColumnRole, error) {
+  switch s {
+  case "ROW_KEY": return ColumnRole_ROW_KEY, nil 
+  case "SOURCE_KEY": return ColumnRole_SOURCE_KEY, nil 
+  case "VALUE": return ColumnRole_VALUE, nil 
+  }
+  return ColumnRole(0), fmt.Errorf("not a valid ColumnRole string")
+}
+
+
+func ColumnRolePtr(v ColumnRole) *ColumnRole { return &v }
+
+func (p ColumnRole) MarshalText() ([]byte, error) {
+return []byte(p.String()), nil
+}
+
+func (p *ColumnRole) UnmarshalText(text []byte) error {
+q, err := ColumnRoleFromString(string(text))
+if (err != nil) {
+return err
+}
+*p = q
+return nil
+}
+
+func (p *ColumnRole) Scan(value interface{}) error {
+v, ok := value.(int64)
+if !ok {
+return errors.New("Scan value is not int64")
+}
+*p = ColumnRole(v)
+return nil
+}
+
+func (p * ColumnRole) Value() (driver.Value, error) {
+  if p == nil {
+    return nil, nil
+  }
+return int64(*p), nil
+}
 type StorageEngineType int64
 const (
   StorageEngineType_unknown StorageEngineType = 0
@@ -1362,9 +1418,11 @@ func (p *UDFClassPair) String() string {
 // Attributes:
 //  - Username
 //  - Password
+//  - ProtocolVersion
 type OpenSessionReq struct {
   Username *string `thrift:"username,1" db:"username" json:"username,omitempty"`
   Password *string `thrift:"password,2" db:"password" json:"password,omitempty"`
+  ProtocolVersion *int32 `thrift:"protocolVersion,3" db:"protocolVersion" json:"protocolVersion,omitempty"`
 }
 
 func NewOpenSessionReq() *OpenSessionReq {
@@ -1385,12 +1443,23 @@ func (p *OpenSessionReq) GetPassword() string {
   }
 return *p.Password
 }
+var OpenSessionReq_ProtocolVersion_DEFAULT int32
+func (p *OpenSessionReq) GetProtocolVersion() int32 {
+  if !p.IsSetProtocolVersion() {
+    return OpenSessionReq_ProtocolVersion_DEFAULT
+  }
+return *p.ProtocolVersion
+}
 func (p *OpenSessionReq) IsSetUsername() bool {
   return p.Username != nil
 }
 
 func (p *OpenSessionReq) IsSetPassword() bool {
   return p.Password != nil
+}
+
+func (p *OpenSessionReq) IsSetProtocolVersion() bool {
+  return p.ProtocolVersion != nil
 }
 
 func (p *OpenSessionReq) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -1419,6 +1488,16 @@ func (p *OpenSessionReq) Read(ctx context.Context, iprot thrift.TProtocol) error
     case 2:
       if fieldTypeId == thrift.STRING {
         if err := p.ReadField2(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 3:
+      if fieldTypeId == thrift.I32 {
+        if err := p.ReadField3(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -1459,12 +1538,22 @@ func (p *OpenSessionReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol
   return nil
 }
 
+func (p *OpenSessionReq)  ReadField3(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadI32(ctx); err != nil {
+  return thrift.PrependError("error reading field 3: ", err)
+} else {
+  p.ProtocolVersion = &v
+}
+  return nil
+}
+
 func (p *OpenSessionReq) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "OpenSessionReq"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
   if p != nil {
     if err := p.writeField1(ctx, oprot); err != nil { return err }
     if err := p.writeField2(ctx, oprot); err != nil { return err }
+    if err := p.writeField3(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -1497,6 +1586,18 @@ func (p *OpenSessionReq) writeField2(ctx context.Context, oprot thrift.TProtocol
   return err
 }
 
+func (p *OpenSessionReq) writeField3(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetProtocolVersion() {
+    if err := oprot.WriteFieldBegin(ctx, "protocolVersion", thrift.I32, 3); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 3:protocolVersion: ", p), err) }
+    if err := oprot.WriteI32(ctx, int32(*p.ProtocolVersion)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.protocolVersion (3) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 3:protocolVersion: ", p), err) }
+  }
+  return err
+}
+
 func (p *OpenSessionReq) Equals(other *OpenSessionReq) bool {
   if p == other {
     return true
@@ -1514,6 +1615,12 @@ func (p *OpenSessionReq) Equals(other *OpenSessionReq) bool {
       return false
     }
     if (*p.Password) != (*other.Password) { return false }
+  }
+  if p.ProtocolVersion != other.ProtocolVersion {
+    if p.ProtocolVersion == nil || other.ProtocolVersion == nil {
+      return false
+    }
+    if (*p.ProtocolVersion) != (*other.ProtocolVersion) { return false }
   }
   return true
 }
@@ -10442,6 +10549,9 @@ func (p *ExecuteSqlReq) String() string {
 //  - Usernames
 //  - UserTypes
 //  - Auths
+//  - HasRowKey
+//  - ColumnRoles
+//  - RetainAllNullRows
 type ExecuteSqlResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
   Type SqlType `thrift:"type,2,required" db:"type" json:"type"`
@@ -10476,6 +10586,9 @@ type ExecuteSqlResp struct {
   Usernames []string `thrift:"usernames,31" db:"usernames" json:"usernames,omitempty"`
   UserTypes []UserType `thrift:"userTypes,32" db:"userTypes" json:"userTypes,omitempty"`
   Auths [][]AuthType `thrift:"auths,33" db:"auths" json:"auths,omitempty"`
+  HasRowKey *bool `thrift:"hasRowKey,34" db:"hasRowKey" json:"hasRowKey,omitempty"`
+  ColumnRoles []ColumnRole `thrift:"columnRoles,35" db:"columnRoles" json:"columnRoles,omitempty"`
+  RetainAllNullRows *bool `thrift:"retainAllNullRows,36" db:"retainAllNullRows" json:"retainAllNullRows,omitempty"`
 }
 
 func NewExecuteSqlResp() *ExecuteSqlResp {
@@ -10678,6 +10791,25 @@ var ExecuteSqlResp_Auths_DEFAULT [][]AuthType
 func (p *ExecuteSqlResp) GetAuths() [][]AuthType {
   return p.Auths
 }
+var ExecuteSqlResp_HasRowKey_DEFAULT bool
+func (p *ExecuteSqlResp) GetHasRowKey() bool {
+  if !p.IsSetHasRowKey() {
+    return ExecuteSqlResp_HasRowKey_DEFAULT
+  }
+return *p.HasRowKey
+}
+var ExecuteSqlResp_ColumnRoles_DEFAULT []ColumnRole
+
+func (p *ExecuteSqlResp) GetColumnRoles() []ColumnRole {
+  return p.ColumnRoles
+}
+var ExecuteSqlResp_RetainAllNullRows_DEFAULT bool
+func (p *ExecuteSqlResp) GetRetainAllNullRows() bool {
+  if !p.IsSetRetainAllNullRows() {
+    return ExecuteSqlResp_RetainAllNullRows_DEFAULT
+  }
+return *p.RetainAllNullRows
+}
 func (p *ExecuteSqlResp) IsSetStatus() bool {
   return p.Status != nil
 }
@@ -10804,6 +10936,18 @@ func (p *ExecuteSqlResp) IsSetUserTypes() bool {
 
 func (p *ExecuteSqlResp) IsSetAuths() bool {
   return p.Auths != nil
+}
+
+func (p *ExecuteSqlResp) IsSetHasRowKey() bool {
+  return p.HasRowKey != nil
+}
+
+func (p *ExecuteSqlResp) IsSetColumnRoles() bool {
+  return p.ColumnRoles != nil
+}
+
+func (p *ExecuteSqlResp) IsSetRetainAllNullRows() bool {
+  return p.RetainAllNullRows != nil
 }
 
 func (p *ExecuteSqlResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -11146,6 +11290,36 @@ func (p *ExecuteSqlResp) Read(ctx context.Context, iprot thrift.TProtocol) error
     case 33:
       if fieldTypeId == thrift.LIST {
         if err := p.ReadField33(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 34:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField34(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 35:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField35(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 36:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField36(ctx, iprot); err != nil {
           return err
         }
       } else {
@@ -11709,6 +11883,47 @@ var _elem185 AuthType
   return nil
 }
 
+func (p *ExecuteSqlResp)  ReadField34(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 34: ", err)
+} else {
+  p.HasRowKey = &v
+}
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField35(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]ColumnRole, 0, size)
+  p.ColumnRoles =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem186 ColumnRole
+    if v, err := iprot.ReadI32(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    temp := ColumnRole(v)
+    _elem186 = temp
+}
+    p.ColumnRoles = append(p.ColumnRoles, _elem186)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteSqlResp)  ReadField36(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 36: ", err)
+} else {
+  p.RetainAllNullRows = &v
+}
+  return nil
+}
+
 func (p *ExecuteSqlResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "ExecuteSqlResp"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
@@ -11746,6 +11961,9 @@ func (p *ExecuteSqlResp) Write(ctx context.Context, oprot thrift.TProtocol) erro
     if err := p.writeField31(ctx, oprot); err != nil { return err }
     if err := p.writeField32(ctx, oprot); err != nil { return err }
     if err := p.writeField33(ctx, oprot); err != nil { return err }
+    if err := p.writeField34(ctx, oprot); err != nil { return err }
+    if err := p.writeField35(ctx, oprot); err != nil { return err }
+    if err := p.writeField36(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -12307,6 +12525,50 @@ func (p *ExecuteSqlResp) writeField33(ctx context.Context, oprot thrift.TProtoco
   return err
 }
 
+func (p *ExecuteSqlResp) writeField34(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetHasRowKey() {
+    if err := oprot.WriteFieldBegin(ctx, "hasRowKey", thrift.BOOL, 34); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 34:hasRowKey: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(*p.HasRowKey)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.hasRowKey (34) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 34:hasRowKey: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField35(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetColumnRoles() {
+    if err := oprot.WriteFieldBegin(ctx, "columnRoles", thrift.LIST, 35); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 35:columnRoles: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.I32, len(p.ColumnRoles)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.ColumnRoles {
+      if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 35:columnRoles: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteSqlResp) writeField36(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetRetainAllNullRows() {
+    if err := oprot.WriteFieldBegin(ctx, "retainAllNullRows", thrift.BOOL, 36); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 36:retainAllNullRows: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(*p.RetainAllNullRows)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.retainAllNullRows (36) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 36:retainAllNullRows: ", p), err) }
+  }
+  return err
+}
+
 func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   if p == other {
     return true
@@ -12317,22 +12579,22 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   if p.Type != other.Type { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src186 := other.Paths[i]
-    if _tgt != _src186 { return false }
+    _src187 := other.Paths[i]
+    if _tgt != _src187 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src187 := other.TagsList[i]
-    if len(_tgt) != len(_src187) { return false }
+    _src188 := other.TagsList[i]
+    if len(_tgt) != len(_src188) { return false }
     for k, _tgt := range _tgt {
-      _src188 := _src187[k]
-      if _tgt != _src188 { return false }
+      _src189 := _src188[k]
+      if _tgt != _src189 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src189 := other.DataTypeList[i]
-    if _tgt != _src189 { return false }
+    _src190 := other.DataTypeList[i]
+    if _tgt != _src190 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
   if bytes.Compare(p.Keys, other.Keys) != 0 { return false }
@@ -12387,24 +12649,24 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   }
   if len(p.IginxInfos) != len(other.IginxInfos) { return false }
   for i, _tgt := range p.IginxInfos {
-    _src190 := other.IginxInfos[i]
-    if !_tgt.Equals(_src190) { return false }
+    _src191 := other.IginxInfos[i]
+    if !_tgt.Equals(_src191) { return false }
   }
   if len(p.StorageEngineInfos) != len(other.StorageEngineInfos) { return false }
   for i, _tgt := range p.StorageEngineInfos {
-    _src191 := other.StorageEngineInfos[i]
-    if !_tgt.Equals(_src191) { return false }
+    _src192 := other.StorageEngineInfos[i]
+    if !_tgt.Equals(_src192) { return false }
   }
   if len(p.MetaStorageInfos) != len(other.MetaStorageInfos) { return false }
   for i, _tgt := range p.MetaStorageInfos {
-    _src192 := other.MetaStorageInfos[i]
-    if !_tgt.Equals(_src192) { return false }
+    _src193 := other.MetaStorageInfos[i]
+    if !_tgt.Equals(_src193) { return false }
   }
   if !p.LocalMetaStorageInfo.Equals(other.LocalMetaStorageInfo) { return false }
   if len(p.RegisterTaskInfos) != len(other.RegisterTaskInfos) { return false }
   for i, _tgt := range p.RegisterTaskInfos {
-    _src193 := other.RegisterTaskInfos[i]
-    if !_tgt.Equals(_src193) { return false }
+    _src194 := other.RegisterTaskInfos[i]
+    if !_tgt.Equals(_src194) { return false }
   }
   if p.JobId != other.JobId {
     if p.JobId == nil || other.JobId == nil {
@@ -12420,11 +12682,11 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   }
   if len(p.JobStateMap) != len(other.JobStateMap) { return false }
   for k, _tgt := range p.JobStateMap {
-    _src194 := other.JobStateMap[k]
-    if len(_tgt) != len(_src194) { return false }
+    _src195 := other.JobStateMap[k]
+    if len(_tgt) != len(_src195) { return false }
     for i, _tgt := range _tgt {
-      _src195 := _src194[i]
-      if _tgt != _src195 { return false }
+      _src196 := _src195[i]
+      if _tgt != _src196 { return false }
     }
   }
   if p.JobYamlPath != other.JobYamlPath {
@@ -12435,8 +12697,8 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   }
   if len(p.Configs) != len(other.Configs) { return false }
   for k, _tgt := range p.Configs {
-    _src196 := other.Configs[k]
-    if _tgt != _src196 { return false }
+    _src197 := other.Configs[k]
+    if _tgt != _src197 { return false }
   }
   if p.LoadCsvPath != other.LoadCsvPath {
     if p.LoadCsvPath == nil || other.LoadCsvPath == nil {
@@ -12446,13 +12708,13 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   }
   if len(p.SessionIDList) != len(other.SessionIDList) { return false }
   for i, _tgt := range p.SessionIDList {
-    _src197 := other.SessionIDList[i]
-    if _tgt != _src197 { return false }
+    _src198 := other.SessionIDList[i]
+    if _tgt != _src198 { return false }
   }
   if len(p.Rules) != len(other.Rules) { return false }
   for k, _tgt := range p.Rules {
-    _src198 := other.Rules[k]
-    if _tgt != _src198 { return false }
+    _src199 := other.Rules[k]
+    if _tgt != _src199 { return false }
   }
   if p.UDFModulePath != other.UDFModulePath {
     if p.UDFModulePath == nil || other.UDFModulePath == nil {
@@ -12462,22 +12724,39 @@ func (p *ExecuteSqlResp) Equals(other *ExecuteSqlResp) bool {
   }
   if len(p.Usernames) != len(other.Usernames) { return false }
   for i, _tgt := range p.Usernames {
-    _src199 := other.Usernames[i]
-    if _tgt != _src199 { return false }
+    _src200 := other.Usernames[i]
+    if _tgt != _src200 { return false }
   }
   if len(p.UserTypes) != len(other.UserTypes) { return false }
   for i, _tgt := range p.UserTypes {
-    _src200 := other.UserTypes[i]
-    if _tgt != _src200 { return false }
+    _src201 := other.UserTypes[i]
+    if _tgt != _src201 { return false }
   }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src201 := other.Auths[i]
-    if len(_tgt) != len(_src201) { return false }
+    _src202 := other.Auths[i]
+    if len(_tgt) != len(_src202) { return false }
     for i, _tgt := range _tgt {
-      _src202 := _src201[i]
-      if _tgt != _src202 { return false }
+      _src203 := _src202[i]
+      if _tgt != _src203 { return false }
     }
+  }
+  if p.HasRowKey != other.HasRowKey {
+    if p.HasRowKey == nil || other.HasRowKey == nil {
+      return false
+    }
+    if (*p.HasRowKey) != (*other.HasRowKey) { return false }
+  }
+  if len(p.ColumnRoles) != len(other.ColumnRoles) { return false }
+  for i, _tgt := range p.ColumnRoles {
+    _src204 := other.ColumnRoles[i]
+    if _tgt != _src204 { return false }
+  }
+  if p.RetainAllNullRows != other.RetainAllNullRows {
+    if p.RetainAllNullRows == nil || other.RetainAllNullRows == nil {
+      return false
+    }
+    if (*p.RetainAllNullRows) != (*other.RetainAllNullRows) { return false }
   }
   return true
 }
@@ -12646,14 +12925,14 @@ func (p *UpdateUserReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol)
   tSet := make([]AuthType, 0, size)
   p.Auths =  tSet
   for i := 0; i < size; i ++ {
-var _elem203 AuthType
+var _elem205 AuthType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := AuthType(v)
-    _elem203 = temp
+    _elem205 = temp
 }
-    p.Auths = append(p.Auths, _elem203)
+    p.Auths = append(p.Auths, _elem205)
   }
   if err := iprot.ReadSetEnd(ctx); err != nil {
     return thrift.PrependError("error reading set end: ", err)
@@ -12755,8 +13034,8 @@ func (p *UpdateUserReq) Equals(other *UpdateUserReq) bool {
   }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src204 := other.Auths[i]
-    if _tgt != _src204 { return false }
+    _src206 := other.Auths[i]
+    if _tgt != _src206 { return false }
   }
   return true
 }
@@ -12923,14 +13202,14 @@ func (p *AddUserReq)  ReadField4(ctx context.Context, iprot thrift.TProtocol) er
   tSet := make([]AuthType, 0, size)
   p.Auths =  tSet
   for i := 0; i < size; i ++ {
-var _elem205 AuthType
+var _elem207 AuthType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := AuthType(v)
-    _elem205 = temp
+    _elem207 = temp
 }
-    p.Auths = append(p.Auths, _elem205)
+    p.Auths = append(p.Auths, _elem207)
   }
   if err := iprot.ReadSetEnd(ctx); err != nil {
     return thrift.PrependError("error reading set end: ", err)
@@ -13023,8 +13302,8 @@ func (p *AddUserReq) Equals(other *AddUserReq) bool {
   if p.Password != other.Password { return false }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src206 := other.Auths[i]
-    if _tgt != _src206 { return false }
+    _src208 := other.Auths[i]
+    if _tgt != _src208 { return false }
   }
   return true
 }
@@ -13279,13 +13558,13 @@ func (p *GetUserReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) er
   tSlice := make([]string, 0, size)
   p.Usernames =  tSlice
   for i := 0; i < size; i ++ {
-var _elem207 string
+var _elem209 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem207 = v
+    _elem209 = v
 }
-    p.Usernames = append(p.Usernames, _elem207)
+    p.Usernames = append(p.Usernames, _elem209)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13346,8 +13625,8 @@ func (p *GetUserReq) Equals(other *GetUserReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Usernames) != len(other.Usernames) { return false }
   for i, _tgt := range p.Usernames {
-    _src208 := other.Usernames[i]
-    if _tgt != _src208 { return false }
+    _src210 := other.Usernames[i]
+    if _tgt != _src210 { return false }
   }
   return true
 }
@@ -13502,13 +13781,13 @@ func (p *GetUserResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]string, 0, size)
   p.Usernames =  tSlice
   for i := 0; i < size; i ++ {
-var _elem209 string
+var _elem211 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem209 = v
+    _elem211 = v
 }
-    p.Usernames = append(p.Usernames, _elem209)
+    p.Usernames = append(p.Usernames, _elem211)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13524,14 +13803,14 @@ func (p *GetUserResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]UserType, 0, size)
   p.UserTypes =  tSlice
   for i := 0; i < size; i ++ {
-var _elem210 UserType
+var _elem212 UserType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := UserType(v)
-    _elem210 = temp
+    _elem212 = temp
 }
-    p.UserTypes = append(p.UserTypes, _elem210)
+    p.UserTypes = append(p.UserTypes, _elem212)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13552,21 +13831,21 @@ func (p *GetUserResp)  ReadField4(ctx context.Context, iprot thrift.TProtocol) e
       return thrift.PrependError("error reading set begin: ", err)
     }
     tSet := make([]AuthType, 0, size)
-    _elem211 :=  tSet
+    _elem213 :=  tSet
     for i := 0; i < size; i ++ {
-var _elem212 AuthType
+var _elem214 AuthType
       if v, err := iprot.ReadI32(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
       temp := AuthType(v)
-      _elem212 = temp
+      _elem214 = temp
 }
-      _elem211 = append(_elem211, _elem212)
+      _elem213 = append(_elem213, _elem214)
     }
     if err := iprot.ReadSetEnd(ctx); err != nil {
       return thrift.PrependError("error reading set end: ", err)
     }
-    p.Auths = append(p.Auths, _elem211)
+    p.Auths = append(p.Auths, _elem213)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -13688,21 +13967,21 @@ func (p *GetUserResp) Equals(other *GetUserResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Usernames) != len(other.Usernames) { return false }
   for i, _tgt := range p.Usernames {
-    _src213 := other.Usernames[i]
-    if _tgt != _src213 { return false }
+    _src215 := other.Usernames[i]
+    if _tgt != _src215 { return false }
   }
   if len(p.UserTypes) != len(other.UserTypes) { return false }
   for i, _tgt := range p.UserTypes {
-    _src214 := other.UserTypes[i]
-    if _tgt != _src214 { return false }
+    _src216 := other.UserTypes[i]
+    if _tgt != _src216 { return false }
   }
   if len(p.Auths) != len(other.Auths) { return false }
   for i, _tgt := range p.Auths {
-    _src215 := other.Auths[i]
-    if len(_tgt) != len(_src215) { return false }
+    _src217 := other.Auths[i]
+    if len(_tgt) != len(_src217) { return false }
     for i, _tgt := range _tgt {
-      _src216 := _src215[i]
-      if _tgt != _src216 { return false }
+      _src218 := _src217[i]
+      if _tgt != _src218 { return false }
     }
   }
   return true
@@ -14892,11 +15171,11 @@ func (p *GetClusterInfoResp)  ReadField2(ctx context.Context, iprot thrift.TProt
   tSlice := make([]*IginxInfo, 0, size)
   p.IginxInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem217 := &IginxInfo{}
-    if err := _elem217.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem217), err)
+    _elem219 := &IginxInfo{}
+    if err := _elem219.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem219), err)
     }
-    p.IginxInfos = append(p.IginxInfos, _elem217)
+    p.IginxInfos = append(p.IginxInfos, _elem219)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -14912,11 +15191,11 @@ func (p *GetClusterInfoResp)  ReadField3(ctx context.Context, iprot thrift.TProt
   tSlice := make([]*StorageEngineInfo, 0, size)
   p.StorageEngineInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem218 := &StorageEngineInfo{}
-    if err := _elem218.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem218), err)
+    _elem220 := &StorageEngineInfo{}
+    if err := _elem220.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem220), err)
     }
-    p.StorageEngineInfos = append(p.StorageEngineInfos, _elem218)
+    p.StorageEngineInfos = append(p.StorageEngineInfos, _elem220)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -14932,11 +15211,11 @@ func (p *GetClusterInfoResp)  ReadField4(ctx context.Context, iprot thrift.TProt
   tSlice := make([]*MetaStorageInfo, 0, size)
   p.MetaStorageInfos =  tSlice
   for i := 0; i < size; i ++ {
-    _elem219 := &MetaStorageInfo{}
-    if err := _elem219.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem219), err)
+    _elem221 := &MetaStorageInfo{}
+    if err := _elem221.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem221), err)
     }
-    p.MetaStorageInfos = append(p.MetaStorageInfos, _elem219)
+    p.MetaStorageInfos = append(p.MetaStorageInfos, _elem221)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -15065,18 +15344,18 @@ func (p *GetClusterInfoResp) Equals(other *GetClusterInfoResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.IginxInfos) != len(other.IginxInfos) { return false }
   for i, _tgt := range p.IginxInfos {
-    _src220 := other.IginxInfos[i]
-    if !_tgt.Equals(_src220) { return false }
+    _src222 := other.IginxInfos[i]
+    if !_tgt.Equals(_src222) { return false }
   }
   if len(p.StorageEngineInfos) != len(other.StorageEngineInfos) { return false }
   for i, _tgt := range p.StorageEngineInfos {
-    _src221 := other.StorageEngineInfos[i]
-    if !_tgt.Equals(_src221) { return false }
+    _src223 := other.StorageEngineInfos[i]
+    if !_tgt.Equals(_src223) { return false }
   }
   if len(p.MetaStorageInfos) != len(other.MetaStorageInfos) { return false }
   for i, _tgt := range p.MetaStorageInfos {
-    _src222 := other.MetaStorageInfos[i]
-    if !_tgt.Equals(_src222) { return false }
+    _src224 := other.MetaStorageInfos[i]
+    if !_tgt.Equals(_src224) { return false }
   }
   if !p.LocalMetaStorageInfo.Equals(other.LocalMetaStorageInfo) { return false }
   return true
@@ -15350,6 +15629,9 @@ func (p *ExecuteStatementReq) String() string {
 //  - WarningMsg
 //  - ExportStreamDir
 //  - ExportCSV
+//  - HasRowKey
+//  - ColumnRoles
+//  - RetainAllNullRows
 type ExecuteStatementResp struct {
   Status *Status `thrift:"status,1,required" db:"status" json:"status"`
   Type SqlType `thrift:"type,2,required" db:"type" json:"type"`
@@ -15361,6 +15643,9 @@ type ExecuteStatementResp struct {
   WarningMsg *string `thrift:"warningMsg,8" db:"warningMsg" json:"warningMsg,omitempty"`
   ExportStreamDir *string `thrift:"exportStreamDir,9" db:"exportStreamDir" json:"exportStreamDir,omitempty"`
   ExportCSV *ExportCSV `thrift:"exportCSV,10" db:"exportCSV" json:"exportCSV,omitempty"`
+  HasRowKey *bool `thrift:"hasRowKey,11" db:"hasRowKey" json:"hasRowKey,omitempty"`
+  ColumnRoles []ColumnRole `thrift:"columnRoles,12" db:"columnRoles" json:"columnRoles,omitempty"`
+  RetainAllNullRows *bool `thrift:"retainAllNullRows,13" db:"retainAllNullRows" json:"retainAllNullRows,omitempty"`
 }
 
 func NewExecuteStatementResp() *ExecuteStatementResp {
@@ -15428,6 +15713,25 @@ func (p *ExecuteStatementResp) GetExportCSV() *ExportCSV {
   }
 return p.ExportCSV
 }
+var ExecuteStatementResp_HasRowKey_DEFAULT bool
+func (p *ExecuteStatementResp) GetHasRowKey() bool {
+  if !p.IsSetHasRowKey() {
+    return ExecuteStatementResp_HasRowKey_DEFAULT
+  }
+return *p.HasRowKey
+}
+var ExecuteStatementResp_ColumnRoles_DEFAULT []ColumnRole
+
+func (p *ExecuteStatementResp) GetColumnRoles() []ColumnRole {
+  return p.ColumnRoles
+}
+var ExecuteStatementResp_RetainAllNullRows_DEFAULT bool
+func (p *ExecuteStatementResp) GetRetainAllNullRows() bool {
+  if !p.IsSetRetainAllNullRows() {
+    return ExecuteStatementResp_RetainAllNullRows_DEFAULT
+  }
+return *p.RetainAllNullRows
+}
 func (p *ExecuteStatementResp) IsSetStatus() bool {
   return p.Status != nil
 }
@@ -15462,6 +15766,18 @@ func (p *ExecuteStatementResp) IsSetExportStreamDir() bool {
 
 func (p *ExecuteStatementResp) IsSetExportCSV() bool {
   return p.ExportCSV != nil
+}
+
+func (p *ExecuteStatementResp) IsSetHasRowKey() bool {
+  return p.HasRowKey != nil
+}
+
+func (p *ExecuteStatementResp) IsSetColumnRoles() bool {
+  return p.ColumnRoles != nil
+}
+
+func (p *ExecuteStatementResp) IsSetRetainAllNullRows() bool {
+  return p.RetainAllNullRows != nil
 }
 
 func (p *ExecuteStatementResp) Read(ctx context.Context, iprot thrift.TProtocol) error {
@@ -15581,6 +15897,36 @@ func (p *ExecuteStatementResp) Read(ctx context.Context, iprot thrift.TProtocol)
           return err
         }
       }
+    case 11:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField11(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 12:
+      if fieldTypeId == thrift.LIST {
+        if err := p.ReadField12(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
+    case 13:
+      if fieldTypeId == thrift.BOOL {
+        if err := p.ReadField13(ctx, iprot); err != nil {
+          return err
+        }
+      } else {
+        if err := iprot.Skip(ctx, fieldTypeId); err != nil {
+          return err
+        }
+      }
     default:
       if err := iprot.Skip(ctx, fieldTypeId); err != nil {
         return err
@@ -15637,13 +15983,13 @@ func (p *ExecuteStatementResp)  ReadField4(ctx context.Context, iprot thrift.TPr
   tSlice := make([]string, 0, size)
   p.Columns =  tSlice
   for i := 0; i < size; i ++ {
-var _elem223 string
+var _elem225 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem223 = v
+    _elem225 = v
 }
-    p.Columns = append(p.Columns, _elem223)
+    p.Columns = append(p.Columns, _elem225)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -15664,26 +16010,26 @@ func (p *ExecuteStatementResp)  ReadField5(ctx context.Context, iprot thrift.TPr
       return thrift.PrependError("error reading map begin: ", err)
     }
     tMap := make(map[string]string, size)
-    _elem224 :=  tMap
+    _elem226 :=  tMap
     for i := 0; i < size; i ++ {
-var _key225 string
+var _key227 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _key225 = v
+      _key227 = v
 }
-var _val226 string
+var _val228 string
       if v, err := iprot.ReadString(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _val226 = v
+      _val228 = v
 }
-      _elem224[_key225] = _val226
+      _elem226[_key227] = _val228
     }
     if err := iprot.ReadMapEnd(ctx); err != nil {
       return thrift.PrependError("error reading map end: ", err)
     }
-    p.TagsList = append(p.TagsList, _elem224)
+    p.TagsList = append(p.TagsList, _elem226)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -15699,14 +16045,14 @@ func (p *ExecuteStatementResp)  ReadField6(ctx context.Context, iprot thrift.TPr
   tSlice := make([]DataType, 0, size)
   p.DataTypeList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem227 DataType
+var _elem229 DataType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := DataType(v)
-    _elem227 = temp
+    _elem229 = temp
 }
-    p.DataTypeList = append(p.DataTypeList, _elem227)
+    p.DataTypeList = append(p.DataTypeList, _elem229)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -15748,6 +16094,47 @@ func (p *ExecuteStatementResp)  ReadField10(ctx context.Context, iprot thrift.TP
   return nil
 }
 
+func (p *ExecuteStatementResp)  ReadField11(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 11: ", err)
+} else {
+  p.HasRowKey = &v
+}
+  return nil
+}
+
+func (p *ExecuteStatementResp)  ReadField12(ctx context.Context, iprot thrift.TProtocol) error {
+  _, size, err := iprot.ReadListBegin(ctx)
+  if err != nil {
+    return thrift.PrependError("error reading list begin: ", err)
+  }
+  tSlice := make([]ColumnRole, 0, size)
+  p.ColumnRoles =  tSlice
+  for i := 0; i < size; i ++ {
+var _elem230 ColumnRole
+    if v, err := iprot.ReadI32(ctx); err != nil {
+    return thrift.PrependError("error reading field 0: ", err)
+} else {
+    temp := ColumnRole(v)
+    _elem230 = temp
+}
+    p.ColumnRoles = append(p.ColumnRoles, _elem230)
+  }
+  if err := iprot.ReadListEnd(ctx); err != nil {
+    return thrift.PrependError("error reading list end: ", err)
+  }
+  return nil
+}
+
+func (p *ExecuteStatementResp)  ReadField13(ctx context.Context, iprot thrift.TProtocol) error {
+  if v, err := iprot.ReadBool(ctx); err != nil {
+  return thrift.PrependError("error reading field 13: ", err)
+} else {
+  p.RetainAllNullRows = &v
+}
+  return nil
+}
+
 func (p *ExecuteStatementResp) Write(ctx context.Context, oprot thrift.TProtocol) error {
   if err := oprot.WriteStructBegin(ctx, "ExecuteStatementResp"); err != nil {
     return thrift.PrependError(fmt.Sprintf("%T write struct begin error: ", p), err) }
@@ -15762,6 +16149,9 @@ func (p *ExecuteStatementResp) Write(ctx context.Context, oprot thrift.TProtocol
     if err := p.writeField8(ctx, oprot); err != nil { return err }
     if err := p.writeField9(ctx, oprot); err != nil { return err }
     if err := p.writeField10(ctx, oprot); err != nil { return err }
+    if err := p.writeField11(ctx, oprot); err != nil { return err }
+    if err := p.writeField12(ctx, oprot); err != nil { return err }
+    if err := p.writeField13(ctx, oprot); err != nil { return err }
   }
   if err := oprot.WriteFieldStop(ctx); err != nil {
     return thrift.PrependError("write field stop error: ", err) }
@@ -15923,6 +16313,50 @@ func (p *ExecuteStatementResp) writeField10(ctx context.Context, oprot thrift.TP
   return err
 }
 
+func (p *ExecuteStatementResp) writeField11(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetHasRowKey() {
+    if err := oprot.WriteFieldBegin(ctx, "hasRowKey", thrift.BOOL, 11); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 11:hasRowKey: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(*p.HasRowKey)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.hasRowKey (11) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 11:hasRowKey: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteStatementResp) writeField12(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetColumnRoles() {
+    if err := oprot.WriteFieldBegin(ctx, "columnRoles", thrift.LIST, 12); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 12:columnRoles: ", p), err) }
+    if err := oprot.WriteListBegin(ctx, thrift.I32, len(p.ColumnRoles)); err != nil {
+      return thrift.PrependError("error writing list begin: ", err)
+    }
+    for _, v := range p.ColumnRoles {
+      if err := oprot.WriteI32(ctx, int32(v)); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T. (0) field write error: ", p), err) }
+    }
+    if err := oprot.WriteListEnd(ctx); err != nil {
+      return thrift.PrependError("error writing list end: ", err)
+    }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 12:columnRoles: ", p), err) }
+  }
+  return err
+}
+
+func (p *ExecuteStatementResp) writeField13(ctx context.Context, oprot thrift.TProtocol) (err error) {
+  if p.IsSetRetainAllNullRows() {
+    if err := oprot.WriteFieldBegin(ctx, "retainAllNullRows", thrift.BOOL, 13); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field begin error 13:retainAllNullRows: ", p), err) }
+    if err := oprot.WriteBool(ctx, bool(*p.RetainAllNullRows)); err != nil {
+    return thrift.PrependError(fmt.Sprintf("%T.retainAllNullRows (13) field write error: ", p), err) }
+    if err := oprot.WriteFieldEnd(ctx); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T write field end error 13:retainAllNullRows: ", p), err) }
+  }
+  return err
+}
+
 func (p *ExecuteStatementResp) Equals(other *ExecuteStatementResp) bool {
   if p == other {
     return true
@@ -15939,22 +16373,22 @@ func (p *ExecuteStatementResp) Equals(other *ExecuteStatementResp) bool {
   }
   if len(p.Columns) != len(other.Columns) { return false }
   for i, _tgt := range p.Columns {
-    _src228 := other.Columns[i]
-    if _tgt != _src228 { return false }
+    _src231 := other.Columns[i]
+    if _tgt != _src231 { return false }
   }
   if len(p.TagsList) != len(other.TagsList) { return false }
   for i, _tgt := range p.TagsList {
-    _src229 := other.TagsList[i]
-    if len(_tgt) != len(_src229) { return false }
+    _src232 := other.TagsList[i]
+    if len(_tgt) != len(_src232) { return false }
     for k, _tgt := range _tgt {
-      _src230 := _src229[k]
-      if _tgt != _src230 { return false }
+      _src233 := _src232[k]
+      if _tgt != _src233 { return false }
     }
   }
   if len(p.DataTypeList) != len(other.DataTypeList) { return false }
   for i, _tgt := range p.DataTypeList {
-    _src231 := other.DataTypeList[i]
-    if _tgt != _src231 { return false }
+    _src234 := other.DataTypeList[i]
+    if _tgt != _src234 { return false }
   }
   if !p.QueryDataSet.Equals(other.QueryDataSet) { return false }
   if p.WarningMsg != other.WarningMsg {
@@ -15970,6 +16404,23 @@ func (p *ExecuteStatementResp) Equals(other *ExecuteStatementResp) bool {
     if (*p.ExportStreamDir) != (*other.ExportStreamDir) { return false }
   }
   if !p.ExportCSV.Equals(other.ExportCSV) { return false }
+  if p.HasRowKey != other.HasRowKey {
+    if p.HasRowKey == nil || other.HasRowKey == nil {
+      return false
+    }
+    if (*p.HasRowKey) != (*other.HasRowKey) { return false }
+  }
+  if len(p.ColumnRoles) != len(other.ColumnRoles) { return false }
+  for i, _tgt := range p.ColumnRoles {
+    _src235 := other.ColumnRoles[i]
+    if _tgt != _src235 { return false }
+  }
+  if p.RetainAllNullRows != other.RetainAllNullRows {
+    if p.RetainAllNullRows == nil || other.RetainAllNullRows == nil {
+      return false
+    }
+    if (*p.RetainAllNullRows) != (*other.RetainAllNullRows) { return false }
+  }
   return true
 }
 
@@ -16424,13 +16875,13 @@ func (p *QueryDataSetV2)  ReadField1(ctx context.Context, iprot thrift.TProtocol
   tSlice := make([][]byte, 0, size)
   p.ValuesList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem232 []byte
+var _elem236 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem232 = v
+    _elem236 = v
 }
-    p.ValuesList = append(p.ValuesList, _elem232)
+    p.ValuesList = append(p.ValuesList, _elem236)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -16446,13 +16897,13 @@ func (p *QueryDataSetV2)  ReadField2(ctx context.Context, iprot thrift.TProtocol
   tSlice := make([][]byte, 0, size)
   p.BitmapList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem233 []byte
+var _elem237 []byte
     if v, err := iprot.ReadBinary(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem233 = v
+    _elem237 = v
 }
-    p.BitmapList = append(p.BitmapList, _elem233)
+    p.BitmapList = append(p.BitmapList, _elem237)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -16518,13 +16969,13 @@ func (p *QueryDataSetV2) Equals(other *QueryDataSetV2) bool {
   }
   if len(p.ValuesList) != len(other.ValuesList) { return false }
   for i, _tgt := range p.ValuesList {
-    _src234 := other.ValuesList[i]
-    if bytes.Compare(_tgt, _src234) != 0 { return false }
+    _src238 := other.ValuesList[i]
+    if bytes.Compare(_tgt, _src238) != 0 { return false }
   }
   if len(p.BitmapList) != len(other.BitmapList) { return false }
   for i, _tgt := range p.BitmapList {
-    _src235 := other.BitmapList[i]
-    if bytes.Compare(_tgt, _src235) != 0 { return false }
+    _src239 := other.BitmapList[i]
+    if bytes.Compare(_tgt, _src239) != 0 { return false }
   }
   return true
 }
@@ -17472,13 +17923,13 @@ func (p *LoadCSVResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]string, 0, size)
   p.Columns =  tSlice
   for i := 0; i < size; i ++ {
-var _elem236 string
+var _elem240 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem236 = v
+    _elem240 = v
 }
-    p.Columns = append(p.Columns, _elem236)
+    p.Columns = append(p.Columns, _elem240)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -17584,8 +18035,8 @@ func (p *LoadCSVResp) Equals(other *LoadCSVResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Columns) != len(other.Columns) { return false }
   for i, _tgt := range p.Columns {
-    _src237 := other.Columns[i]
-    if _tgt != _src237 { return false }
+    _src241 := other.Columns[i]
+    if _tgt != _src241 { return false }
   }
   if p.RecordsNum != other.RecordsNum {
     if p.RecordsNum == nil || other.RecordsNum == nil {
@@ -18263,13 +18714,13 @@ func (p *TaskInfo)  ReadField4(ctx context.Context, iprot thrift.TProtocol) erro
   tSlice := make([]string, 0, size)
   p.SqlList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem238 string
+var _elem242 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem238 = v
+    _elem242 = v
 }
-    p.SqlList = append(p.SqlList, _elem238)
+    p.SqlList = append(p.SqlList, _elem242)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -18405,8 +18856,8 @@ func (p *TaskInfo) Equals(other *TaskInfo) bool {
   }
   if len(p.SqlList) != len(other.SqlList) { return false }
   for i, _tgt := range p.SqlList {
-    _src239 := other.SqlList[i]
-    if _tgt != _src239 { return false }
+    _src243 := other.SqlList[i]
+    if _tgt != _src243 { return false }
   }
   if p.PyTaskName != other.PyTaskName {
     if p.PyTaskName == nil || other.PyTaskName == nil {
@@ -18638,11 +19089,11 @@ func (p *CommitTransformJobReq)  ReadField2(ctx context.Context, iprot thrift.TP
   tSlice := make([]*TaskInfo, 0, size)
   p.TaskList =  tSlice
   for i := 0; i < size; i ++ {
-    _elem240 := &TaskInfo{}
-    if err := _elem240.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem240), err)
+    _elem244 := &TaskInfo{}
+    if err := _elem244.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem244), err)
     }
-    p.TaskList = append(p.TaskList, _elem240)
+    p.TaskList = append(p.TaskList, _elem244)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -18811,8 +19262,8 @@ func (p *CommitTransformJobReq) Equals(other *CommitTransformJobReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.TaskList) != len(other.TaskList) { return false }
   for i, _tgt := range p.TaskList {
-    _src241 := other.TaskList[i]
-    if !_tgt.Equals(_src241) { return false }
+    _src245 := other.TaskList[i]
+    if !_tgt.Equals(_src245) { return false }
   }
   if p.ExportType != other.ExportType { return false }
   if p.FileName != other.FileName {
@@ -19169,13 +19620,13 @@ func (p *Email)  ReadField6(ctx context.Context, iprot thrift.TProtocol) error {
   tSlice := make([]string, 0, size)
   p.ToAddrs =  tSlice
   for i := 0; i < size; i ++ {
-var _elem242 string
+var _elem246 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem242 = v
+    _elem246 = v
 }
-    p.ToAddrs = append(p.ToAddrs, _elem242)
+    p.ToAddrs = append(p.ToAddrs, _elem246)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -19282,8 +19733,8 @@ func (p *Email) Equals(other *Email) bool {
   if p.FromAddr != other.FromAddr { return false }
   if len(p.ToAddrs) != len(other.ToAddrs) { return false }
   for i, _tgt := range p.ToAddrs {
-    _src243 := other.ToAddrs[i]
-    if _tgt != _src243 { return false }
+    _src247 := other.ToAddrs[i]
+    if _tgt != _src247 { return false }
   }
   return true
 }
@@ -20013,32 +20464,32 @@ func (p *ShowEligibleJobResp)  ReadField2(ctx context.Context, iprot thrift.TPro
   tMap := make(map[JobState][]int64, size)
   p.JobStateMap =  tMap
   for i := 0; i < size; i ++ {
-var _key244 JobState
+var _key248 JobState
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := JobState(v)
-    _key244 = temp
+    _key248 = temp
 }
     _, size, err := iprot.ReadListBegin(ctx)
     if err != nil {
       return thrift.PrependError("error reading list begin: ", err)
     }
     tSlice := make([]int64, 0, size)
-    _val245 :=  tSlice
+    _val249 :=  tSlice
     for i := 0; i < size; i ++ {
-var _elem246 int64
+var _elem250 int64
       if v, err := iprot.ReadI64(ctx); err != nil {
       return thrift.PrependError("error reading field 0: ", err)
 } else {
-      _elem246 = v
+      _elem250 = v
 }
-      _val245 = append(_val245, _elem246)
+      _val249 = append(_val249, _elem250)
     }
     if err := iprot.ReadListEnd(ctx); err != nil {
       return thrift.PrependError("error reading list end: ", err)
     }
-    p.JobStateMap[_key244] = _val245
+    p.JobStateMap[_key248] = _val249
   }
   if err := iprot.ReadMapEnd(ctx); err != nil {
     return thrift.PrependError("error reading map end: ", err)
@@ -20108,11 +20559,11 @@ func (p *ShowEligibleJobResp) Equals(other *ShowEligibleJobResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.JobStateMap) != len(other.JobStateMap) { return false }
   for k, _tgt := range p.JobStateMap {
-    _src247 := other.JobStateMap[k]
-    if len(_tgt) != len(_src247) { return false }
+    _src251 := other.JobStateMap[k]
+    if len(_tgt) != len(_src251) { return false }
     for i, _tgt := range _tgt {
-      _src248 := _src247[i]
-      if _tgt != _src248 { return false }
+      _src252 := _src251[i]
+      if _tgt != _src252 { return false }
     }
   }
   return true
@@ -20461,11 +20912,11 @@ func (p *RegisterTaskReq)  ReadField3(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]*UDFClassPair, 0, size)
   p.UDFClassPairs =  tSlice
   for i := 0; i < size; i ++ {
-    _elem249 := &UDFClassPair{}
-    if err := _elem249.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem249), err)
+    _elem253 := &UDFClassPair{}
+    if err := _elem253.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem253), err)
     }
-    p.UDFClassPairs = append(p.UDFClassPairs, _elem249)
+    p.UDFClassPairs = append(p.UDFClassPairs, _elem253)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -20481,14 +20932,14 @@ func (p *RegisterTaskReq)  ReadField4(ctx context.Context, iprot thrift.TProtoco
   tSlice := make([]UDFType, 0, size)
   p.Types =  tSlice
   for i := 0; i < size; i ++ {
-var _elem250 UDFType
+var _elem254 UDFType
     if v, err := iprot.ReadI32(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
     temp := UDFType(v)
-    _elem250 = temp
+    _elem254 = temp
 }
-    p.Types = append(p.Types, _elem250)
+    p.Types = append(p.Types, _elem254)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -20619,13 +21070,13 @@ func (p *RegisterTaskReq) Equals(other *RegisterTaskReq) bool {
   if p.FilePath != other.FilePath { return false }
   if len(p.UDFClassPairs) != len(other.UDFClassPairs) { return false }
   for i, _tgt := range p.UDFClassPairs {
-    _src251 := other.UDFClassPairs[i]
-    if !_tgt.Equals(_src251) { return false }
+    _src255 := other.UDFClassPairs[i]
+    if !_tgt.Equals(_src255) { return false }
   }
   if len(p.Types) != len(other.Types) { return false }
   for i, _tgt := range p.Types {
-    _src252 := other.Types[i]
-    if _tgt != _src252 { return false }
+    _src256 := other.Types[i]
+    if _tgt != _src256 { return false }
   }
   if bytes.Compare(p.ModuleFile, other.ModuleFile) != 0 { return false }
   if p.IsRemote != other.IsRemote { return false }
@@ -21217,11 +21668,11 @@ func (p *RegisterTaskInfo)  ReadField4(ctx context.Context, iprot thrift.TProtoc
   tSlice := make([]*IpPortPair, 0, size)
   p.IpPortPair =  tSlice
   for i := 0; i < size; i ++ {
-    _elem253 := &IpPortPair{}
-    if err := _elem253.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem253), err)
+    _elem257 := &IpPortPair{}
+    if err := _elem257.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem257), err)
     }
-    p.IpPortPair = append(p.IpPortPair, _elem253)
+    p.IpPortPair = append(p.IpPortPair, _elem257)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -21326,8 +21777,8 @@ func (p *RegisterTaskInfo) Equals(other *RegisterTaskInfo) bool {
   if p.FileName != other.FileName { return false }
   if len(p.IpPortPair) != len(other.IpPortPair) { return false }
   for i, _tgt := range p.IpPortPair {
-    _src254 := other.IpPortPair[i]
-    if !_tgt.Equals(_src254) { return false }
+    _src258 := other.IpPortPair[i]
+    if !_tgt.Equals(_src258) { return false }
   }
   if p.Type != other.Type { return false }
   return true
@@ -21441,11 +21892,11 @@ func (p *GetRegisterTaskInfoResp)  ReadField2(ctx context.Context, iprot thrift.
   tSlice := make([]*RegisterTaskInfo, 0, size)
   p.RegisterTaskInfoList =  tSlice
   for i := 0; i < size; i ++ {
-    _elem255 := &RegisterTaskInfo{}
-    if err := _elem255.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem255), err)
+    _elem259 := &RegisterTaskInfo{}
+    if err := _elem259.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem259), err)
     }
-    p.RegisterTaskInfoList = append(p.RegisterTaskInfoList, _elem255)
+    p.RegisterTaskInfoList = append(p.RegisterTaskInfoList, _elem259)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -21508,8 +21959,8 @@ func (p *GetRegisterTaskInfoResp) Equals(other *GetRegisterTaskInfoResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.RegisterTaskInfoList) != len(other.RegisterTaskInfoList) { return false }
   for i, _tgt := range p.RegisterTaskInfoList {
-    _src256 := other.RegisterTaskInfoList[i]
-    if !_tgt.Equals(_src256) { return false }
+    _src260 := other.RegisterTaskInfoList[i]
+    if !_tgt.Equals(_src260) { return false }
   }
   return true
 }
@@ -21700,13 +22151,13 @@ func (p *CurveMatchReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]string, 0, size)
   p.Paths =  tSlice
   for i := 0; i < size; i ++ {
-var _elem257 string
+var _elem261 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem257 = v
+    _elem261 = v
 }
-    p.Paths = append(p.Paths, _elem257)
+    p.Paths = append(p.Paths, _elem261)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -21740,13 +22191,13 @@ func (p *CurveMatchReq)  ReadField5(ctx context.Context, iprot thrift.TProtocol)
   tSlice := make([]float64, 0, size)
   p.CurveQuery =  tSlice
   for i := 0; i < size; i ++ {
-var _elem258 float64
+var _elem262 float64
     if v, err := iprot.ReadDouble(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem258 = v
+    _elem262 = v
 }
-    p.CurveQuery = append(p.CurveQuery, _elem258)
+    p.CurveQuery = append(p.CurveQuery, _elem262)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -21866,15 +22317,15 @@ func (p *CurveMatchReq) Equals(other *CurveMatchReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.Paths) != len(other.Paths) { return false }
   for i, _tgt := range p.Paths {
-    _src259 := other.Paths[i]
-    if _tgt != _src259 { return false }
+    _src263 := other.Paths[i]
+    if _tgt != _src263 { return false }
   }
   if p.StartKey != other.StartKey { return false }
   if p.EndKey != other.EndKey { return false }
   if len(p.CurveQuery) != len(other.CurveQuery) { return false }
   for i, _tgt := range p.CurveQuery {
-    _src260 := other.CurveQuery[i]
-    if _tgt != _src260 { return false }
+    _src264 := other.CurveQuery[i]
+    if _tgt != _src264 { return false }
   }
   if p.CurveUnit != other.CurveUnit { return false }
   return true
@@ -23012,11 +23463,11 @@ func (p *GetMetaResp)  ReadField1(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]*Fragment, 0, size)
   p.Fragments =  tSlice
   for i := 0; i < size; i ++ {
-    _elem261 := &Fragment{}
-    if err := _elem261.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem261), err)
+    _elem265 := &Fragment{}
+    if err := _elem265.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem265), err)
     }
-    p.Fragments = append(p.Fragments, _elem261)
+    p.Fragments = append(p.Fragments, _elem265)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -23032,11 +23483,11 @@ func (p *GetMetaResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]*Storage, 0, size)
   p.Storages =  tSlice
   for i := 0; i < size; i ++ {
-    _elem262 := &Storage{}
-    if err := _elem262.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem262), err)
+    _elem266 := &Storage{}
+    if err := _elem266.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem266), err)
     }
-    p.Storages = append(p.Storages, _elem262)
+    p.Storages = append(p.Storages, _elem266)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -23052,11 +23503,11 @@ func (p *GetMetaResp)  ReadField3(ctx context.Context, iprot thrift.TProtocol) e
   tSlice := make([]*StorageUnit, 0, size)
   p.StorageUnits =  tSlice
   for i := 0; i < size; i ++ {
-    _elem263 := &StorageUnit{}
-    if err := _elem263.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem263), err)
+    _elem267 := &StorageUnit{}
+    if err := _elem267.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem267), err)
     }
-    p.StorageUnits = append(p.StorageUnits, _elem263)
+    p.StorageUnits = append(p.StorageUnits, _elem267)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -23144,18 +23595,18 @@ func (p *GetMetaResp) Equals(other *GetMetaResp) bool {
   }
   if len(p.Fragments) != len(other.Fragments) { return false }
   for i, _tgt := range p.Fragments {
-    _src264 := other.Fragments[i]
-    if !_tgt.Equals(_src264) { return false }
+    _src268 := other.Fragments[i]
+    if !_tgt.Equals(_src268) { return false }
   }
   if len(p.Storages) != len(other.Storages) { return false }
   for i, _tgt := range p.Storages {
-    _src265 := other.Storages[i]
-    if !_tgt.Equals(_src265) { return false }
+    _src269 := other.Storages[i]
+    if !_tgt.Equals(_src269) { return false }
   }
   if len(p.StorageUnits) != len(other.StorageUnits) { return false }
   for i, _tgt := range p.StorageUnits {
-    _src266 := other.StorageUnits[i]
-    if !_tgt.Equals(_src266) { return false }
+    _src270 := other.StorageUnits[i]
+    if !_tgt.Equals(_src270) { return false }
   }
   return true
 }
@@ -23821,11 +24272,11 @@ func (p *RemoveStorageEngineReq)  ReadField2(ctx context.Context, iprot thrift.T
   tSlice := make([]*RemovedStorageEngineInfo, 0, size)
   p.RemovedStorageEngineInfoList =  tSlice
   for i := 0; i < size; i ++ {
-    _elem267 := &RemovedStorageEngineInfo{}
-    if err := _elem267.Read(ctx, iprot); err != nil {
-      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem267), err)
+    _elem271 := &RemovedStorageEngineInfo{}
+    if err := _elem271.Read(ctx, iprot); err != nil {
+      return thrift.PrependError(fmt.Sprintf("%T error reading struct: ", _elem271), err)
     }
-    p.RemovedStorageEngineInfoList = append(p.RemovedStorageEngineInfoList, _elem267)
+    p.RemovedStorageEngineInfoList = append(p.RemovedStorageEngineInfoList, _elem271)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -23905,8 +24356,8 @@ func (p *RemoveStorageEngineReq) Equals(other *RemoveStorageEngineReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.RemovedStorageEngineInfoList) != len(other.RemovedStorageEngineInfoList) { return false }
   for i, _tgt := range p.RemovedStorageEngineInfoList {
-    _src268 := other.RemovedStorageEngineInfoList[i]
-    if !_tgt.Equals(_src268) { return false }
+    _src272 := other.RemovedStorageEngineInfoList[i]
+    if !_tgt.Equals(_src272) { return false }
   }
   if p.ForAllIginx != other.ForAllIginx { return false }
   return true
@@ -24126,13 +24577,13 @@ func (p *ShowSessionIDResp)  ReadField2(ctx context.Context, iprot thrift.TProto
   tSlice := make([]int64, 0, size)
   p.SessionIDList =  tSlice
   for i := 0; i < size; i ++ {
-var _elem269 int64
+var _elem273 int64
     if v, err := iprot.ReadI64(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _elem269 = v
+    _elem273 = v
 }
-    p.SessionIDList = append(p.SessionIDList, _elem269)
+    p.SessionIDList = append(p.SessionIDList, _elem273)
   }
   if err := iprot.ReadListEnd(ctx); err != nil {
     return thrift.PrependError("error reading list end: ", err)
@@ -24192,8 +24643,8 @@ func (p *ShowSessionIDResp) Equals(other *ShowSessionIDResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.SessionIDList) != len(other.SessionIDList) { return false }
   for i, _tgt := range p.SessionIDList {
-    _src270 := other.SessionIDList[i]
-    if _tgt != _src270 { return false }
+    _src274 := other.SessionIDList[i]
+    if _tgt != _src274 { return false }
   }
   return true
 }
@@ -24412,19 +24863,19 @@ func (p *ShowRulesResp)  ReadField2(ctx context.Context, iprot thrift.TProtocol)
   tMap := make(map[string]bool, size)
   p.Rules =  tMap
   for i := 0; i < size; i ++ {
-var _key271 string
+var _key275 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _key271 = v
+    _key275 = v
 }
-var _val272 bool
+var _val276 bool
     if v, err := iprot.ReadBool(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _val272 = v
+    _val276 = v
 }
-    p.Rules[_key271] = _val272
+    p.Rules[_key275] = _val276
   }
   if err := iprot.ReadMapEnd(ctx); err != nil {
     return thrift.PrependError("error reading map end: ", err)
@@ -24486,8 +24937,8 @@ func (p *ShowRulesResp) Equals(other *ShowRulesResp) bool {
   if !p.Status.Equals(other.Status) { return false }
   if len(p.Rules) != len(other.Rules) { return false }
   for k, _tgt := range p.Rules {
-    _src273 := other.Rules[k]
-    if _tgt != _src273 { return false }
+    _src277 := other.Rules[k]
+    if _tgt != _src277 { return false }
   }
   return true
 }
@@ -24594,19 +25045,19 @@ func (p *SetRulesReq)  ReadField2(ctx context.Context, iprot thrift.TProtocol) e
   tMap := make(map[string]bool, size)
   p.RulesChange =  tMap
   for i := 0; i < size; i ++ {
-var _key274 string
+var _key278 string
     if v, err := iprot.ReadString(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _key274 = v
+    _key278 = v
 }
-var _val275 bool
+var _val279 bool
     if v, err := iprot.ReadBool(ctx); err != nil {
     return thrift.PrependError("error reading field 0: ", err)
 } else {
-    _val275 = v
+    _val279 = v
 }
-    p.RulesChange[_key274] = _val275
+    p.RulesChange[_key278] = _val279
   }
   if err := iprot.ReadMapEnd(ctx); err != nil {
     return thrift.PrependError("error reading map end: ", err)
@@ -24667,8 +25118,8 @@ func (p *SetRulesReq) Equals(other *SetRulesReq) bool {
   if p.SessionId != other.SessionId { return false }
   if len(p.RulesChange) != len(other.RulesChange) { return false }
   for k, _tgt := range p.RulesChange {
-    _src276 := other.RulesChange[k]
-    if _tgt != _src276 { return false }
+    _src280 := other.RulesChange[k]
+    if _tgt != _src280 { return false }
   }
   return true
 }
@@ -25231,29 +25682,11 @@ func (p *IServiceClient) SetLastResponseMeta_(meta thrift.ResponseMeta) {
 // Parameters:
 //  - Req
 func (p *IServiceClient) OpenSession(ctx context.Context, req *OpenSessionReq) (_r *OpenSessionResp, _err error) {
-  var _args277 IServiceOpenSessionArgs
-  _args277.Req = req
-  var _result279 IServiceOpenSessionResult
-  var _meta278 thrift.ResponseMeta
-  _meta278, _err = p.Client_().Call(ctx, "openSession", &_args277, &_result279)
-  p.SetLastResponseMeta_(_meta278)
-  if _err != nil {
-    return
-  }
-  if _ret280 := _result279.GetSuccess(); _ret280 != nil {
-    return _ret280, nil
-  }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "openSession failed: unknown result")
-}
-
-// Parameters:
-//  - Req
-func (p *IServiceClient) CloseSession(ctx context.Context, req *CloseSessionReq) (_r *Status, _err error) {
-  var _args281 IServiceCloseSessionArgs
+  var _args281 IServiceOpenSessionArgs
   _args281.Req = req
-  var _result283 IServiceCloseSessionResult
+  var _result283 IServiceOpenSessionResult
   var _meta282 thrift.ResponseMeta
-  _meta282, _err = p.Client_().Call(ctx, "closeSession", &_args281, &_result283)
+  _meta282, _err = p.Client_().Call(ctx, "openSession", &_args281, &_result283)
   p.SetLastResponseMeta_(_meta282)
   if _err != nil {
     return
@@ -25261,17 +25694,17 @@ func (p *IServiceClient) CloseSession(ctx context.Context, req *CloseSessionReq)
   if _ret284 := _result283.GetSuccess(); _ret284 != nil {
     return _ret284, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeSession failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "openSession failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DeleteColumns(ctx context.Context, req *DeleteColumnsReq) (_r *Status, _err error) {
-  var _args285 IServiceDeleteColumnsArgs
+func (p *IServiceClient) CloseSession(ctx context.Context, req *CloseSessionReq) (_r *Status, _err error) {
+  var _args285 IServiceCloseSessionArgs
   _args285.Req = req
-  var _result287 IServiceDeleteColumnsResult
+  var _result287 IServiceCloseSessionResult
   var _meta286 thrift.ResponseMeta
-  _meta286, _err = p.Client_().Call(ctx, "deleteColumns", &_args285, &_result287)
+  _meta286, _err = p.Client_().Call(ctx, "closeSession", &_args285, &_result287)
   p.SetLastResponseMeta_(_meta286)
   if _err != nil {
     return
@@ -25279,17 +25712,17 @@ func (p *IServiceClient) DeleteColumns(ctx context.Context, req *DeleteColumnsRe
   if _ret288 := _result287.GetSuccess(); _ret288 != nil {
     return _ret288, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteColumns failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeSession failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) InsertColumnRecords(ctx context.Context, req *InsertColumnRecordsReq) (_r *Status, _err error) {
-  var _args289 IServiceInsertColumnRecordsArgs
+func (p *IServiceClient) DeleteColumns(ctx context.Context, req *DeleteColumnsReq) (_r *Status, _err error) {
+  var _args289 IServiceDeleteColumnsArgs
   _args289.Req = req
-  var _result291 IServiceInsertColumnRecordsResult
+  var _result291 IServiceDeleteColumnsResult
   var _meta290 thrift.ResponseMeta
-  _meta290, _err = p.Client_().Call(ctx, "insertColumnRecords", &_args289, &_result291)
+  _meta290, _err = p.Client_().Call(ctx, "deleteColumns", &_args289, &_result291)
   p.SetLastResponseMeta_(_meta290)
   if _err != nil {
     return
@@ -25297,17 +25730,17 @@ func (p *IServiceClient) InsertColumnRecords(ctx context.Context, req *InsertCol
   if _ret292 := _result291.GetSuccess(); _ret292 != nil {
     return _ret292, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertColumnRecords failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteColumns failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) InsertNonAlignedColumnRecords(ctx context.Context, req *InsertNonAlignedColumnRecordsReq) (_r *Status, _err error) {
-  var _args293 IServiceInsertNonAlignedColumnRecordsArgs
+func (p *IServiceClient) InsertColumnRecords(ctx context.Context, req *InsertColumnRecordsReq) (_r *Status, _err error) {
+  var _args293 IServiceInsertColumnRecordsArgs
   _args293.Req = req
-  var _result295 IServiceInsertNonAlignedColumnRecordsResult
+  var _result295 IServiceInsertColumnRecordsResult
   var _meta294 thrift.ResponseMeta
-  _meta294, _err = p.Client_().Call(ctx, "insertNonAlignedColumnRecords", &_args293, &_result295)
+  _meta294, _err = p.Client_().Call(ctx, "insertColumnRecords", &_args293, &_result295)
   p.SetLastResponseMeta_(_meta294)
   if _err != nil {
     return
@@ -25315,17 +25748,17 @@ func (p *IServiceClient) InsertNonAlignedColumnRecords(ctx context.Context, req 
   if _ret296 := _result295.GetSuccess(); _ret296 != nil {
     return _ret296, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedColumnRecords failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertColumnRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) InsertRowRecords(ctx context.Context, req *InsertRowRecordsReq) (_r *Status, _err error) {
-  var _args297 IServiceInsertRowRecordsArgs
+func (p *IServiceClient) InsertNonAlignedColumnRecords(ctx context.Context, req *InsertNonAlignedColumnRecordsReq) (_r *Status, _err error) {
+  var _args297 IServiceInsertNonAlignedColumnRecordsArgs
   _args297.Req = req
-  var _result299 IServiceInsertRowRecordsResult
+  var _result299 IServiceInsertNonAlignedColumnRecordsResult
   var _meta298 thrift.ResponseMeta
-  _meta298, _err = p.Client_().Call(ctx, "insertRowRecords", &_args297, &_result299)
+  _meta298, _err = p.Client_().Call(ctx, "insertNonAlignedColumnRecords", &_args297, &_result299)
   p.SetLastResponseMeta_(_meta298)
   if _err != nil {
     return
@@ -25333,17 +25766,17 @@ func (p *IServiceClient) InsertRowRecords(ctx context.Context, req *InsertRowRec
   if _ret300 := _result299.GetSuccess(); _ret300 != nil {
     return _ret300, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertRowRecords failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedColumnRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) InsertNonAlignedRowRecords(ctx context.Context, req *InsertNonAlignedRowRecordsReq) (_r *Status, _err error) {
-  var _args301 IServiceInsertNonAlignedRowRecordsArgs
+func (p *IServiceClient) InsertRowRecords(ctx context.Context, req *InsertRowRecordsReq) (_r *Status, _err error) {
+  var _args301 IServiceInsertRowRecordsArgs
   _args301.Req = req
-  var _result303 IServiceInsertNonAlignedRowRecordsResult
+  var _result303 IServiceInsertRowRecordsResult
   var _meta302 thrift.ResponseMeta
-  _meta302, _err = p.Client_().Call(ctx, "insertNonAlignedRowRecords", &_args301, &_result303)
+  _meta302, _err = p.Client_().Call(ctx, "insertRowRecords", &_args301, &_result303)
   p.SetLastResponseMeta_(_meta302)
   if _err != nil {
     return
@@ -25351,17 +25784,17 @@ func (p *IServiceClient) InsertNonAlignedRowRecords(ctx context.Context, req *In
   if _ret304 := _result303.GetSuccess(); _ret304 != nil {
     return _ret304, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedRowRecords failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertRowRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DeleteDataInColumns(ctx context.Context, req *DeleteDataInColumnsReq) (_r *Status, _err error) {
-  var _args305 IServiceDeleteDataInColumnsArgs
+func (p *IServiceClient) InsertNonAlignedRowRecords(ctx context.Context, req *InsertNonAlignedRowRecordsReq) (_r *Status, _err error) {
+  var _args305 IServiceInsertNonAlignedRowRecordsArgs
   _args305.Req = req
-  var _result307 IServiceDeleteDataInColumnsResult
+  var _result307 IServiceInsertNonAlignedRowRecordsResult
   var _meta306 thrift.ResponseMeta
-  _meta306, _err = p.Client_().Call(ctx, "deleteDataInColumns", &_args305, &_result307)
+  _meta306, _err = p.Client_().Call(ctx, "insertNonAlignedRowRecords", &_args305, &_result307)
   p.SetLastResponseMeta_(_meta306)
   if _err != nil {
     return
@@ -25369,17 +25802,17 @@ func (p *IServiceClient) DeleteDataInColumns(ctx context.Context, req *DeleteDat
   if _ret308 := _result307.GetSuccess(); _ret308 != nil {
     return _ret308, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteDataInColumns failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "insertNonAlignedRowRecords failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) QueryData(ctx context.Context, req *QueryDataReq) (_r *QueryDataResp, _err error) {
-  var _args309 IServiceQueryDataArgs
+func (p *IServiceClient) DeleteDataInColumns(ctx context.Context, req *DeleteDataInColumnsReq) (_r *Status, _err error) {
+  var _args309 IServiceDeleteDataInColumnsArgs
   _args309.Req = req
-  var _result311 IServiceQueryDataResult
+  var _result311 IServiceDeleteDataInColumnsResult
   var _meta310 thrift.ResponseMeta
-  _meta310, _err = p.Client_().Call(ctx, "queryData", &_args309, &_result311)
+  _meta310, _err = p.Client_().Call(ctx, "deleteDataInColumns", &_args309, &_result311)
   p.SetLastResponseMeta_(_meta310)
   if _err != nil {
     return
@@ -25387,17 +25820,17 @@ func (p *IServiceClient) QueryData(ctx context.Context, req *QueryDataReq) (_r *
   if _ret312 := _result311.GetSuccess(); _ret312 != nil {
     return _ret312, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryData failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteDataInColumns failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) AddStorageEngines(ctx context.Context, req *AddStorageEnginesReq) (_r *Status, _err error) {
-  var _args313 IServiceAddStorageEnginesArgs
+func (p *IServiceClient) QueryData(ctx context.Context, req *QueryDataReq) (_r *QueryDataResp, _err error) {
+  var _args313 IServiceQueryDataArgs
   _args313.Req = req
-  var _result315 IServiceAddStorageEnginesResult
+  var _result315 IServiceQueryDataResult
   var _meta314 thrift.ResponseMeta
-  _meta314, _err = p.Client_().Call(ctx, "addStorageEngines", &_args313, &_result315)
+  _meta314, _err = p.Client_().Call(ctx, "queryData", &_args313, &_result315)
   p.SetLastResponseMeta_(_meta314)
   if _err != nil {
     return
@@ -25405,17 +25838,17 @@ func (p *IServiceClient) AddStorageEngines(ctx context.Context, req *AddStorageE
   if _ret316 := _result315.GetSuccess(); _ret316 != nil {
     return _ret316, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addStorageEngines failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryData failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) AlterStorageEngine(ctx context.Context, req *AlterStorageEngineReq) (_r *Status, _err error) {
-  var _args317 IServiceAlterStorageEngineArgs
+func (p *IServiceClient) AddStorageEngines(ctx context.Context, req *AddStorageEnginesReq) (_r *Status, _err error) {
+  var _args317 IServiceAddStorageEnginesArgs
   _args317.Req = req
-  var _result319 IServiceAlterStorageEngineResult
+  var _result319 IServiceAddStorageEnginesResult
   var _meta318 thrift.ResponseMeta
-  _meta318, _err = p.Client_().Call(ctx, "alterStorageEngine", &_args317, &_result319)
+  _meta318, _err = p.Client_().Call(ctx, "addStorageEngines", &_args317, &_result319)
   p.SetLastResponseMeta_(_meta318)
   if _err != nil {
     return
@@ -25423,17 +25856,17 @@ func (p *IServiceClient) AlterStorageEngine(ctx context.Context, req *AlterStora
   if _ret320 := _result319.GetSuccess(); _ret320 != nil {
     return _ret320, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "alterStorageEngine failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addStorageEngines failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) RemoveStorageEngine(ctx context.Context, req *RemoveStorageEngineReq) (_r *Status, _err error) {
-  var _args321 IServiceRemoveStorageEngineArgs
+func (p *IServiceClient) AlterStorageEngine(ctx context.Context, req *AlterStorageEngineReq) (_r *Status, _err error) {
+  var _args321 IServiceAlterStorageEngineArgs
   _args321.Req = req
-  var _result323 IServiceRemoveStorageEngineResult
+  var _result323 IServiceAlterStorageEngineResult
   var _meta322 thrift.ResponseMeta
-  _meta322, _err = p.Client_().Call(ctx, "removeStorageEngine", &_args321, &_result323)
+  _meta322, _err = p.Client_().Call(ctx, "alterStorageEngine", &_args321, &_result323)
   p.SetLastResponseMeta_(_meta322)
   if _err != nil {
     return
@@ -25441,17 +25874,17 @@ func (p *IServiceClient) RemoveStorageEngine(ctx context.Context, req *RemoveSto
   if _ret324 := _result323.GetSuccess(); _ret324 != nil {
     return _ret324, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "removeStorageEngine failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "alterStorageEngine failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) AggregateQuery(ctx context.Context, req *AggregateQueryReq) (_r *AggregateQueryResp, _err error) {
-  var _args325 IServiceAggregateQueryArgs
+func (p *IServiceClient) RemoveStorageEngine(ctx context.Context, req *RemoveStorageEngineReq) (_r *Status, _err error) {
+  var _args325 IServiceRemoveStorageEngineArgs
   _args325.Req = req
-  var _result327 IServiceAggregateQueryResult
+  var _result327 IServiceRemoveStorageEngineResult
   var _meta326 thrift.ResponseMeta
-  _meta326, _err = p.Client_().Call(ctx, "aggregateQuery", &_args325, &_result327)
+  _meta326, _err = p.Client_().Call(ctx, "removeStorageEngine", &_args325, &_result327)
   p.SetLastResponseMeta_(_meta326)
   if _err != nil {
     return
@@ -25459,17 +25892,17 @@ func (p *IServiceClient) AggregateQuery(ctx context.Context, req *AggregateQuery
   if _ret328 := _result327.GetSuccess(); _ret328 != nil {
     return _ret328, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "aggregateQuery failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "removeStorageEngine failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) LastQuery(ctx context.Context, req *LastQueryReq) (_r *LastQueryResp, _err error) {
-  var _args329 IServiceLastQueryArgs
+func (p *IServiceClient) AggregateQuery(ctx context.Context, req *AggregateQueryReq) (_r *AggregateQueryResp, _err error) {
+  var _args329 IServiceAggregateQueryArgs
   _args329.Req = req
-  var _result331 IServiceLastQueryResult
+  var _result331 IServiceAggregateQueryResult
   var _meta330 thrift.ResponseMeta
-  _meta330, _err = p.Client_().Call(ctx, "lastQuery", &_args329, &_result331)
+  _meta330, _err = p.Client_().Call(ctx, "aggregateQuery", &_args329, &_result331)
   p.SetLastResponseMeta_(_meta330)
   if _err != nil {
     return
@@ -25477,17 +25910,17 @@ func (p *IServiceClient) LastQuery(ctx context.Context, req *LastQueryReq) (_r *
   if _ret332 := _result331.GetSuccess(); _ret332 != nil {
     return _ret332, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "lastQuery failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "aggregateQuery failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DownsampleQuery(ctx context.Context, req *DownsampleQueryReq) (_r *DownsampleQueryResp, _err error) {
-  var _args333 IServiceDownsampleQueryArgs
+func (p *IServiceClient) LastQuery(ctx context.Context, req *LastQueryReq) (_r *LastQueryResp, _err error) {
+  var _args333 IServiceLastQueryArgs
   _args333.Req = req
-  var _result335 IServiceDownsampleQueryResult
+  var _result335 IServiceLastQueryResult
   var _meta334 thrift.ResponseMeta
-  _meta334, _err = p.Client_().Call(ctx, "downsampleQuery", &_args333, &_result335)
+  _meta334, _err = p.Client_().Call(ctx, "lastQuery", &_args333, &_result335)
   p.SetLastResponseMeta_(_meta334)
   if _err != nil {
     return
@@ -25495,17 +25928,17 @@ func (p *IServiceClient) DownsampleQuery(ctx context.Context, req *DownsampleQue
   if _ret336 := _result335.GetSuccess(); _ret336 != nil {
     return _ret336, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "downsampleQuery failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "lastQuery failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ShowColumns(ctx context.Context, req *ShowColumnsReq) (_r *ShowColumnsResp, _err error) {
-  var _args337 IServiceShowColumnsArgs
+func (p *IServiceClient) DownsampleQuery(ctx context.Context, req *DownsampleQueryReq) (_r *DownsampleQueryResp, _err error) {
+  var _args337 IServiceDownsampleQueryArgs
   _args337.Req = req
-  var _result339 IServiceShowColumnsResult
+  var _result339 IServiceDownsampleQueryResult
   var _meta338 thrift.ResponseMeta
-  _meta338, _err = p.Client_().Call(ctx, "showColumns", &_args337, &_result339)
+  _meta338, _err = p.Client_().Call(ctx, "downsampleQuery", &_args337, &_result339)
   p.SetLastResponseMeta_(_meta338)
   if _err != nil {
     return
@@ -25513,17 +25946,17 @@ func (p *IServiceClient) ShowColumns(ctx context.Context, req *ShowColumnsReq) (
   if _ret340 := _result339.GetSuccess(); _ret340 != nil {
     return _ret340, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showColumns failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "downsampleQuery failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetReplicaNum(ctx context.Context, req *GetReplicaNumReq) (_r *GetReplicaNumResp, _err error) {
-  var _args341 IServiceGetReplicaNumArgs
+func (p *IServiceClient) ShowColumns(ctx context.Context, req *ShowColumnsReq) (_r *ShowColumnsResp, _err error) {
+  var _args341 IServiceShowColumnsArgs
   _args341.Req = req
-  var _result343 IServiceGetReplicaNumResult
+  var _result343 IServiceShowColumnsResult
   var _meta342 thrift.ResponseMeta
-  _meta342, _err = p.Client_().Call(ctx, "getReplicaNum", &_args341, &_result343)
+  _meta342, _err = p.Client_().Call(ctx, "showColumns", &_args341, &_result343)
   p.SetLastResponseMeta_(_meta342)
   if _err != nil {
     return
@@ -25531,17 +25964,17 @@ func (p *IServiceClient) GetReplicaNum(ctx context.Context, req *GetReplicaNumRe
   if _ret344 := _result343.GetSuccess(); _ret344 != nil {
     return _ret344, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getReplicaNum failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showColumns failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ExecuteSql(ctx context.Context, req *ExecuteSqlReq) (_r *ExecuteSqlResp, _err error) {
-  var _args345 IServiceExecuteSqlArgs
+func (p *IServiceClient) GetReplicaNum(ctx context.Context, req *GetReplicaNumReq) (_r *GetReplicaNumResp, _err error) {
+  var _args345 IServiceGetReplicaNumArgs
   _args345.Req = req
-  var _result347 IServiceExecuteSqlResult
+  var _result347 IServiceGetReplicaNumResult
   var _meta346 thrift.ResponseMeta
-  _meta346, _err = p.Client_().Call(ctx, "executeSql", &_args345, &_result347)
+  _meta346, _err = p.Client_().Call(ctx, "getReplicaNum", &_args345, &_result347)
   p.SetLastResponseMeta_(_meta346)
   if _err != nil {
     return
@@ -25549,17 +25982,17 @@ func (p *IServiceClient) ExecuteSql(ctx context.Context, req *ExecuteSqlReq) (_r
   if _ret348 := _result347.GetSuccess(); _ret348 != nil {
     return _ret348, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeSql failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getReplicaNum failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) UpdateUser(ctx context.Context, req *UpdateUserReq) (_r *Status, _err error) {
-  var _args349 IServiceUpdateUserArgs
+func (p *IServiceClient) ExecuteSql(ctx context.Context, req *ExecuteSqlReq) (_r *ExecuteSqlResp, _err error) {
+  var _args349 IServiceExecuteSqlArgs
   _args349.Req = req
-  var _result351 IServiceUpdateUserResult
+  var _result351 IServiceExecuteSqlResult
   var _meta350 thrift.ResponseMeta
-  _meta350, _err = p.Client_().Call(ctx, "updateUser", &_args349, &_result351)
+  _meta350, _err = p.Client_().Call(ctx, "executeSql", &_args349, &_result351)
   p.SetLastResponseMeta_(_meta350)
   if _err != nil {
     return
@@ -25567,17 +26000,17 @@ func (p *IServiceClient) UpdateUser(ctx context.Context, req *UpdateUserReq) (_r
   if _ret352 := _result351.GetSuccess(); _ret352 != nil {
     return _ret352, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "updateUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeSql failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) AddUser(ctx context.Context, req *AddUserReq) (_r *Status, _err error) {
-  var _args353 IServiceAddUserArgs
+func (p *IServiceClient) UpdateUser(ctx context.Context, req *UpdateUserReq) (_r *Status, _err error) {
+  var _args353 IServiceUpdateUserArgs
   _args353.Req = req
-  var _result355 IServiceAddUserResult
+  var _result355 IServiceUpdateUserResult
   var _meta354 thrift.ResponseMeta
-  _meta354, _err = p.Client_().Call(ctx, "addUser", &_args353, &_result355)
+  _meta354, _err = p.Client_().Call(ctx, "updateUser", &_args353, &_result355)
   p.SetLastResponseMeta_(_meta354)
   if _err != nil {
     return
@@ -25585,17 +26018,17 @@ func (p *IServiceClient) AddUser(ctx context.Context, req *AddUserReq) (_r *Stat
   if _ret356 := _result355.GetSuccess(); _ret356 != nil {
     return _ret356, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "updateUser failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DeleteUser(ctx context.Context, req *DeleteUserReq) (_r *Status, _err error) {
-  var _args357 IServiceDeleteUserArgs
+func (p *IServiceClient) AddUser(ctx context.Context, req *AddUserReq) (_r *Status, _err error) {
+  var _args357 IServiceAddUserArgs
   _args357.Req = req
-  var _result359 IServiceDeleteUserResult
+  var _result359 IServiceAddUserResult
   var _meta358 thrift.ResponseMeta
-  _meta358, _err = p.Client_().Call(ctx, "deleteUser", &_args357, &_result359)
+  _meta358, _err = p.Client_().Call(ctx, "addUser", &_args357, &_result359)
   p.SetLastResponseMeta_(_meta358)
   if _err != nil {
     return
@@ -25603,17 +26036,17 @@ func (p *IServiceClient) DeleteUser(ctx context.Context, req *DeleteUserReq) (_r
   if _ret360 := _result359.GetSuccess(); _ret360 != nil {
     return _ret360, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "addUser failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetUser(ctx context.Context, req *GetUserReq) (_r *GetUserResp, _err error) {
-  var _args361 IServiceGetUserArgs
+func (p *IServiceClient) DeleteUser(ctx context.Context, req *DeleteUserReq) (_r *Status, _err error) {
+  var _args361 IServiceDeleteUserArgs
   _args361.Req = req
-  var _result363 IServiceGetUserResult
+  var _result363 IServiceDeleteUserResult
   var _meta362 thrift.ResponseMeta
-  _meta362, _err = p.Client_().Call(ctx, "getUser", &_args361, &_result363)
+  _meta362, _err = p.Client_().Call(ctx, "deleteUser", &_args361, &_result363)
   p.SetLastResponseMeta_(_meta362)
   if _err != nil {
     return
@@ -25621,17 +26054,17 @@ func (p *IServiceClient) GetUser(ctx context.Context, req *GetUserReq) (_r *GetU
   if _ret364 := _result363.GetSuccess(); _ret364 != nil {
     return _ret364, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getUser failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "deleteUser failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetClusterInfo(ctx context.Context, req *GetClusterInfoReq) (_r *GetClusterInfoResp, _err error) {
-  var _args365 IServiceGetClusterInfoArgs
+func (p *IServiceClient) GetUser(ctx context.Context, req *GetUserReq) (_r *GetUserResp, _err error) {
+  var _args365 IServiceGetUserArgs
   _args365.Req = req
-  var _result367 IServiceGetClusterInfoResult
+  var _result367 IServiceGetUserResult
   var _meta366 thrift.ResponseMeta
-  _meta366, _err = p.Client_().Call(ctx, "getClusterInfo", &_args365, &_result367)
+  _meta366, _err = p.Client_().Call(ctx, "getUser", &_args365, &_result367)
   p.SetLastResponseMeta_(_meta366)
   if _err != nil {
     return
@@ -25639,17 +26072,17 @@ func (p *IServiceClient) GetClusterInfo(ctx context.Context, req *GetClusterInfo
   if _ret368 := _result367.GetSuccess(); _ret368 != nil {
     return _ret368, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getClusterInfo failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getUser failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ExecuteStatement(ctx context.Context, req *ExecuteStatementReq) (_r *ExecuteStatementResp, _err error) {
-  var _args369 IServiceExecuteStatementArgs
+func (p *IServiceClient) GetClusterInfo(ctx context.Context, req *GetClusterInfoReq) (_r *GetClusterInfoResp, _err error) {
+  var _args369 IServiceGetClusterInfoArgs
   _args369.Req = req
-  var _result371 IServiceExecuteStatementResult
+  var _result371 IServiceGetClusterInfoResult
   var _meta370 thrift.ResponseMeta
-  _meta370, _err = p.Client_().Call(ctx, "executeStatement", &_args369, &_result371)
+  _meta370, _err = p.Client_().Call(ctx, "getClusterInfo", &_args369, &_result371)
   p.SetLastResponseMeta_(_meta370)
   if _err != nil {
     return
@@ -25657,17 +26090,17 @@ func (p *IServiceClient) ExecuteStatement(ctx context.Context, req *ExecuteState
   if _ret372 := _result371.GetSuccess(); _ret372 != nil {
     return _ret372, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeStatement failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getClusterInfo failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) FetchResults(ctx context.Context, req *FetchResultsReq) (_r *FetchResultsResp, _err error) {
-  var _args373 IServiceFetchResultsArgs
+func (p *IServiceClient) ExecuteStatement(ctx context.Context, req *ExecuteStatementReq) (_r *ExecuteStatementResp, _err error) {
+  var _args373 IServiceExecuteStatementArgs
   _args373.Req = req
-  var _result375 IServiceFetchResultsResult
+  var _result375 IServiceExecuteStatementResult
   var _meta374 thrift.ResponseMeta
-  _meta374, _err = p.Client_().Call(ctx, "fetchResults", &_args373, &_result375)
+  _meta374, _err = p.Client_().Call(ctx, "executeStatement", &_args373, &_result375)
   p.SetLastResponseMeta_(_meta374)
   if _err != nil {
     return
@@ -25675,17 +26108,17 @@ func (p *IServiceClient) FetchResults(ctx context.Context, req *FetchResultsReq)
   if _ret376 := _result375.GetSuccess(); _ret376 != nil {
     return _ret376, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "fetchResults failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "executeStatement failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) LoadCSV(ctx context.Context, req *LoadCSVReq) (_r *LoadCSVResp, _err error) {
-  var _args377 IServiceLoadCSVArgs
+func (p *IServiceClient) FetchResults(ctx context.Context, req *FetchResultsReq) (_r *FetchResultsResp, _err error) {
+  var _args377 IServiceFetchResultsArgs
   _args377.Req = req
-  var _result379 IServiceLoadCSVResult
+  var _result379 IServiceFetchResultsResult
   var _meta378 thrift.ResponseMeta
-  _meta378, _err = p.Client_().Call(ctx, "loadCSV", &_args377, &_result379)
+  _meta378, _err = p.Client_().Call(ctx, "fetchResults", &_args377, &_result379)
   p.SetLastResponseMeta_(_meta378)
   if _err != nil {
     return
@@ -25693,17 +26126,17 @@ func (p *IServiceClient) LoadCSV(ctx context.Context, req *LoadCSVReq) (_r *Load
   if _ret380 := _result379.GetSuccess(); _ret380 != nil {
     return _ret380, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "loadCSV failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "fetchResults failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) LoadUDF(ctx context.Context, req *LoadUDFReq) (_r *LoadUDFResp, _err error) {
-  var _args381 IServiceLoadUDFArgs
+func (p *IServiceClient) LoadCSV(ctx context.Context, req *LoadCSVReq) (_r *LoadCSVResp, _err error) {
+  var _args381 IServiceLoadCSVArgs
   _args381.Req = req
-  var _result383 IServiceLoadUDFResult
+  var _result383 IServiceLoadCSVResult
   var _meta382 thrift.ResponseMeta
-  _meta382, _err = p.Client_().Call(ctx, "loadUDF", &_args381, &_result383)
+  _meta382, _err = p.Client_().Call(ctx, "loadCSV", &_args381, &_result383)
   p.SetLastResponseMeta_(_meta382)
   if _err != nil {
     return
@@ -25711,17 +26144,17 @@ func (p *IServiceClient) LoadUDF(ctx context.Context, req *LoadUDFReq) (_r *Load
   if _ret384 := _result383.GetSuccess(); _ret384 != nil {
     return _ret384, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "loadUDF failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "loadCSV failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CloseStatement(ctx context.Context, req *CloseStatementReq) (_r *Status, _err error) {
-  var _args385 IServiceCloseStatementArgs
+func (p *IServiceClient) LoadUDF(ctx context.Context, req *LoadUDFReq) (_r *LoadUDFResp, _err error) {
+  var _args385 IServiceLoadUDFArgs
   _args385.Req = req
-  var _result387 IServiceCloseStatementResult
+  var _result387 IServiceLoadUDFResult
   var _meta386 thrift.ResponseMeta
-  _meta386, _err = p.Client_().Call(ctx, "closeStatement", &_args385, &_result387)
+  _meta386, _err = p.Client_().Call(ctx, "loadUDF", &_args385, &_result387)
   p.SetLastResponseMeta_(_meta386)
   if _err != nil {
     return
@@ -25729,17 +26162,17 @@ func (p *IServiceClient) CloseStatement(ctx context.Context, req *CloseStatement
   if _ret388 := _result387.GetSuccess(); _ret388 != nil {
     return _ret388, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeStatement failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "loadUDF failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CommitTransformJob(ctx context.Context, req *CommitTransformJobReq) (_r *CommitTransformJobResp, _err error) {
-  var _args389 IServiceCommitTransformJobArgs
+func (p *IServiceClient) CloseStatement(ctx context.Context, req *CloseStatementReq) (_r *Status, _err error) {
+  var _args389 IServiceCloseStatementArgs
   _args389.Req = req
-  var _result391 IServiceCommitTransformJobResult
+  var _result391 IServiceCloseStatementResult
   var _meta390 thrift.ResponseMeta
-  _meta390, _err = p.Client_().Call(ctx, "commitTransformJob", &_args389, &_result391)
+  _meta390, _err = p.Client_().Call(ctx, "closeStatement", &_args389, &_result391)
   p.SetLastResponseMeta_(_meta390)
   if _err != nil {
     return
@@ -25747,17 +26180,17 @@ func (p *IServiceClient) CommitTransformJob(ctx context.Context, req *CommitTran
   if _ret392 := _result391.GetSuccess(); _ret392 != nil {
     return _ret392, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "commitTransformJob failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "closeStatement failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) QueryTransformJobStatus(ctx context.Context, req *QueryTransformJobStatusReq) (_r *QueryTransformJobStatusResp, _err error) {
-  var _args393 IServiceQueryTransformJobStatusArgs
+func (p *IServiceClient) CommitTransformJob(ctx context.Context, req *CommitTransformJobReq) (_r *CommitTransformJobResp, _err error) {
+  var _args393 IServiceCommitTransformJobArgs
   _args393.Req = req
-  var _result395 IServiceQueryTransformJobStatusResult
+  var _result395 IServiceCommitTransformJobResult
   var _meta394 thrift.ResponseMeta
-  _meta394, _err = p.Client_().Call(ctx, "queryTransformJobStatus", &_args393, &_result395)
+  _meta394, _err = p.Client_().Call(ctx, "commitTransformJob", &_args393, &_result395)
   p.SetLastResponseMeta_(_meta394)
   if _err != nil {
     return
@@ -25765,17 +26198,17 @@ func (p *IServiceClient) QueryTransformJobStatus(ctx context.Context, req *Query
   if _ret396 := _result395.GetSuccess(); _ret396 != nil {
     return _ret396, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryTransformJobStatus failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "commitTransformJob failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ShowEligibleJob(ctx context.Context, req *ShowEligibleJobReq) (_r *ShowEligibleJobResp, _err error) {
-  var _args397 IServiceShowEligibleJobArgs
+func (p *IServiceClient) QueryTransformJobStatus(ctx context.Context, req *QueryTransformJobStatusReq) (_r *QueryTransformJobStatusResp, _err error) {
+  var _args397 IServiceQueryTransformJobStatusArgs
   _args397.Req = req
-  var _result399 IServiceShowEligibleJobResult
+  var _result399 IServiceQueryTransformJobStatusResult
   var _meta398 thrift.ResponseMeta
-  _meta398, _err = p.Client_().Call(ctx, "showEligibleJob", &_args397, &_result399)
+  _meta398, _err = p.Client_().Call(ctx, "queryTransformJobStatus", &_args397, &_result399)
   p.SetLastResponseMeta_(_meta398)
   if _err != nil {
     return
@@ -25783,17 +26216,17 @@ func (p *IServiceClient) ShowEligibleJob(ctx context.Context, req *ShowEligibleJ
   if _ret400 := _result399.GetSuccess(); _ret400 != nil {
     return _ret400, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showEligibleJob failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "queryTransformJobStatus failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CancelTransformJob(ctx context.Context, req *CancelTransformJobReq) (_r *Status, _err error) {
-  var _args401 IServiceCancelTransformJobArgs
+func (p *IServiceClient) ShowEligibleJob(ctx context.Context, req *ShowEligibleJobReq) (_r *ShowEligibleJobResp, _err error) {
+  var _args401 IServiceShowEligibleJobArgs
   _args401.Req = req
-  var _result403 IServiceCancelTransformJobResult
+  var _result403 IServiceShowEligibleJobResult
   var _meta402 thrift.ResponseMeta
-  _meta402, _err = p.Client_().Call(ctx, "cancelTransformJob", &_args401, &_result403)
+  _meta402, _err = p.Client_().Call(ctx, "showEligibleJob", &_args401, &_result403)
   p.SetLastResponseMeta_(_meta402)
   if _err != nil {
     return
@@ -25801,17 +26234,17 @@ func (p *IServiceClient) CancelTransformJob(ctx context.Context, req *CancelTran
   if _ret404 := _result403.GetSuccess(); _ret404 != nil {
     return _ret404, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "cancelTransformJob failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showEligibleJob failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) RegisterTask(ctx context.Context, req *RegisterTaskReq) (_r *Status, _err error) {
-  var _args405 IServiceRegisterTaskArgs
+func (p *IServiceClient) CancelTransformJob(ctx context.Context, req *CancelTransformJobReq) (_r *Status, _err error) {
+  var _args405 IServiceCancelTransformJobArgs
   _args405.Req = req
-  var _result407 IServiceRegisterTaskResult
+  var _result407 IServiceCancelTransformJobResult
   var _meta406 thrift.ResponseMeta
-  _meta406, _err = p.Client_().Call(ctx, "registerTask", &_args405, &_result407)
+  _meta406, _err = p.Client_().Call(ctx, "cancelTransformJob", &_args405, &_result407)
   p.SetLastResponseMeta_(_meta406)
   if _err != nil {
     return
@@ -25819,17 +26252,17 @@ func (p *IServiceClient) RegisterTask(ctx context.Context, req *RegisterTaskReq)
   if _ret408 := _result407.GetSuccess(); _ret408 != nil {
     return _ret408, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "registerTask failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "cancelTransformJob failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DropTask(ctx context.Context, req *DropTaskReq) (_r *Status, _err error) {
-  var _args409 IServiceDropTaskArgs
+func (p *IServiceClient) RegisterTask(ctx context.Context, req *RegisterTaskReq) (_r *Status, _err error) {
+  var _args409 IServiceRegisterTaskArgs
   _args409.Req = req
-  var _result411 IServiceDropTaskResult
+  var _result411 IServiceRegisterTaskResult
   var _meta410 thrift.ResponseMeta
-  _meta410, _err = p.Client_().Call(ctx, "dropTask", &_args409, &_result411)
+  _meta410, _err = p.Client_().Call(ctx, "registerTask", &_args409, &_result411)
   p.SetLastResponseMeta_(_meta410)
   if _err != nil {
     return
@@ -25837,17 +26270,17 @@ func (p *IServiceClient) DropTask(ctx context.Context, req *DropTaskReq) (_r *St
   if _ret412 := _result411.GetSuccess(); _ret412 != nil {
     return _ret412, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "dropTask failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "registerTask failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) GetRegisterTaskInfo(ctx context.Context, req *GetRegisterTaskInfoReq) (_r *GetRegisterTaskInfoResp, _err error) {
-  var _args413 IServiceGetRegisterTaskInfoArgs
+func (p *IServiceClient) DropTask(ctx context.Context, req *DropTaskReq) (_r *Status, _err error) {
+  var _args413 IServiceDropTaskArgs
   _args413.Req = req
-  var _result415 IServiceGetRegisterTaskInfoResult
+  var _result415 IServiceDropTaskResult
   var _meta414 thrift.ResponseMeta
-  _meta414, _err = p.Client_().Call(ctx, "getRegisterTaskInfo", &_args413, &_result415)
+  _meta414, _err = p.Client_().Call(ctx, "dropTask", &_args413, &_result415)
   p.SetLastResponseMeta_(_meta414)
   if _err != nil {
     return
@@ -25855,17 +26288,17 @@ func (p *IServiceClient) GetRegisterTaskInfo(ctx context.Context, req *GetRegist
   if _ret416 := _result415.GetSuccess(); _ret416 != nil {
     return _ret416, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getRegisterTaskInfo failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "dropTask failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) CurveMatch(ctx context.Context, req *CurveMatchReq) (_r *CurveMatchResp, _err error) {
-  var _args417 IServiceCurveMatchArgs
+func (p *IServiceClient) GetRegisterTaskInfo(ctx context.Context, req *GetRegisterTaskInfoReq) (_r *GetRegisterTaskInfoResp, _err error) {
+  var _args417 IServiceGetRegisterTaskInfoArgs
   _args417.Req = req
-  var _result419 IServiceCurveMatchResult
+  var _result419 IServiceGetRegisterTaskInfoResult
   var _meta418 thrift.ResponseMeta
-  _meta418, _err = p.Client_().Call(ctx, "curveMatch", &_args417, &_result419)
+  _meta418, _err = p.Client_().Call(ctx, "getRegisterTaskInfo", &_args417, &_result419)
   p.SetLastResponseMeta_(_meta418)
   if _err != nil {
     return
@@ -25873,17 +26306,17 @@ func (p *IServiceClient) CurveMatch(ctx context.Context, req *CurveMatchReq) (_r
   if _ret420 := _result419.GetSuccess(); _ret420 != nil {
     return _ret420, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "curveMatch failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "getRegisterTaskInfo failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) DebugInfo(ctx context.Context, req *DebugInfoReq) (_r *DebugInfoResp, _err error) {
-  var _args421 IServiceDebugInfoArgs
+func (p *IServiceClient) CurveMatch(ctx context.Context, req *CurveMatchReq) (_r *CurveMatchResp, _err error) {
+  var _args421 IServiceCurveMatchArgs
   _args421.Req = req
-  var _result423 IServiceDebugInfoResult
+  var _result423 IServiceCurveMatchResult
   var _meta422 thrift.ResponseMeta
-  _meta422, _err = p.Client_().Call(ctx, "debugInfo", &_args421, &_result423)
+  _meta422, _err = p.Client_().Call(ctx, "curveMatch", &_args421, &_result423)
   p.SetLastResponseMeta_(_meta422)
   if _err != nil {
     return
@@ -25891,17 +26324,17 @@ func (p *IServiceClient) DebugInfo(ctx context.Context, req *DebugInfoReq) (_r *
   if _ret424 := _result423.GetSuccess(); _ret424 != nil {
     return _ret424, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "debugInfo failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "curveMatch failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ShowSessionID(ctx context.Context, req *ShowSessionIDReq) (_r *ShowSessionIDResp, _err error) {
-  var _args425 IServiceShowSessionIDArgs
+func (p *IServiceClient) DebugInfo(ctx context.Context, req *DebugInfoReq) (_r *DebugInfoResp, _err error) {
+  var _args425 IServiceDebugInfoArgs
   _args425.Req = req
-  var _result427 IServiceShowSessionIDResult
+  var _result427 IServiceDebugInfoResult
   var _meta426 thrift.ResponseMeta
-  _meta426, _err = p.Client_().Call(ctx, "showSessionID", &_args425, &_result427)
+  _meta426, _err = p.Client_().Call(ctx, "debugInfo", &_args425, &_result427)
   p.SetLastResponseMeta_(_meta426)
   if _err != nil {
     return
@@ -25909,17 +26342,17 @@ func (p *IServiceClient) ShowSessionID(ctx context.Context, req *ShowSessionIDRe
   if _ret428 := _result427.GetSuccess(); _ret428 != nil {
     return _ret428, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showSessionID failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "debugInfo failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) ShowRules(ctx context.Context, req *ShowRulesReq) (_r *ShowRulesResp, _err error) {
-  var _args429 IServiceShowRulesArgs
+func (p *IServiceClient) ShowSessionID(ctx context.Context, req *ShowSessionIDReq) (_r *ShowSessionIDResp, _err error) {
+  var _args429 IServiceShowSessionIDArgs
   _args429.Req = req
-  var _result431 IServiceShowRulesResult
+  var _result431 IServiceShowSessionIDResult
   var _meta430 thrift.ResponseMeta
-  _meta430, _err = p.Client_().Call(ctx, "showRules", &_args429, &_result431)
+  _meta430, _err = p.Client_().Call(ctx, "showSessionID", &_args429, &_result431)
   p.SetLastResponseMeta_(_meta430)
   if _err != nil {
     return
@@ -25927,17 +26360,17 @@ func (p *IServiceClient) ShowRules(ctx context.Context, req *ShowRulesReq) (_r *
   if _ret432 := _result431.GetSuccess(); _ret432 != nil {
     return _ret432, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showRules failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showSessionID failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) SetRules(ctx context.Context, req *SetRulesReq) (_r *Status, _err error) {
-  var _args433 IServiceSetRulesArgs
+func (p *IServiceClient) ShowRules(ctx context.Context, req *ShowRulesReq) (_r *ShowRulesResp, _err error) {
+  var _args433 IServiceShowRulesArgs
   _args433.Req = req
-  var _result435 IServiceSetRulesResult
+  var _result435 IServiceShowRulesResult
   var _meta434 thrift.ResponseMeta
-  _meta434, _err = p.Client_().Call(ctx, "setRules", &_args433, &_result435)
+  _meta434, _err = p.Client_().Call(ctx, "showRules", &_args433, &_result435)
   p.SetLastResponseMeta_(_meta434)
   if _err != nil {
     return
@@ -25945,23 +26378,41 @@ func (p *IServiceClient) SetRules(ctx context.Context, req *SetRulesReq) (_r *St
   if _ret436 := _result435.GetSuccess(); _ret436 != nil {
     return _ret436, nil
   }
-  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "setRules failed: unknown result")
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "showRules failed: unknown result")
 }
 
 // Parameters:
 //  - Req
-func (p *IServiceClient) UploadFileChunk(ctx context.Context, req *UploadFileReq) (_r *Status, _err error) {
-  var _args437 IServiceUploadFileChunkArgs
+func (p *IServiceClient) SetRules(ctx context.Context, req *SetRulesReq) (_r *Status, _err error) {
+  var _args437 IServiceSetRulesArgs
   _args437.Req = req
-  var _result439 IServiceUploadFileChunkResult
+  var _result439 IServiceSetRulesResult
   var _meta438 thrift.ResponseMeta
-  _meta438, _err = p.Client_().Call(ctx, "uploadFileChunk", &_args437, &_result439)
+  _meta438, _err = p.Client_().Call(ctx, "setRules", &_args437, &_result439)
   p.SetLastResponseMeta_(_meta438)
   if _err != nil {
     return
   }
   if _ret440 := _result439.GetSuccess(); _ret440 != nil {
     return _ret440, nil
+  }
+  return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "setRules failed: unknown result")
+}
+
+// Parameters:
+//  - Req
+func (p *IServiceClient) UploadFileChunk(ctx context.Context, req *UploadFileReq) (_r *Status, _err error) {
+  var _args441 IServiceUploadFileChunkArgs
+  _args441.Req = req
+  var _result443 IServiceUploadFileChunkResult
+  var _meta442 thrift.ResponseMeta
+  _meta442, _err = p.Client_().Call(ctx, "uploadFileChunk", &_args441, &_result443)
+  p.SetLastResponseMeta_(_meta442)
+  if _err != nil {
+    return
+  }
+  if _ret444 := _result443.GetSuccess(); _ret444 != nil {
+    return _ret444, nil
   }
   return nil, thrift.NewTApplicationException(thrift.MISSING_RESULT, "uploadFileChunk failed: unknown result")
 }
@@ -25986,49 +26437,49 @@ func (p *IServiceProcessor) ProcessorMap() map[string]thrift.TProcessorFunction 
 
 func NewIServiceProcessor(handler IService) *IServiceProcessor {
 
-  self441 := &IServiceProcessor{handler:handler, processorMap:make(map[string]thrift.TProcessorFunction)}
-  self441.processorMap["openSession"] = &iServiceProcessorOpenSession{handler:handler}
-  self441.processorMap["closeSession"] = &iServiceProcessorCloseSession{handler:handler}
-  self441.processorMap["deleteColumns"] = &iServiceProcessorDeleteColumns{handler:handler}
-  self441.processorMap["insertColumnRecords"] = &iServiceProcessorInsertColumnRecords{handler:handler}
-  self441.processorMap["insertNonAlignedColumnRecords"] = &iServiceProcessorInsertNonAlignedColumnRecords{handler:handler}
-  self441.processorMap["insertRowRecords"] = &iServiceProcessorInsertRowRecords{handler:handler}
-  self441.processorMap["insertNonAlignedRowRecords"] = &iServiceProcessorInsertNonAlignedRowRecords{handler:handler}
-  self441.processorMap["deleteDataInColumns"] = &iServiceProcessorDeleteDataInColumns{handler:handler}
-  self441.processorMap["queryData"] = &iServiceProcessorQueryData{handler:handler}
-  self441.processorMap["addStorageEngines"] = &iServiceProcessorAddStorageEngines{handler:handler}
-  self441.processorMap["alterStorageEngine"] = &iServiceProcessorAlterStorageEngine{handler:handler}
-  self441.processorMap["removeStorageEngine"] = &iServiceProcessorRemoveStorageEngine{handler:handler}
-  self441.processorMap["aggregateQuery"] = &iServiceProcessorAggregateQuery{handler:handler}
-  self441.processorMap["lastQuery"] = &iServiceProcessorLastQuery{handler:handler}
-  self441.processorMap["downsampleQuery"] = &iServiceProcessorDownsampleQuery{handler:handler}
-  self441.processorMap["showColumns"] = &iServiceProcessorShowColumns{handler:handler}
-  self441.processorMap["getReplicaNum"] = &iServiceProcessorGetReplicaNum{handler:handler}
-  self441.processorMap["executeSql"] = &iServiceProcessorExecuteSql{handler:handler}
-  self441.processorMap["updateUser"] = &iServiceProcessorUpdateUser{handler:handler}
-  self441.processorMap["addUser"] = &iServiceProcessorAddUser{handler:handler}
-  self441.processorMap["deleteUser"] = &iServiceProcessorDeleteUser{handler:handler}
-  self441.processorMap["getUser"] = &iServiceProcessorGetUser{handler:handler}
-  self441.processorMap["getClusterInfo"] = &iServiceProcessorGetClusterInfo{handler:handler}
-  self441.processorMap["executeStatement"] = &iServiceProcessorExecuteStatement{handler:handler}
-  self441.processorMap["fetchResults"] = &iServiceProcessorFetchResults{handler:handler}
-  self441.processorMap["loadCSV"] = &iServiceProcessorLoadCSV{handler:handler}
-  self441.processorMap["loadUDF"] = &iServiceProcessorLoadUDF{handler:handler}
-  self441.processorMap["closeStatement"] = &iServiceProcessorCloseStatement{handler:handler}
-  self441.processorMap["commitTransformJob"] = &iServiceProcessorCommitTransformJob{handler:handler}
-  self441.processorMap["queryTransformJobStatus"] = &iServiceProcessorQueryTransformJobStatus{handler:handler}
-  self441.processorMap["showEligibleJob"] = &iServiceProcessorShowEligibleJob{handler:handler}
-  self441.processorMap["cancelTransformJob"] = &iServiceProcessorCancelTransformJob{handler:handler}
-  self441.processorMap["registerTask"] = &iServiceProcessorRegisterTask{handler:handler}
-  self441.processorMap["dropTask"] = &iServiceProcessorDropTask{handler:handler}
-  self441.processorMap["getRegisterTaskInfo"] = &iServiceProcessorGetRegisterTaskInfo{handler:handler}
-  self441.processorMap["curveMatch"] = &iServiceProcessorCurveMatch{handler:handler}
-  self441.processorMap["debugInfo"] = &iServiceProcessorDebugInfo{handler:handler}
-  self441.processorMap["showSessionID"] = &iServiceProcessorShowSessionID{handler:handler}
-  self441.processorMap["showRules"] = &iServiceProcessorShowRules{handler:handler}
-  self441.processorMap["setRules"] = &iServiceProcessorSetRules{handler:handler}
-  self441.processorMap["uploadFileChunk"] = &iServiceProcessorUploadFileChunk{handler:handler}
-return self441
+  self445 := &IServiceProcessor{handler:handler, processorMap:make(map[string]thrift.TProcessorFunction)}
+  self445.processorMap["openSession"] = &iServiceProcessorOpenSession{handler:handler}
+  self445.processorMap["closeSession"] = &iServiceProcessorCloseSession{handler:handler}
+  self445.processorMap["deleteColumns"] = &iServiceProcessorDeleteColumns{handler:handler}
+  self445.processorMap["insertColumnRecords"] = &iServiceProcessorInsertColumnRecords{handler:handler}
+  self445.processorMap["insertNonAlignedColumnRecords"] = &iServiceProcessorInsertNonAlignedColumnRecords{handler:handler}
+  self445.processorMap["insertRowRecords"] = &iServiceProcessorInsertRowRecords{handler:handler}
+  self445.processorMap["insertNonAlignedRowRecords"] = &iServiceProcessorInsertNonAlignedRowRecords{handler:handler}
+  self445.processorMap["deleteDataInColumns"] = &iServiceProcessorDeleteDataInColumns{handler:handler}
+  self445.processorMap["queryData"] = &iServiceProcessorQueryData{handler:handler}
+  self445.processorMap["addStorageEngines"] = &iServiceProcessorAddStorageEngines{handler:handler}
+  self445.processorMap["alterStorageEngine"] = &iServiceProcessorAlterStorageEngine{handler:handler}
+  self445.processorMap["removeStorageEngine"] = &iServiceProcessorRemoveStorageEngine{handler:handler}
+  self445.processorMap["aggregateQuery"] = &iServiceProcessorAggregateQuery{handler:handler}
+  self445.processorMap["lastQuery"] = &iServiceProcessorLastQuery{handler:handler}
+  self445.processorMap["downsampleQuery"] = &iServiceProcessorDownsampleQuery{handler:handler}
+  self445.processorMap["showColumns"] = &iServiceProcessorShowColumns{handler:handler}
+  self445.processorMap["getReplicaNum"] = &iServiceProcessorGetReplicaNum{handler:handler}
+  self445.processorMap["executeSql"] = &iServiceProcessorExecuteSql{handler:handler}
+  self445.processorMap["updateUser"] = &iServiceProcessorUpdateUser{handler:handler}
+  self445.processorMap["addUser"] = &iServiceProcessorAddUser{handler:handler}
+  self445.processorMap["deleteUser"] = &iServiceProcessorDeleteUser{handler:handler}
+  self445.processorMap["getUser"] = &iServiceProcessorGetUser{handler:handler}
+  self445.processorMap["getClusterInfo"] = &iServiceProcessorGetClusterInfo{handler:handler}
+  self445.processorMap["executeStatement"] = &iServiceProcessorExecuteStatement{handler:handler}
+  self445.processorMap["fetchResults"] = &iServiceProcessorFetchResults{handler:handler}
+  self445.processorMap["loadCSV"] = &iServiceProcessorLoadCSV{handler:handler}
+  self445.processorMap["loadUDF"] = &iServiceProcessorLoadUDF{handler:handler}
+  self445.processorMap["closeStatement"] = &iServiceProcessorCloseStatement{handler:handler}
+  self445.processorMap["commitTransformJob"] = &iServiceProcessorCommitTransformJob{handler:handler}
+  self445.processorMap["queryTransformJobStatus"] = &iServiceProcessorQueryTransformJobStatus{handler:handler}
+  self445.processorMap["showEligibleJob"] = &iServiceProcessorShowEligibleJob{handler:handler}
+  self445.processorMap["cancelTransformJob"] = &iServiceProcessorCancelTransformJob{handler:handler}
+  self445.processorMap["registerTask"] = &iServiceProcessorRegisterTask{handler:handler}
+  self445.processorMap["dropTask"] = &iServiceProcessorDropTask{handler:handler}
+  self445.processorMap["getRegisterTaskInfo"] = &iServiceProcessorGetRegisterTaskInfo{handler:handler}
+  self445.processorMap["curveMatch"] = &iServiceProcessorCurveMatch{handler:handler}
+  self445.processorMap["debugInfo"] = &iServiceProcessorDebugInfo{handler:handler}
+  self445.processorMap["showSessionID"] = &iServiceProcessorShowSessionID{handler:handler}
+  self445.processorMap["showRules"] = &iServiceProcessorShowRules{handler:handler}
+  self445.processorMap["setRules"] = &iServiceProcessorSetRules{handler:handler}
+  self445.processorMap["uploadFileChunk"] = &iServiceProcessorUploadFileChunk{handler:handler}
+return self445
 }
 
 func (p *IServiceProcessor) Process(ctx context.Context, iprot, oprot thrift.TProtocol) (success bool, err thrift.TException) {
@@ -26039,12 +26490,12 @@ func (p *IServiceProcessor) Process(ctx context.Context, iprot, oprot thrift.TPr
   }
   iprot.Skip(ctx, thrift.STRUCT)
   iprot.ReadMessageEnd(ctx)
-  x442 := thrift.NewTApplicationException(thrift.UNKNOWN_METHOD, "Unknown function " + name)
+  x446 := thrift.NewTApplicationException(thrift.UNKNOWN_METHOD, "Unknown function " + name)
   oprot.WriteMessageBegin(ctx, name, thrift.EXCEPTION, seqId)
-  x442.Write(ctx, oprot)
+  x446.Write(ctx, oprot)
   oprot.WriteMessageEnd(ctx)
   oprot.Flush(ctx)
-  return false, x442
+  return false, x446
 
 }
 

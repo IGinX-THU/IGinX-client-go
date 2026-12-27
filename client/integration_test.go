@@ -322,6 +322,25 @@ func TestIntegrationLoadCSV(t *testing.T) {
 	equal(t, execute(t, session, "SELECT b FROM "+prefix+";").GetQueryDataSet().Values, [][]interface{}{{"x"}, {"y"}})
 }
 
+func TestIntegrationLoadCSVHeader(t *testing.T) {
+	session, prefix := integrationSession(t)
+	needFix(t, "the first key header is the row key")
+	for i, content := range []string{"key,key,v\n1,100,x\n2,200,y\n", "`key`,key,v\n100,1,x\n200,2,y\n"} {
+		target := fmt.Sprintf("%s.t%d", prefix, i)
+		statement := `LOAD DATA FROM INFILE "local.csv" AS CSV INTO ` + target + `;`
+		name := fmt.Sprintf("gotest-%d-%d.csv", session.GetSessionId(), time.Now().UnixNano())
+		defer os.Remove(filepath.Join(os.TempDir(), name))
+		must(t, session.UploadFileChunk(&rpc.FileChunk{FileName: name, Data: []byte(content), ChunkSize: int64(len(content))}))
+		columns, num, err := session.ExecuteLoadCSV(statement, name)
+		must(t, err)
+		sort.Strings(columns)
+		equal(t, columns, []string{target + ".key", target + ".v"})
+		equal(t, num, int64(2))
+		rows := execute(t, session, "SELECT `key`, v FROM "+target+";").GetQueryDataSet()
+		equal(t, rows.Timestamps, []int64{1, 2})
+	}
+}
+
 func TestIntegrationUsers(t *testing.T) {
 	session, _ := integrationSession(t)
 	name := "gotest_user"
